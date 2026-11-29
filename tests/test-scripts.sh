@@ -25,6 +25,7 @@ if [ -n "${OLDMAC_BUILDHOST_REPO:-}" ]; then
 else
 	echo "mode: fixture (stub shared.sh)"
 	mkdir -p "$TMP/repo/scripts" "$TMP/shared"
+	cp "$REPO_ROOT/tests/fixtures/macho-archs.sh" "$TMP/shared/macho-archs.sh"
 	cp -R "$REPO_ROOT/scripts/." "$TMP/repo/scripts/"
 	cp -R "$REPO_ROOT/MacOSX" "$REPO_ROOT/shared-scripts.pin" "$TMP/repo/"
 	REPO_ROOT="$TMP/repo"
@@ -34,7 +35,8 @@ else
 	printf '#!/bin/sh\nexit 0\n' > "$TMP/shared/clear-launch-quarantine.sh"
 	chmod +x "$TMP/shared/clear-launch-quarantine.sh"
 	# Stub of the shared.sh interface: fleet-hosts.sh over $OLDMAC_FLEET_TSV,
-	# --resolve to a stub file, gui-precondition.sh passing, launch-game.sh failing.
+	# macho-archs.sh running the vendored canonical copy, --resolve to a stub file,
+	# gui-precondition.sh passing, launch-game.sh failing.
 	cat > "$REPO_ROOT/scripts/shared.sh" <<'STUB'
 #!/bin/sh
 [ "$1" != --resolve ] || { echo "$STUB_SHARED/$2"; exit 0; }
@@ -48,6 +50,7 @@ fleet-hosts.sh)
 		cap != "" { n = split($4, c, ","); ok = 0; for (i = 1; i <= n; i++) if (c[i] == cap) ok = 1; if (!ok) next }
 		{ n = split($2, a, ","); for (i = 1; i <= n; i++) print a[i] }' "$OLDMAC_FLEET_TSV" ;;
 gui-precondition.sh) exit 0 ;;
+macho-archs.sh) shift; exec sh "$STUB_SHARED/macho-archs.sh" "$@" ;;
 *) echo "stub shared.sh: $1 is not stubbed" >&2; exit 1 ;;
 esac
 STUB
@@ -116,20 +119,18 @@ stage_bundle "$BUILD" "$TMP/staged" v9.9 >/dev/null
 grep -q 'oldmac-v9.9' "$TMP/staged/Quake2.app/Contents/Info.plist" && grep -q 'CFBundleVersion' "$TMP/staged/Quake2.app/Contents/Info.plist" \
 	&& pass "stage_bundle stamps the version without PlistBuddy" || fail "version stamp"
 ! grep -q '//' "$TMP/staged/Quake2.app/Contents/Resources/autoexec-ppc750.cfg" && pass "shipped cfgs are comment-stripped" || fail "cfg not stripped"
-# make-dmg with a fake otool and an ssh whose image mount always fails: every
+# make-dmg with a real five-slice fat header (printf-built) and an ssh whose image mount always fails: every
 # attempt is reported, then the run ends FATAL instead of shipping unverified.
 mkdir -p "$TMP/dmgbin"
-cat > "$TMP/dmgbin/otool" <<'FAKE'
-#!/bin/sh
-printf '0xfeedface 18 9\n0xfeedface 18 10\n0xfeedface 18 100\n0xfeedface 7 3\n0xfeedfacf 16777223 3\n'
-FAKE
+# fat header, 5 slices: ppc750 ppc7400 ppc970 i386 x86_64 (cputype/subtype, 12 zero bytes each)
+printf '\312\376\272\276\0\0\0\5\0\0\0\22\0\0\0\11\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\22\0\0\0\12\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\22\0\0\0\144\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\7\0\0\0\3\0\0\0\0\0\0\0\0\0\0\0\0\1\0\0\7\0\0\0\3\0\0\0\0\0\0\0\0\0\0\0\0' > "$BUILD/quake2"
 cat > "$TMP/dmgbin/ssh" <<'FAKE'
 #!/bin/sh
 case " $* " in *" bash -s "*) cat >/dev/null; exit 7 ;; esac
 exit 0
 FAKE
 printf '#!/bin/sh\nexit 0\n' > "$TMP/dmgbin/rsync"
-chmod +x "$TMP/dmgbin/otool" "$TMP/dmgbin/ssh" "$TMP/dmgbin/rsync"
+chmod +x "$TMP/dmgbin/ssh" "$TMP/dmgbin/rsync"
 DMG_HOST=nodeA Q2_BUILD_DIR="$BUILD" \
 	run 1 "could not mount or hash the image on nodeA (attempt 3)" "make-dmg.sh retries a failed image mount, then fails" \
 	env PATH="$TMP/dmgbin:$TMP/bin:$PATH" "$REPO_ROOT/scripts/make-dmg.sh" t9

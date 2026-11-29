@@ -16,6 +16,7 @@ the way they do: `docs/adr/`.
 | `bench.sh <machine> <demo> <WxH> [runs]` | timedemo harness. Rejects a malformed resolution; refuses a non-native fullscreen on an rv351 host; TERM-sleep-KILL always |
 | `parallel-bench.sh` | fleet grid over the aliases you pass (one per machine) |
 | `join-smoke.sh <machine> <addr:port> [name]` | joins a live server from the installed client and holds the connection |
+| `macho-archs.sh FILE` | path-stable shim onto the pinned shared `macho-archs.sh`: prints the Mach-O slice names from the header bytes (`ppc750 ppc7400 ... arm64`), no `otool` needed; unknown slices print `cpuN/M`. Callers run it as a command, never `source` it |
 | `bench-adapter.sh` | port adapter for the shared bench-evidence contract; wraps `bench.sh` |
 | `q2-launch.sh` | start/stop engines under supervision; never a bare `&` |
 | `vm-frame-check.sh` | frame check against the QEMU Tiger VM. `docs/VM-TIGER.md` |

@@ -1,7 +1,7 @@
 # Test entry points
 
 ## Local checks
-Run `tests/test-repo.sh` for repository contracts, `tests/test-macho-archs.sh` for architecture inspection, `tests/test-scripts.sh` for the deploy, packaging, bench, join and launch scripts against fake ssh and tools (fixture mode with a stub `shared.sh` by default, which is what CI runs; set `OLDMAC_BUILDHOST_REPO` for the real shared scripts), and `tests/test-renderer-refactor.sh` for renderer regressions.
+Run `tests/test-repo.sh` for repository contracts, `tests/test-macho-archs.sh` for the `scripts/macho-archs.sh` shim and its callers against printf-built Mach-O headers (fixture mode runs the vendored canonical copy in `tests/fixtures/macho-archs.sh`; with `OLDMAC_BUILDHOST_REPO` it runs the pinned one and checks the vendored copy is identical), `tests/test-scripts.sh` for the deploy, packaging, bench, join and launch scripts against fake ssh and tools (fixture mode with a stub `shared.sh` by default, which is what CI runs; set `OLDMAC_BUILDHOST_REPO` for the real shared scripts), and `tests/test-renderer-refactor.sh` for renderer regressions.
 
 ## Runtime checks
 Use `scripts/check-frames.sh <machine> [--update]` for deterministic image comparisons. The VM host-frame check is in `docs/VM-TIGER.md`; smoke and benchmark procedures are in `docs/BENCH.md`.

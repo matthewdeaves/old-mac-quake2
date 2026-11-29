@@ -122,9 +122,7 @@ strip -x "$TMPSHIM"
 # cannot codesign arm64, and an unsigned arm64 Mach-O is SIGKILLed on load with
 # no diagnostic. lipo preserves each member's bytes, signature included.
 codesign --force --sign - "$TMPSHIM"
-# shellcheck source=scripts/macho-archs.sh
-. "$REPO_ROOT/scripts/macho-archs.sh"
-OTHERS=$(macho_archs "$FW" | tr ' ' '\n' | grep -v '^arm64$' | tr '\n' ' ')
+OTHERS=$("$REPO_ROOT/scripts/macho-archs.sh" "$FW" | tr ' ' '\n' | grep -v '^arm64$' | tr '\n' ' ')
 # Apple's current lipo rejects PPC members. LLVM still preserves their numeric
 # headers while fusing, although it prints their names as unknown(18,subtype).
 LIPO=${LIPO:-lipo}
@@ -141,7 +139,7 @@ fi
 # shellcheck disable=SC2086
 "$LIPO" "$FW" -remove arm64 -output "$OUT/.sdl-noarm.dylib"
 "$LIPO" -create "$OUT/.sdl-noarm.dylib" "$TMPSHIM" -output "$FW"
-echo "    SDL.framework members: $(macho_archs "$FW")  (was: $OTHERS + shim)"
+echo "    SDL.framework members: $("$REPO_ROOT/scripts/macho-archs.sh" "$FW")  (was: $OTHERS + shim)"
 rm -f "$OUT/.sdl-noarm.dylib"
 
 # --- 3) the engine, all four products ----------------------------------------

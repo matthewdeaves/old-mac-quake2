@@ -56,9 +56,7 @@ for required in quake2 ref_gl.so baseq2/game.so q2ded; do
 done
 # Sanity: require the numeric Mach headers, not file(1)'s variable PPC names
 # or modern lipo's incomplete PowerPC listing.
-# shellcheck source=scripts/macho-archs.sh
-. "$REPO_ROOT/scripts/macho-archs.sh"
-ARCHS=$(macho_archs "$BUILD_DIR/quake2")
+ARCHS=$("$REPO_ROOT/scripts/macho-archs.sh" "$BUILD_DIR/quake2")
 for a in ppc750 ppc7400 ppc970 i386 x86_64; do
   case " $ARCHS " in
     *" $a "*) ;;

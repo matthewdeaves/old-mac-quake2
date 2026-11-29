@@ -6,8 +6,7 @@
 # fails its signature, before anything reaches a Mac.
 preflight_local() {
 	local mnt="$1" archs
-	. "$REPO_ROOT/scripts/macho-archs.sh"
-	archs=$(macho_archs "$mnt/Quake2.app/Contents/MacOS/quake2")
+	archs=$("$REPO_ROOT/scripts/macho-archs.sh" "$mnt/Quake2.app/Contents/MacOS/quake2")
 	[ "$archs" = "ppc750 ppc7400 ppc970 x86_64 i386 arm64" ] || {
 		echo "quake2 preflight: slice mismatch: $archs" >&2; return 1; }
 	[ -f "$mnt/Quake2.app/Contents/MacOS/libSDL2-2.0.0.dylib" ] || {

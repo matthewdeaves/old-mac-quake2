@@ -27,7 +27,7 @@ generated at build time**, which is what keeps it GPL-clean:
 - **Caustic and shell textures**, generated in `R_InitCausticTexture` and
   `R_InitParticleTexture` (`r_misc.c`). There is no asset to edit; tuning is in
   `docs/CONFIG.md`.
-- **The app icon**, from `scripts/make-icon.py`.
+- **The app icon**, `MacOSX/Quake2.icns`, generated once (the script is in git history).
 
 ## Retexturing is plumbed, but no pack ships
 
@@ -53,7 +53,7 @@ is why nothing is bundled by default.
 
 ## The app icon is a legacy ICNS, and stops at "good enough"
 
-`scripts/make-icon.py` emits a **legacy-only ICNS** that renders in Panther
+`MacOSX/Quake2.icns` is a **legacy-only ICNS** (made once by a since-removed `scripts/make-icon.py`) that renders in Panther
 10.3, Tiger 10.4, Lion 10.7 and Sequoia 15.7 Finder. Two constraints drive that:
 
 - **No `iconutil`**, it drops the 1-bit chunks Panther needs.

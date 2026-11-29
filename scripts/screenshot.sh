@@ -68,7 +68,8 @@ if [ "${RETRO_BENCH_LOCK:-}" != "$TARGET" ] && [ "${BENCH_NO_LOCK:-0}" != 1 ] &&
 	exec "$_PICK" --run "$TARGET" "screenshot" -- "$0" "$@"
 fi
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
+# shellcheck source=scripts/ssh-opts.sh
+. "$(dirname "$_PICK")/ssh-opts.sh"
 DEMO="${DEMO:-demo1.dm2}"
 DEMO_BASE="${DEMO%.dm2}"
 

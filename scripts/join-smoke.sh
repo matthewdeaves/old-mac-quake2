@@ -31,6 +31,9 @@ if [ "${RETRO_BENCH_LOCK:-}" != "$HOST" ] && [ "${BENCH_NO_LOCK:-0}" != 1 ] && [
 	exec "$_PICK" --run "$HOST" "join-smoke" -- "$0" "$@"
 fi
 
+# shellcheck source=scripts/ssh-opts.sh
+. "$(dirname "$_PICK")/ssh-opts.sh"
+
 # Quake II names are at most 15 characters.
 NAME="${3:-q2-$HOST}"
 NAME="$(printf '%s' "$NAME" | tr -cd 'A-Za-z0-9_-' | cut -c1-15)"
@@ -38,7 +41,7 @@ HOLD="${JOIN_HOLD:-70}"
 
 # Spawn budget covers engine start, connect, map load and precache.
 # PowerPC boxes are slow to start; the rest are not.
-if [ "$HOST" = workstation ]; then ARCH="$(uname -p)"; else ARCH="$(ssh -o BatchMode=yes -o ConnectTimeout=10 "$HOST" uname -p)"; fi
+if [ "$HOST" = workstation ]; then ARCH="$(uname -p)"; else ARCH="$(ssh $SSH_OPTS "$HOST" uname -p)"; fi
 case "$ARCH" in
   powerpc) SPAWN_TIMEOUT=240; COOLDOWN=5 ;;
   *)       SPAWN_TIMEOUT=90;  COOLDOWN=1 ;;
@@ -46,10 +49,10 @@ esac
 SPAWN_TIMEOUT="${JOIN_SPAWN_TIMEOUT:-$SPAWN_TIMEOUT}"
 
 host_exec () {
-  if [ "$HOST" = workstation ]; then /bin/sh -c "$1"; else ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$HOST" "$1"; fi
+  if [ "$HOST" = workstation ]; then /bin/sh -c "$1"; else ssh $SSH_OPTS "$HOST" "$1"; fi
 }
 host_fetch () {
-  if [ "$HOST" = workstation ]; then cp "$HOME/$1" "$2"; else scp -q "$HOST:$1" "$2"; fi
+  if [ "$HOST" = workstation ]; then cp "$HOME/$1" "$2"; else scp $SSH_OPTS -q "$HOST:$1" "$2"; fi
 }
 utc () { date -u +%Y-%m-%dT%H:%M:%SZ; }
 

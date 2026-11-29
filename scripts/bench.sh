@@ -57,7 +57,7 @@
 #                set; only unset dimensions fall back to BENCH_OUT_DIR.
 #   BENCH_DESKTOP_FULLSCREEN 0 or 1; overrides vid_desktopfullscreen for
 #                non-R300 targets. Use 1 when measuring the shipped same-mode
-#                fullscreen path. The iMac G5 safety rail remains authoritative.
+#                fullscreen path. The rv351 safety rail remains authoritative.
 #
 # CSV columns (results.csv):
 #   timestamp     UTC ISO-8601, captured at row-write time
@@ -130,7 +130,6 @@ RUNS="${4:-3}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/q2-launch.sh"
 
-SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
 W="${RES%x*}"; H="${RES#*x}"
 
 # Reject a malformed resolution instead of silently benching nonsense.
@@ -148,21 +147,29 @@ case "$RES" in
      exit 2 ;;
 esac
 
-# ---- iMac G5 (ATI R300 / Leopard) headless-safety rail ---------------
-# The Radeon 9600 (R300) Leopard driver HARD-HANGS the whole OS on a
-# fullscreen video-mode SWITCH to a non-native resolution: grey screen,
-# no ping, no SSH, fans to max (the SMU thermal failsafe) — recoverable
-# ONLY by the physical power button. A same-mode fullscreen request at
-# the native panel resolution is a display CAPTURE with no mode change,
-# which the driver survives cleanly (QuakeSpasm got 119 fps that way).
-# So on the G5 we force fullscreen to the native 1440x900 panel and
-# REFUSE any other resolution under fullscreen. Set G5_WINDOWED=1 to
-# bench windowed (vid_fullscreen 0) instead — safe at any res and
-# recoverable over SSH worst-case; use it for first bring-up.
+# Any alias in the fleet table, the local workstation, or a qemu-* VM.
+FLEET=""
+if [ "$TARGET" != workstation ]; then
+  FLEET="$("$REPO_ROOT/scripts/shared.sh" fleet-hosts.sh)" || exit 2
+  case "$TARGET" in
+    qemu-*) ;;
+    *) printf '%s\n' "$FLEET" | grep -qxF -- "$TARGET" || {
+         echo "unknown target: $TARGET (not in the fleet table; see scripts/shared.sh fleet-hosts.sh)" >&2; exit 2; } ;;
+  esac
+fi
+HOST="$TARGET"
+
+# ---- rv351 (ATI Radeon 9600, Leopard) headless-safety rail ------------
+# Its driver HARD-HANGS the whole OS on a fullscreen mode SWITCH to a
+# non-native resolution (no ping, no SSH; only the power button recovers it),
+# but survives a same-mode fullscreen at the native panel resolution, a
+# display CAPTURE. Which hosts these are and their native WxH come from the
+# fleet table (fleet-hosts.sh --gpu rv351, --native <alias>); with no native
+# size on record every WxH is refused. docs/adr/0008. G5_WINDOWED=1 benches
+# windowed (vid_fullscreen 0), safe at any res.
 # VID_FS = vid_fullscreen, VID_DFS = vid_desktopfullscreen. Both are set
 # EXPLICITLY on the cmdline below so the measured mode never depends on a
-# leftover config.cfg from a prior production launch (which may have
-# archived vid_desktopfullscreen 1 on an iMac).
+# leftover config.cfg from a prior production launch.
 VID_FS=1
 case "${BENCH_DESKTOP_FULLSCREEN:-}" in
   "") VID_DFS=0 ;;
@@ -170,39 +177,26 @@ case "${BENCH_DESKTOP_FULLSCREEN:-}" in
   *) echo "bench.sh: BENCH_DESKTOP_FULLSCREEN must be 0 or 1" >&2; exit 2 ;;
 esac
 if [ "$TARGET" = workstation ] && [ -z "${BENCH_DESKTOP_FULLSCREEN:-}" ]; then
-  # The production arm64 profile uses a same-mode desktop capture. The older
-  # mode-switch path has separately produced a black, stuck window on this
-  # class, so it is not a valid proxy for player settings.
+  # The production arm64 profile uses a same-mode desktop capture; the older
+  # mode-switch path has produced a black, stuck window on this class.
   VID_DFS=1
 fi
-if [ "$TARGET" = "imac-g5" ]; then
-  G5_NATIVE_RES="1440x900"   # 17" iMac G5 panel; 20" model would be 1680x1050
+RV351=""
+[ -z "$FLEET" ] || RV351="$("$REPO_ROOT/scripts/shared.sh" fleet-hosts.sh --gpu rv351)" || exit 2
+if printf '%s\n' "$RV351" | grep -qxF -- "$TARGET"; then
+  NATIVE_RES="$("$REPO_ROOT/scripts/shared.sh" fleet-hosts.sh --native "$TARGET" 2>/dev/null)" || NATIVE_RES=""
   if [ "${G5_WINDOWED:-0}" = "1" ]; then
     VID_FS=0
-    echo "[bench imac-g5] WINDOWED (vid_fullscreen 0) — safe at any res, SSH-recoverable"
-  elif [ "$RES" != "$G5_NATIVE_RES" ]; then
-    echo "[bench imac-g5] REFUSING fullscreen at non-native $RES — the R300 driver" >&2
-    echo "  hard-hangs the OS on a non-native mode switch (needs the power button)." >&2
-    echo "  Use RES=$G5_NATIVE_RES (native, same-mode capture) or set G5_WINDOWED=1." >&2
+    echo "[bench $TARGET] WINDOWED (vid_fullscreen 0), safe at any res"
+  elif [ -z "$NATIVE_RES" ] || [ "$RES" != "$NATIVE_RES" ]; then
+    echo "[bench $TARGET] REFUSING fullscreen at $RES: no native-resolution match (native: ${NATIVE_RES:-not on record})." >&2
+    echo "  A non-native mode switch hard-hangs this GPU. Use the native size or set G5_WINDOWED=1." >&2
     exit 3
   else
-    # Native res via the CAPTURE path (vid_desktopfullscreen 1) — guaranteed
-    # no mode switch, the only R300-safe fullscreen.
     VID_DFS=1
-    echo "[bench imac-g5] native-res same-mode CAPTURE $G5_NATIVE_RES (R300-safe)"
+    echo "[bench $TARGET] native-res same-mode CAPTURE $NATIVE_RES"
   fi
 fi
-
-# Any alias in the fleet table, the local workstation, or a qemu-* VM.
-if [ "$TARGET" != workstation ]; then
-  case "$TARGET" in
-    qemu-*) ;;
-    *) FLEET="$("$REPO_ROOT/scripts/shared.sh" fleet-hosts.sh)"
-       printf '%s\n' "$FLEET" | grep -qxF -- "$TARGET" || {
-         echo "unknown target: $TARGET (not in the fleet table; see scripts/shared.sh fleet-hosts.sh)" >&2; exit 2; } ;;
-  esac
-fi
-HOST="$TARGET"
 
 # `workstation` is the canonical picker's local target. All other aliases use
 # SSH, but the benchmark itself and its evidence format stay identical.

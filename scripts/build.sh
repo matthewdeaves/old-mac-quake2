@@ -22,7 +22,8 @@ set -euo pipefail
 
 TARGET="${1:?usage: $0 <g3|g4|g5|lion|i386>}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
+# shellcheck source=scripts/ssh-opts.sh
+. "$(dirname "$0")/ssh-opts.sh"
 
 # The cross-build host is an Intel Mac mini — there are now TWO interchangeable
 # ones (the Lion minis: same Macmini2,1 / 10.7.5 / identical toolchain).
@@ -81,7 +82,7 @@ fi
 # -isystem list routes around it. Issue #40.
 # PPC_CC is a wrapper, not the raw compiler: ~/gcc14-ppc has no Objective-C
 # frontend, and SDLMain.m — the client's one .m file — needs the SEPARATE
-# ~/gcc14-ppc-objc toolchain instead. scripts/ppc-cc-wrapper-imac2019.sh
+# ~/gcc14-ppc-objc toolchain instead. scripts/ppc-cc-wrapper-gcc14.sh
 # routes just that one file there and everything else through the plain
 # compiler unchanged; it rides over on the same rsync as the rest of the
 # tree below, so no extra deploy step. See that script for the recipe.
@@ -91,7 +92,7 @@ if [ -n "$GCC14_HOME" ]; then
   # The build mirror is deliberately rooted in this port's owned child under
   # ~/oldmac. Keep this absolute because make invokes it after changing into
   # yquake2/ and needs an unambiguous compiler command.
-  PPC_CC="$GCC14_HOME/oldmac/quake2/scripts/ppc-cc-wrapper-imac2019.sh"
+  PPC_CC="$GCC14_HOME/oldmac/quake2/scripts/ppc-cc-wrapper-gcc14.sh"
   PPC_SDK_BASE="$GCC14_HOME/SDKs"
   PPC_GCC14_INCLUDE="$GCC14_HOME/gcc14-ppc/lib/gcc/powerpc-apple-darwin8/14.2.0/include"
 else

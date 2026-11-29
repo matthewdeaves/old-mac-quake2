@@ -38,7 +38,7 @@ updates. `set watch_enable 0` turns it off again, live, and stops any Bonjour
 discovery in flight. The bundle cfgs never set `watch_enable`, because they
 execute after `config.cfg` and would reset the player's choice on every
 launch. To target a fixed address instead of discovery, set
-`watch_host "192.168.1.50"` as well.
+`watch_host "192.0.2.50"` as well.
 
 ## Wire format (newline-delimited JSON: UDP)
 

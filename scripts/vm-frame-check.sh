@@ -5,7 +5,8 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 HOST="${VM_HOST:?set VM_HOST to the QEMU VM alias}"
-SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
+# shellcheck source=scripts/ssh-opts.sh
+. "$ROOT/scripts/ssh-opts.sh"
 if [ "${RETRO_BENCH_LOCK:-}" != "$HOST" ]; then
     exec scripts/shared.sh pick-bench-host.sh --run "$HOST" vm-frame-check -- "$0" "$@"
 fi

@@ -16,12 +16,13 @@ pass () { printf '  ok    %s\n' "$1"; }
 fail () { printf '  FAIL  %s\n' "$1"; FAILED=1; }
 
 # A fleet table with invented hosts, and fake ssh/codesign on PATH.
-printf 'nodeA\talpha,alpha-two\tbench\tbuild,bench\t-\t-\n' > "$TMP/fleet.tsv"
+printf 'nodeA\talpha,alpha-two\tbench\tbuild,bench\t-\t-\nnodeB\tbeta\tbench\tbench\trv351\t-\n' > "$TMP/fleet.tsv"
 export OLDMAC_FLEET_TSV="$TMP/fleet.tsv"
 mkdir -p "$TMP/bin"
 cat > "$TMP/bin/ssh" <<'FAKE'
 #!/bin/sh
 echo "ssh $*" >> "$FAKE_LOG"
+[ -z "${FAKE_SSH_OUT:-}" ] || echo "$FAKE_SSH_OUT"
 exit "${FAKE_SSH_RC:-255}"
 FAKE
 cat > "$TMP/bin/codesign" <<'FAKE'
@@ -62,6 +63,50 @@ run 2 "unknown target: nosuch" "screenshot.sh refuses an alias not in the table"
 run 1 "" "deploy.sh accepts a table alias, then needs a build" "$REPO_ROOT/scripts/deploy.sh" alpha-two
 grep -q 'ssh .* alpha-two rsync --version' "$FAKE_LOG" && pass "deploy.sh probes the host's rsync with BatchMode and ConnectTimeout" || fail "deploy.sh rsync probe missing"
 grep -q 'ConnectTimeout=10' "$FAKE_LOG" || fail "ssh without ConnectTimeout"
+
+run 3 "REFUSING fullscreen at 1024x768" "bench.sh refuses any WxH on an rv351 host with no native size on record" "$REPO_ROOT/scripts/bench.sh" beta demo1 1024x768
+G5_WINDOWED=1 run 255 "WINDOWED" "bench.sh lets an rv351 host bench windowed" "$REPO_ROOT/scripts/bench.sh" beta demo1 1024x768
+out="$(PATH="$TMP/bin:$PATH" RETRO_BENCH_LOCK=alpha "$REPO_ROOT/scripts/bench.sh" alpha demo1 1024x768 2>&1)" || true
+case "$out" in *REFUSING*) fail "rv351 rail applied to a host without the gpu marker" ;; *) pass "bench.sh does not apply the rv351 rail to other hosts" ;; esac
+
+echo "stage-common / make-dmg"
+# shellcheck source=scripts/stage-common.sh
+. "$REPO_ROOT/scripts/stage-common.sh"
+BUILD="$TMP/build"; mkdir -p "$BUILD/baseq2"
+: > "$BUILD/quake2"; : > "$BUILD/ref_gl.so"; : > "$BUILD/baseq2/game.so"; : > "$BUILD/q2ded"
+stage_bundle "$BUILD" "$TMP/staged" v9.9 >/dev/null
+[ -f "$TMP/staged/Quake2.app/Contents/Resources/autoexec-ppc750.cfg" ] && [ -f "$TMP/staged/q2ded" ] && [ -f "$TMP/staged/baseq2/game.so" ] \
+	&& pass "stage_bundle lays out the app and the runtime beside it" || fail "stage_bundle layout"
+grep -q 'oldmac-v9.9' "$TMP/staged/Quake2.app/Contents/Info.plist" && grep -q 'CFBundleVersion' "$TMP/staged/Quake2.app/Contents/Info.plist" \
+	&& pass "stage_bundle stamps the version without PlistBuddy" || fail "version stamp"
+! grep -q '//' "$TMP/staged/Quake2.app/Contents/Resources/autoexec-ppc750.cfg" && pass "shipped cfgs are comment-stripped" || fail "cfg not stripped"
+# make-dmg with a fake otool and an ssh whose image mount always fails: every
+# attempt is reported, then the run ends FATAL instead of shipping unverified.
+mkdir -p "$TMP/dmgbin"
+cat > "$TMP/dmgbin/otool" <<'FAKE'
+#!/bin/sh
+printf '0xfeedface 18 9\n0xfeedface 18 10\n0xfeedface 18 100\n0xfeedface 7 3\n0xfeedfacf 16777223 3\n'
+FAKE
+cat > "$TMP/dmgbin/ssh" <<'FAKE'
+#!/bin/sh
+case " $* " in *" bash -s "*) cat >/dev/null; exit 7 ;; esac
+exit 0
+FAKE
+printf '#!/bin/sh\nexit 0\n' > "$TMP/dmgbin/rsync"
+chmod +x "$TMP/dmgbin/otool" "$TMP/dmgbin/ssh" "$TMP/dmgbin/rsync"
+mkdir -p "$TMP/cache"
+RETRO_SHARED_CACHE="$TMP/cache" DMG_HOST=nodeA Q2_BUILD_DIR="$BUILD" \
+	run 1 "could not mount or hash the image on nodeA (attempt 3)" "make-dmg.sh retries a failed image mount, then fails" \
+	env PATH="$TMP/dmgbin:$TMP/bin:$PATH" "$REPO_ROOT/scripts/make-dmg.sh" t9
+
+echo "join-smoke / check-frames / q2-launch"
+FAKE_SSH_RC=0 FAKE_SSH_OUT=quake2 run 2 "a game is already running" "join-smoke.sh aborts while another game runs on the host" "$REPO_ROOT/scripts/join-smoke.sh" alpha 192.0.2.1:27910
+run 1 "usage" "check-frames.sh needs a machine" "$REPO_ROOT/scripts/check-frames.sh"
+# shellcheck source=scripts/q2-launch.sh
+. "$REPO_ROOT/scripts/q2-launch.sh"
+Q2_PID=""; q2_stop alpha && pass "q2_stop with nothing launched is a no-op" || fail "q2_stop with no pid"
+rc=0; PATH="$TMP/bin:$PATH" q2_launch alpha 30 +set x 1 >/dev/null 2>&1 || rc=$?
+[ "$rc" != 0 ] && [ -z "$Q2_PID" ] && pass "q2_launch on an unreachable host fails and records no pid" || fail "q2_launch rc=$rc pid=$Q2_PID"
 
 echo "make-dmg / parallel-bench"
 run 1 "DMG_HOST" "make-dmg.sh requires DMG_HOST" env -u DMG_HOST "$REPO_ROOT/scripts/make-dmg.sh" t

@@ -1,25 +1,14 @@
 #!/bin/sh
-# ppc-cc-wrapper-imac2019.sh — CC shim for building the PPC client on
-# imac-2019 (issue #40).
+# ppc-cc-wrapper-gcc14.sh - CC shim for building the PPC client on a host with a
+# GCC14 PPC cross-toolchain (issue #40).
 #
-# imac-2019's GCC14 PPC cross-toolchain has no Objective-C frontend
-# (~/gcc14-ppc). SDLMain.m — the one .m file in the whole tree, and the
-# thing that makes the client (not just ref_gl.so/q2ded/game.so) an
-# Objective-C build — needs a SEPARATE toolchain, ~/gcc14-ppc-objc, built
-# --enable-languages=c,objc specifically for this (see
-# old-mac-build-host/docs/imac-2019.md, "A second PPC cross-compiler with
-# Objective-C"). This script is what build.sh points CC at for imac-2019:
-# everything routes to the plain compiler unchanged, except SDLMain.m,
-# which gets the ObjC-capable one with the flags that file actually needs.
-#
-# Recipe verified compile+link clean against real Foundation/AppKit on
-# g3/g4/g5 (build-host, 2026-08-28/29 — see docs/imac-2019.md). This
-# script is the build.sh-integration half of that finding — the part the
-# doc explicitly flagged as still-undone per-port work.
-#
-# All three PPC slices share the SAME SDK now (10.3.9 — issue #42 moved
-# g5 off its old 10.5-only pin), so this can be hardcoded rather than
-# threaded through from build.sh per target.
+# That toolchain (~/gcc14-ppc) has no Objective-C frontend. SDLMain.m, the one
+# .m file in the tree, needs a separate ~/gcc14-ppc-objc built with
+# --enable-languages=c,objc (old-mac-build-host docs, "A second PPC
+# cross-compiler with Objective-C"). build.sh points CC at this script there:
+# everything routes to the plain compiler unchanged except SDLMain.m, which
+# gets the ObjC-capable one with the flags that file needs. All three PPC
+# slices share the 10.3.9 SDK (issue #42), so it is hardcoded.
 
 REGULAR_CC="$HOME/gcc14-ppc/bin/powerpc-apple-darwin8-gcc"
 OBJC_CC="$HOME/gcc14-ppc-objc/bin/powerpc-apple-darwin8-gcc"
@@ -46,7 +35,7 @@ case " $* " in
     #   receives value == NULL, preserves it faithfully in its own
     #   callee-saved r26 (that part of Cvar_Set2 is correct in both
     #   variants), and later calls strcmp(NULL, var->string) ->
-    #   EXC_BAD_ACCESS at 0x0. Confirmed against the real g5-tiger crash
+    #   EXC_BAD_ACCESS at 0x0. Confirmed against the a real Tiger G5 crash
     #   report: Cvar_Set2's strcmp had a NULL first argument, matching
     #   this exact register chain back to Cvar_SetValue's dropped copy.
     #
@@ -64,7 +53,7 @@ case " $* " in
     # Same GCC14 -mcpu=970 -O2/-O3 register-allocation bug class as
     # filesystem.c/SDLMain.m below, root-caused at the instruction level
     # this time (issue #56, split out of #53's filesystem.c crash --
-    # reproduced on real g5-tiger hardware: EXC_BAD_ACCESS at 0x0,
+    # reproduced on a real Tiger G5 hardware: EXC_BAD_ACCESS at 0x0,
     # Con_Print.part.0 <- Com_Printf <- S_Init <- CL_Init).
     #
     # -S diff, -mcpu=970 vs -mcpu=7400, same toolchain, both -O2 and -O3
@@ -107,7 +96,7 @@ case " $* " in
     #   unchanged through FS_LoadFile -> FS_FOpenFile -> FS_HandleForFile
     #   (filesystem.c is already -O0'd since #53, so it faithfully passes
     #   through whatever it's given) into Q_strlcpy's `src` parameter,
-    #   EXC_BAD_ACCESS at 0x0. Confirmed against a real g5-tiger crash
+    #   EXC_BAD_ACCESS at 0x0. Confirmed against a a real Tiger G5 crash
     #   report: Q_strlcpy's r4 (src) was exactly 0, matching this exact
     #   register chain back to LoadPCX's dropped reload.
     #
@@ -130,13 +119,13 @@ case " $* " in
     # indirection every other extern global uses here too, confirmed
     # identical between -mcpu=970 and -mcpu=7400 -S output) reads back
     # as 0 by the time the inlined loop runs. EXC_BAD_ACCESS /
-    # KERN_PROTECTION_FAILURE at 0x1, real g5-tiger hardware, issue #53.
+    # KERN_PROTECTION_FAILURE at 0x1, a real Tiger G5 hardware, issue #53.
     # Not the addressing mechanism itself (proven identical both ways);
     # a register clobbered across the long FS_InitFilesystem body that
     # -mcpu=970's scheduler reuses where -mcpu=7400's does not -- same
     # shape as SDLMain.m's r27 bug, not re-derived instruction-for-
     # instruction since the fix is identical either way: -O0 makes it
-    # go away (confirmed: real g5-tiger launch, full demo playback, no
+    # go away (confirmed: a real Tiger G5 launch, full demo playback, no
     # crash). filesystem.c also has genuinely hot functions
     # (FS_LoadFile et al.), unlike SDLMain.m's true run-once init, but
     # they are disk/zip-bound, not render-bound, and this port is never
@@ -164,7 +153,7 @@ case " $* " in
     # (-mcpu=7400) build still needs r27 holding a live selector-table
     # base address across the setActivationPolicy: respondsToSelector:
     # branch, producing `lwz rX,1000(r27)` -- a null-plus-offset
-    # dereference. SIGBUS in main(), before any output, on real g5
+    # dereference. SIGBUS in main(), before any output, on a real G5
     # hardware. Confirmed by diffing -S assembly for -mcpu=7400 vs
     # -mcpu=970 side by side, same source, same everything else; still
     # present at -O2, gone at -O0 (which doesn't do the kind of

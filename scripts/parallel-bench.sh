@@ -12,7 +12,7 @@
 #                Pick ONE alias per physical machine: aliases of a multi-boot
 #                Mac are partitions, and the bench lock refuses a partition that
 #                is not the booted OS. <alias>:WxH[,WxH] gives one leg its own
-#                resolutions (the R300 iMac G5 needs its native panel res).
+#                resolutions (an rv351 host needs its native panel res).
 #   --reset      starts fresh epoch — backs up results.csv to
 #                results.csv.bak.<ts> if non-empty, then wipes
 #                results.csv + raw/. Use only when starting a brand

@@ -9,13 +9,13 @@ Sections: Commands, Smoke test, Safety rails, Evidence bundles, Results.
 ```sh
 scripts/bench.sh <machine> <demo> <WxH> [runs]   # deterministic measurement
 scripts/smoke-dmg.sh <machine>                   # production-config artifact test
-scripts/parallel-bench.sh [--quick] <alias>...  # fleet grid; imac-style R300 leg: <alias>:1440x900
+scripts/parallel-bench.sh [--quick] <alias>...  # fleet grid; an rv351 leg needs its native size: <alias>:<WxH>
 scripts/screenshot.sh <machine> …                # visual A/B
 scripts/shared.sh bench-evidence.sh <machine> <round-label> [--requested k=v,...]  # one evidence bundle
 scripts/shared.sh bench-compare.sh --baseline B... --candidate C...                # verdict from bundles
 ```
 
-`pick-bench-host.sh` and `smoke-dmg.sh` are path-stable stubs onto the shared scripts: call them exactly as shown. Machines: `yosemite`, `yosemite-tiger`, `sawtooth`, `quicksilver`, `mini-g4`, `imac-g5`, `mini-intel`, `imac-2019`.
+`pick-bench-host.sh` and `smoke-dmg.sh` are path-stable stubs onto the shared scripts: call them exactly as shown. Machines: whatever `scripts/shared.sh fleet-hosts.sh` lists (add `--cap`, `--role`, `--gpu rv351`).
 
 ## Smoke test
 
@@ -26,7 +26,7 @@ scripts/shared.sh bench-compare.sh --baseline B... --candidate C...             
 Enforced by the scripts:
 
 - **`imac-g5`**: `bench.sh` refuses fullscreen at any non-native resolution (`exit 3`) and defaults to a native same-mode capture. `G5_WINDOWED=1` gives safe windowed iteration. `parallel-bench.sh` takes the R300 leg as `<alias>:1440x900` (native panel res). **ADR 0008, never bypass this.**
-- **`yosemite` / `yosemite-tiger`** are one machine on one IP with two OS partitions, only one booted at a time. Pass `parallel-bench.sh` one alias per machine; the bench lock refuses a non-booted partition. Switch with `ssh yosemite 'sudo bless --mount "/Volumes/<vol>" --setBoot'` then reboot with plain `sudo /sbin/reboot </dev/null`, **not** `sudo -n`, which Tiger's and Panther's sudo 1.6.x reject outright.
+- **Dual-boot machines** have one alias per OS partition on one IP, only one booted at a time. Pass `parallel-bench.sh` one alias per machine; the bench lock refuses a non-booted partition. Switch with `ssh <alias> 'sudo bless --mount "/Volumes/<vol>" --setBoot'` then reboot with plain `sudo /sbin/reboot </dev/null`, **not** `sudo -n`, which Tiger's and Panther's sudo 1.6.x reject outright.
 - Every run is TERM, sleep, KILL. Never a bare KILL.
 - A malformed resolution is rejected rather than benched.
 

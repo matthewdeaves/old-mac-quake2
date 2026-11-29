@@ -26,8 +26,7 @@ game.so `59efc3748a4ef0d2b781feceff4a3c3f`). The old build was v2.12.0
 
 Each run: production bundle cfgs, windowed, `s_initsound 0`, `+map base1`,
 killed after 20 s. A UDP listener on `127.0.0.1:27999` ran for 24 s. The
-user's `config.cfg` was restored after each run (`cmp` identical). Script:
-`run.sh`.
+user's `config.cfg` was restored after each run (`cmp` identical). Driver script: `run.sh`, removed in council round 4 (git history).
 
 | Case | Build | Extra args | UDP packets | WatchLink log |
 | --- | --- | --- | --- | --- |

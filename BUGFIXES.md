@@ -65,7 +65,7 @@ Fix: `gl_bloom_darken 1` in `autoexec-imac-2019.cfg`: RMSE 0.018-0.044, same cos
 
 ## #56 imac-2019 g5 build: `Com_Printf` called `Con_Print(NULL)`, SIGSEGV in `S_Init` (7f629de1)
 `-S` diff, `-mcpu=970` vs `-mcpu=7400`, GCC14: at `-O2/-O3` 970 hoists `li r3,0` (setup for a later `Sys_ConsoleOutput(NULL)`) above the branch that falls through to `Con_Print(msg)`, so it runs with `r3 == 0`; 7400 keeps `msg` in a callee-saved register. Third file hit by this GCC14 register-allocation class (`filesystem.c` #53, `SDLMain.m`).
-Fix: `clientserver.c` added to `ppc-cc-wrapper-imac2019.sh`'s per-file `-O0` list. Real g5-tiger: crash gone, engine reaches `VID_LoadRefresh`/`ref_gl.so`, then a different crash (split to a new issue).
+Fix: `clientserver.c` added to `ppc-cc-wrapper-gcc14.sh`'s per-file `-O0` list. A real Tiger G5: crash gone, engine reaches `VID_LoadRefresh`/`ref_gl.so`, then a different crash (split to a new issue).
 
 ## #55 IP bans did not survive a server restart (396dcf26)
 `sv addip`/`sv writeip` write `listip.cfg` (`game/g_svcmds.c`) but nothing execs it on startup; same shape as old-mac-half-life-1#31.

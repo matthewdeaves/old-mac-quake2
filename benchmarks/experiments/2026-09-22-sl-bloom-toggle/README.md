@@ -14,7 +14,7 @@ render loop, instead of at cold `R_Init`.
   what a first attempt did by mistake. It was discarded as not exercising the
   toggle.
 - `timedemo demo1`, then from a cfg: 250 waits, screenshot, `set gl_bloom 1`,
-  120 waits, screenshot, quit. Script: `run-on-mini-sl.sh`.
+  120 waits, screenshot, quit. Script `run-on-mini-sl.sh` removed in council round 4 (git history).
 
 ## Result: PASS, no stall
 

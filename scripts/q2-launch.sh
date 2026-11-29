@@ -15,6 +15,8 @@
 # pid stays the engine's.
 _Q2L_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 Q2_PID=""
+# shellcheck source=scripts/ssh-opts.sh
+. "$_Q2L_DIR/ssh-opts.sh"
 
 q2_launch () {
   local host="$1" max="$2"; shift 2
@@ -35,18 +37,18 @@ q2_stop () {
   # TERM did not end it. ADR 0009: a finished timedemo (or an ERR_DROP) leaves
   # the engine redrawing the console forever, and it ignores SIGTERM there
   # (seen 2026-09-28). Our policy is TERM, grace,
-  # then KILL, except on a G5 (hw.cpusubtype 100, ppc970), whose Radeon
+  # then KILL, except on a 970 (hw.cpusubtype 100), whose Radeon
   # driver can hang the whole OS on a hard kill.
   if [ "$host" != workstation ] &&
-     [ "$(ssh -o BatchMode=yes -o ConnectTimeout=10 "$host" 'sysctl -n hw.cpusubtype 2>/dev/null')" = 100 ]; then
+     [ "$(ssh $SSH_OPTS "$host" 'sysctl -n hw.cpusubtype 2>/dev/null')" = 100 ]; then
     echo "q2_stop: pid $pid ignored TERM on $host; NOT sending KILL (G5 driver hazard), quit it by hand" >&2; return 1
   fi
   cmd="kill -KILL $pid 2>/dev/null; sleep 2; ! kill -0 $pid 2>/dev/null"
-  if [ "$host" = workstation ]; then /bin/sh -c "$cmd"; else ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$host" "$cmd"; fi || return 1
+  if [ "$host" = workstation ]; then /bin/sh -c "$cmd"; else ssh $SSH_OPTS "$host" "$cmd"; fi || return 1
   Q2_PID=""
 }
 
 q2_pretidy () {
   local host="$1" cmd='if killall -TERM quake2 2>/dev/null; then sleep 3; fi; true'
-  if [ "$host" = workstation ]; then /bin/sh -c "$cmd"; else ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$host" "$cmd"; fi
+  if [ "$host" = workstation ]; then /bin/sh -c "$cmd"; else ssh $SSH_OPTS "$host" "$cmd"; fi
 }

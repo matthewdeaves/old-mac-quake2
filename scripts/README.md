@@ -14,6 +14,10 @@ the way they do: `docs/adr/`.
 | `smoke-dmg.sh <machine>` | stub onto the shared script, like `deploy-dmg.sh`. Launches the installed copy with the PRODUCTION config and a timedemo so it auto-exits. ADR 0009 |
 | `bench.sh <machine> <demo> <WxH> [runs]` | timedemo harness. Rejects a malformed resolution; refuses a non-native fullscreen on `imac-g5`; TERM-sleep-KILL always |
 | `parallel-bench.sh` | fleet grid; refuses to run both `yosemite` partitions |
+| `join-smoke.sh <machine> <addr:port> [name]` | joins a live server from the installed client and holds the connection |
+| `bench-adapter.sh` | port adapter for the shared bench-evidence contract; wraps `bench.sh` |
+| `q2-launch.sh` | start/stop engines under supervision; never a bare `&` |
+| `vm-frame-check.sh` | frame check against the QEMU Tiger VM. `docs/VM-TIGER.md` |
 | `screenshot.sh` | visual A/B captures; same G5 safety rails as `bench.sh` |
 | `analyze.sh` | static-analysis pass over the engine tree |
 | `build-server-linux.sh` | Linux `q2ded` + `game.so` in a Debian 11 container (`--arch x86_64\|aarch64`). ADR 0011 |

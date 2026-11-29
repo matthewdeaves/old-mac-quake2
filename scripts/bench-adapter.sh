@@ -116,7 +116,7 @@ bench_effective_config() {
 	if [ "$host" = workstation ]; then
 		out="$(bash -c "$cmd")"
 	else
-		out="$(ssh -o BatchMode=yes -o ConnectTimeout=15 "$host" "$cmd" 2>/dev/null)"
+		out="$(ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$host" "$cmd" 2>/dev/null)"
 	fi
 	printf '%s\n' "$out" | sed -n \
 		-e 's/^GL_RENDERER: */renderer=/p' \

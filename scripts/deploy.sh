@@ -420,11 +420,12 @@ echo "[deploy] staged runtime binaries match the local build byte-for-byte"
 # shared.sh would (any invocation populates the cache before shared.sh execs
 # it, so a deliberately-wrong arg count -- exit 2, usage message -- still
 # leaves the file behind), then scp the cached copy directly.
-"$REPO_ROOT/scripts/shared.sh" clear-launch-quarantine.sh >/dev/null 2>&1 || true
+"$REPO_ROOT/scripts/shared.sh" clear-launch-quarantine.sh >/dev/null 2>&1 || :   # exit 2 expected (no args); cache warmed
 CLQ_PIN="$(tr -d '[:space:]' < "$REPO_ROOT/shared-scripts.pin")"
 CLQ_BUILDHOST="${OLDMAC_BUILDHOST_REPO:-$REPO_ROOT/../old-mac-build-host}"
 CLQ_SHA="$(git -C "$CLQ_BUILDHOST" rev-parse --verify -q "${CLQ_PIN}^{commit}")"
 CLQ_LOCAL="${RETRO_SHARED_CACHE:-$HOME/.cache/retro-shared}/$CLQ_SHA/clear-launch-quarantine.sh"
+[ -f "$CLQ_LOCAL" ] || { echo "[deploy] clear-launch-quarantine.sh not in pin cache ($CLQ_LOCAL)" >&2; exit 1; }
 scp $SSH_OPTS -pq "$CLQ_LOCAL" "$HOST:.q2-clear-launch-quarantine.sh"
 ssh $SSH_OPTS "$HOST" "set -e
   STAGE='$REMOTE_STAGE'

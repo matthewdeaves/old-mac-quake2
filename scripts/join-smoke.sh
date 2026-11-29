@@ -52,7 +52,7 @@ esac
 SPAWN_TIMEOUT="${JOIN_SPAWN_TIMEOUT:-$SPAWN_TIMEOUT}"
 
 host_exec () {
-  if [ "$HOST" = workstation ]; then /bin/sh -c "$1"; else ssh "$HOST" "$1"; fi
+  if [ "$HOST" = workstation ]; then /bin/sh -c "$1"; else ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$HOST" "$1"; fi
 }
 host_fetch () {
   if [ "$HOST" = workstation ]; then cp "$HOME/$1" "$2"; else scp -q "$HOST:$1" "$2"; fi

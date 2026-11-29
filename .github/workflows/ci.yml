@@ -65,3 +65,12 @@ jobs:
         run: tests/test-repo.sh
       - name: Mach-O architecture parser
         run: bash tests/test-macho-archs.sh
+
+  renderer-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install compiler
+        run: sudo apt-get update && sudo apt-get install -y gcc libc6-dev
+      - name: Renderer unit tests
+        run: bash tests/test-renderer-refactor.sh

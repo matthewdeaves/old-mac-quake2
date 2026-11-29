@@ -41,11 +41,11 @@ q2_stop () {
     imac-g5|g5-*|quad-*) echo "q2_stop: pid $pid ignored TERM on $host; NOT sending KILL (G5 driver hazard), quit it by hand" >&2; return 1 ;;
   esac
   cmd="kill -KILL $pid 2>/dev/null; sleep 2; ! kill -0 $pid 2>/dev/null"
-  if [ "$host" = workstation ]; then /bin/sh -c "$cmd"; else ssh -o ConnectTimeout=8 "$host" "$cmd"; fi || return 1
+  if [ "$host" = workstation ]; then /bin/sh -c "$cmd"; else ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$host" "$cmd"; fi || return 1
   Q2_PID=""
 }
 
 q2_pretidy () {
   local host="$1" cmd='if killall -TERM quake2 2>/dev/null; then sleep 3; fi; true'
-  if [ "$host" = workstation ]; then /bin/sh -c "$cmd"; else ssh "$host" "$cmd"; fi
+  if [ "$host" = workstation ]; then /bin/sh -c "$cmd"; else ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$host" "$cmd"; fi
 }

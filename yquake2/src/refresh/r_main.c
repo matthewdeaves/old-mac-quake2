@@ -1161,7 +1161,7 @@ R_Register(void)
 	gl_skydistance = ri.Cvar_Get("gl_skydistance", "2300", CVAR_ARCHIVE);
 
 	/* Tier 2 — force the GL_POINTS particle path even when the
-	 * pointparameters extension isn't available. Yosemite's R128
+	 * pointparameters extension isn't available. g3-rage128's R128
 	 * driver doesn't expose pointparameters, so without this cvar the
 	 * engine falls back to R_DrawParticles2's 3-vertex textured
 	 * triangle per particle (slow). Setting gl_particle_square 1 takes
@@ -1386,7 +1386,7 @@ R_ApplyCapabilityTier(const char *renderer)
 		 * is too slow to rebuild lightmaps every frame (MISTAKES.md), a
 		 * cost that has nothing to do with which GPU is plugged into it.
 		 * A mismatch means we no longer know that CPU's identity either
-		 * (issue #99: qemu-tiger3d reports g4-geforce2mx's hw.model but is an
+		 * (issue #99: tiger-vm reports g4-geforce2mx's hw.model but is an
 		 * emulated machine with a different CPU and GPU entirely), so keep
 		 * the crude billboard hack from leaking onto hardware it was never
 		 * measured on. Reset to the engine's own registered defaults (real

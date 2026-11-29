@@ -1,11 +1,11 @@
-# imac-2019: MSAA, bloom and scene resolve, 2026-09-22
+# x86-radeon580x: MSAA, bloom and scene resolve, 2026-09-22
 
-Trigger: the user reported that imac-2019 "could be smoother". The machine is
+Trigger: the user reported that x86-radeon580x "could be smoother". The machine is
 a Radeon Pro 580X on 15.7.9, running the installed v2.12.0 engine
 (`2f7874dd…`) with its production profile. Every run is demo1 in desktop
 fullscreen, where the scene renders at the desktop's 2560x1440, through
 `bench.sh` with vsync off. Arms are interleaved, two runs each; the logs are
-the `imac2019-ab*.log` files here and `benchmarks/raw/*imac-2019*`.
+the `imac2019-ab*.log` files here and `benchmarks/raw/*x86-radeon580x*`.
 
 | arm | fps |
 |---|---|

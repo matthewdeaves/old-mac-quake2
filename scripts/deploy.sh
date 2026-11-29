@@ -128,7 +128,7 @@ for rel in ref_gl.so baseq2/game.so q2ded; do
     "$STAGE/$rel" "$HOST:$REMOTE_STAGE/$rel"
 done
 
-# Overlay the canonical workstation game data when present, while retaining all
+# Overlay the canonical controller game data when present, while retaining all
 # other copied legacy content such as saves, mods, video and custom assets.
 # #72: skipped when occupied; the live install keeps its own game data.
 if [ "$OCCUPIED" = yes ]; then

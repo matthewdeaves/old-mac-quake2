@@ -121,10 +121,10 @@ not always harmless.
   capture. Only `8,2` is in the fleet; `8,1` and `12,1` are mapped so they
   cannot fall through to the hazardous default.
 - **The iMac G4 entries are untested**, there is no iMac G4 here. The profile
-  takes the sawtooth visual stack, the validated floor for the weakest member of
+  takes the g4-geforce2mx visual stack, the validated floor for the weakest member of
   that family (700 MHz + GeForce2 MX); faster ones leave framerate on the table,
   which is the right way round for a profile nobody has run.
-- **Deliberate divergence from QuakeSpasm:** that port's `imac-g4` overlay takes
+- **Deliberate divergence from QuakeSpasm:** that port's `g4-imac` overlay takes
   the panel's native resolution. This one pins 1024x768. The 17"/20" sunflower
   panels are 1440x900 / 1680x1050, and a GeForce4 MX filling those with this
   visual stack would fall well short of the G4 floor, whereas 1024x768 is what

@@ -34,7 +34,7 @@ and `lipo`s all four.
 Panther is handed `ppc7400` regardless of what it was built against, so building
 it at 10.3 is the only thing that makes that machine work. AltiVec codegen is
 independent of the SDK, so the Tiger G4s lose nothing: same-commit A/B measured
-2026-07-25, demo1 @ 1024x768, quicksilver **57.10 → 57.35 fps**, mini-g4
+2026-07-25, demo1 @ 1024x768, g4-radeon9000 **57.10 → 57.35 fps**, g4-radeon9200
 **38.80 → 38.80 fps**. The `x86_64` slice dropped to min-10.6 for the same
 reason on the Intel side (issue #5): a 64-bit Mac on Snow Leopard grades to
 `x86_64` and has nowhere else to go.

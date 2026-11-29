@@ -8,11 +8,11 @@ Sections: Concurrency key, Why engine jobs exclude each other, Exclusive jobs, N
 
 Fourteen bench aliases resolve to ten machines.
 
-The multi-alias entries are one Mac with several OS partitions, one booted at a time. A queue keyed on alias will run `yosemite` and `yosemite-tiger` at once; they are the same 449 MHz G3.
+The multi-alias entries are one Mac with several OS partitions, one booted at a time. A queue keyed on alias will run `g3-rage128` and `g3-rage128-tiger` at once; they are the same 449 MHz G3.
 
 Worse than sharing: booting one partition destroys whatever is running on its sibling, and the victim reads as an unreachable machine rather than an error. A partition switch is an exclusive claim on the whole Mac.
 
-`imac-g5` is a different machine from the `g5-*` aliases, despite the names.
+`g5-radeon9600-imac` is a different machine from the `g5-*` aliases, despite the names.
 
 ## Why engine jobs exclude each other
 
@@ -70,7 +70,7 @@ Process kills, not measurement noise. `bench.sh:310`, `smoke-dmg.sh` and `screen
 
     build-arm64        scripts/build-arm64.sh
     build-server-linux scripts/build-server-linux.sh
-      concurrency   NONE. Touch no fleet machine: workstation and a Debian
+      concurrency   NONE. Touch no fleet machine: controller and a Debian
                     container. Never queue them behind hardware.
 
     analyze         scripts/analyze.sh [refresh]

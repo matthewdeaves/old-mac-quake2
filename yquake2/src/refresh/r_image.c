@@ -1012,7 +1012,7 @@ R_LoadPic(char *name, byte *pic, int width, int realwidth,
 
 		/* Tier 2 — r_2D_unfiltered overrides the LINEAR filter for it_pic
 		 * textures to GL_NEAREST. HUD glyphs and menu icons stay crisp
-		 * under a trilinear gl_texturemode (yosemite/sawtooth ULTIMATE).
+		 * under a trilinear gl_texturemode (g3-rage128/g4-geforce2mx ULTIMATE).
 		 * Applied at upload time; runtime toggle requires vid_restart. */
 		if (image->type == it_pic && r_2D_unfiltered && r_2D_unfiltered->value)
 		{

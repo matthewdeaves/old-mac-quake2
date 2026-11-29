@@ -1,6 +1,6 @@
 # Tiger QEMU visual checks
 
-Host-side gameplay frame capture on the `qemu-tiger3d` VM: `scripts/vm-frame-check.sh` plays `demo1.dm2` and captures a PNG through QEMU's monitor for eyeballing. It complements, and does not replace, the deterministic `check-frames.sh` comparisons. Builds and shared fleet tooling are owned by `old-mac-build-host`.
+Host-side gameplay frame capture on the `tiger-vm` VM: `scripts/vm-frame-check.sh` plays `demo1.dm2` and captures a PNG through QEMU's monitor for eyeballing. It complements, and does not replace, the deterministic `check-frames.sh` comparisons. Builds and shared fleet tooling are owned by `old-mac-build-host`.
 Sections: Frame check, Relation to check-frames, Validation.
 
 ## Frame check
@@ -9,7 +9,7 @@ Sections: Frame check, Relation to check-frames, Validation.
 scripts/vm-frame-check.sh /tmp/quake2-gameplay.png
 ```
 
-This host framebuffer smoke check claims `qemu-tiger3d`, refuses an overlapping game, plays `demo1.dm2` at 1024x768, captures through QEMU's monitor, and asks the engine to quit normally. The SSH session remains connected while the Tiger GUI process runs. Inspect the resulting image for rendering faults. VM lifecycle: `scripts/shared.sh qemu-vm.sh {up|down|status|doctor}`.
+This host framebuffer smoke check claims `tiger-vm`, refuses an overlapping game, plays `demo1.dm2` at 1024x768, captures through QEMU's monitor, and asks the engine to quit normally. The SSH session remains connected while the Tiger GUI process runs. Inspect the resulting image for rendering faults. VM lifecycle: `scripts/shared.sh qemu-vm.sh {up|down|status|doctor}`.
 
 ## Relation to check-frames
 

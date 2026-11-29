@@ -18,7 +18,7 @@ enabled, game volume 0.7, vsync 1, cap 250. No graphics reduction.
 `trace.c` temporarily interposes SDL swap and audio-lock calls, records
 monotonic timestamps in memory, and periodically writes a CSV. `run.sh` (removed in council round 4, git history) was
 the archived, session-specific diagnostic driver, not a portable benchmark.
-It runs under the shared workstation picker and restores the user's config.
+It runs under the shared controller picker and restores the user's config.
 It starts normal-speed demo playback; the user also interacted with the game
 and started base1 during the investigation. These traces are not matched-camera
 or equal-duration throughput comparisons. They include map loads and sampling

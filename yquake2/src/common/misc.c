@@ -403,7 +403,7 @@ Qcommon_Init(int argc, char **argv)
 	 *
 	 *   Layer 2 (per-machine overlay) — selected at RUNTIME by hw.model,
 	 *   layered AFTER the baseline so it wins on the known bench boxes.
-	 *   The fat universal's per-slice dispatch can't tell mini-intel
+	 *   The fat universal's per-slice dispatch can't tell intel-gma950
 	 *   (GMA 950) from iMac19,1 (Pro 580X) — both are x86_64; nor among
 	 *   the three G4s, nor a G5 from a G4 once both are running their
 	 *   own slice. hw.model sysctl disambiguates: each known machine
@@ -441,11 +441,11 @@ Qcommon_Init(int argc, char **argv)
 			{ "PowerMac12,1", "autoexec-g5-radeon9600-imac"     },
 			/*
 			 * G5 Dual 2.7 tower (issue #54). One physical box, three OS
-			 * partitions sharing this one hw.model (g5-panther 10.3,
-			 * g5-tiger 10.4, g5-desktop 10.5) — same one-model-one-cfg
+			 * partitions sharing this one hw.model (g5-tower-panther 10.3,
+			 * g5-tower-tiger 10.4, g5-tower-leopard 10.5) — same one-model-one-cfg
 			 * limit as PowerMac1,1 below. Had no overlay at all before
 			 * #54, so it silently ran the generic ppc970 baseline's
-			 * gl_flashblend 1; benched on g5-tiger, disabling it is both
+			 * gl_flashblend 1; benched on g5-tower-tiger, disabling it is both
 			 * the visual fix and ~1.8% faster here (see the overlay's own
 			 * header for the numbers).
 			 */

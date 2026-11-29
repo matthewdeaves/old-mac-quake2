@@ -62,9 +62,9 @@
 
     <g transform="translate(100, 0)">
       <rect x="0" y="0" width="1170" height="78" rx="10" fill="#fff5e9" stroke="#e7c79c" stroke-width="1.2" filter="url(#bp-shadow)"/>
-      <text x="22" y="28" font-size="14" font-weight="700" fill="#1a1a1a">Sync sources orchestrator → mini-intel</text>
+      <text x="22" y="28" font-size="14" font-weight="700" fill="#1a1a1a">Sync sources orchestrator → intel-gma950</text>
       <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#444">
-        <text x="22" y="56">rsync -av --partial --inplace --delete --exclude=.git --exclude='*.o' --exclude=build/ --exclude=benchmarks/ --exclude=prereqs/  ~/quake2/  mini-intel:quake2/</text>
+        <text x="22" y="56">rsync -av --partial --inplace --delete --exclude=.git --exclude='*.o' --exclude=build/ --exclude=benchmarks/ --exclude=prereqs/  ~/quake2/  intel-gma950:quake2/</text>
       </g>
     </g>
   </g>
@@ -187,7 +187,7 @@
       <rect x="0" y="0" width="6" height="92" rx="3" fill="#3b6dd5"/>
       <text x="22" y="28" font-size="14" font-weight="700" fill="#1a1a1a">lipo on Lion</text>
       <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#444">
-        <text x="22" y="54">scp 6 slices → /tmp/ on mini-intel</text>
+        <text x="22" y="54">scp 6 slices → /tmp/ on intel-gma950</text>
         <text x="22" y="74">lipo -create  q2-{g3,g4,g5,lion}  -output  q2-fat</text>
       </g>
     </g>

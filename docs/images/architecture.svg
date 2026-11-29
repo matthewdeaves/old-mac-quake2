@@ -50,7 +50,7 @@
       <text x="22" y="78">git · vim · scripts/build.sh · scripts/bench.sh</text>
       <text x="22" y="94">scripts/parallel-bench.sh · benchmarks/results.csv</text>
     </g>
-    <!-- workstation glyph -->
+    <!-- controller glyph -->
     <g transform="translate(386, 26)" stroke="#888" stroke-width="1.4" fill="none">
       <rect x="0" y="0" width="40" height="28" rx="2"/>
       <line x1="14" y1="32" x2="26" y2="32"/>
@@ -58,7 +58,7 @@
     </g>
   </g>
 
-  <!-- Down arrows: orchestrator → mini-intel build host -->
+  <!-- Down arrows: orchestrator → intel-gma950 build host -->
   <g stroke="#e95420" stroke-width="2" fill="none">
     <path d="M 670 248 L 670 348" marker-end="url(#arr-orange)"/>
   </g>
@@ -69,13 +69,13 @@
   <text x="845" y="298" font-size="11" font-weight="600" fill="#3b6dd5">scp binary back</text>
 
   <!-- ============================================================ -->
-  <!-- ZONE 2 :: Cross-build host (mini-intel)                        -->
+  <!-- ZONE 2 :: Cross-build host (intel-gma950)                        -->
   <!-- ============================================================ -->
   <g transform="translate(60, 350)">
     <rect x="0" y="0" width="1380" height="222" rx="12" fill="#ffffff" stroke="#a8c5e2" stroke-width="1.4" filter="url(#card-shadow)"/>
     <rect x="0" y="0" width="1380" height="6" rx="3" fill="#4c83c4"/>
 
-    <text x="22" y="32" font-size="16" font-weight="700" fill="#1a1a1a">mini-intel: cross-build host</text>
+    <text x="22" y="32" font-size="16" font-weight="700" fill="#1a1a1a">intel-gma950: cross-build host</text>
     <text x="22" y="52" font-size="12" fill="#777">Macmini2,1 · 2.33 GHz Core 2 Duo · GMA 950 · OS X 10.7.5 Lion · Apple's last Mac with PPC-targeting GCC 4.0.1 in <tspan font-family="ui-monospace, Menlo, Consolas, monospace" fill="#444">/usr/bin</tspan></text>
 
     <!-- Four toolchain sub-cards (width 318, x: 0 335 670 1005) -->
@@ -177,11 +177,11 @@
 
     <!-- 7 machine cards · width 188, step 199 (x: 0 199 398 597 796 995 1194) -->
     <g transform="translate(-1, 24)">
-      <!-- yosemite -->
+      <!-- g3-rage128 -->
       <g transform="translate(0,0)">
         <rect x="0" y="0" width="188" height="262" rx="10" fill="#ffffff" stroke="#e0d8c0" stroke-width="1" filter="url(#card-shadow)"/>
         <rect x="0" y="0" width="188" height="6" rx="3" fill="#5fb1d8"/>
-        <text x="14" y="32" font-size="14" font-weight="700" fill="#1a1a1a">yosemite</text>
+        <text x="14" y="32" font-size="14" font-weight="700" fill="#1a1a1a">g3-rage128</text>
         <text x="14" y="50" font-size="10.5" fill="#888">PowerMac G3 B&amp;W · 1999</text>
         <g font-size="10.5" fill="#333">
           <text x="14" y="76">CPU: PPC 750 @ 449 MHz</text>
@@ -197,11 +197,11 @@
         <text x="14" y="238" font-size="10.5" fill="#1a1a1a" font-weight="700">floor: 20 fps</text>
         <text x="14" y="252" font-size="10" fill="#888" font-style="italic">GPU-bound</text>
       </g>
-      <!-- sawtooth -->
+      <!-- g4-geforce2mx -->
       <g transform="translate(199,0)">
         <rect x="0" y="0" width="188" height="262" rx="10" fill="#ffffff" stroke="#e0d8c0" stroke-width="1" filter="url(#card-shadow)"/>
         <rect x="0" y="0" width="188" height="6" rx="3" fill="#8b5cf6"/>
-        <text x="14" y="32" font-size="14" font-weight="700" fill="#1a1a1a">sawtooth</text>
+        <text x="14" y="32" font-size="14" font-weight="700" fill="#1a1a1a">g4-geforce2mx</text>
         <text x="14" y="50" font-size="10.5" fill="#888">PowerMac G4 AGP · 1999</text>
         <g font-size="10.5" fill="#333">
           <text x="14" y="76">CPU: PPC 7400 @ 500 MHz</text>
@@ -217,11 +217,11 @@
         <text x="14" y="238" font-size="10.5" fill="#1a1a1a" font-weight="700">floor: 60 fps</text>
         <text x="14" y="252" font-size="10" fill="#888" font-style="italic">fillrate-bound</text>
       </g>
-      <!-- quicksilver -->
+      <!-- g4-radeon9000 -->
       <g transform="translate(398,0)">
         <rect x="0" y="0" width="188" height="262" rx="10" fill="#ffffff" stroke="#e0d8c0" stroke-width="1" filter="url(#card-shadow)"/>
         <rect x="0" y="0" width="188" height="6" rx="3" fill="#8b5cf6"/>
-        <text x="14" y="32" font-size="14" font-weight="700" fill="#1a1a1a">quicksilver</text>
+        <text x="14" y="32" font-size="14" font-weight="700" fill="#1a1a1a">g4-radeon9000</text>
         <text x="14" y="50" font-size="10.5" fill="#888">PowerMac G4 QS · 2001</text>
         <g font-size="10.5" fill="#333">
           <text x="14" y="76">CPU: PPC 7450 @ 733 MHz</text>
@@ -236,11 +236,11 @@
         <line x1="14" y1="218" x2="174" y2="218" stroke="#e8e1cb" stroke-width="1"/>
         <text x="14" y="238" font-size="10.5" fill="#1a1a1a" font-weight="700">floor: 60 fps</text>
       </g>
-      <!-- mini-g4 -->
+      <!-- g4-radeon9200 -->
       <g transform="translate(597,0)">
         <rect x="0" y="0" width="188" height="262" rx="10" fill="#ffffff" stroke="#e0d8c0" stroke-width="1" filter="url(#card-shadow)"/>
         <rect x="0" y="0" width="188" height="6" rx="3" fill="#8b5cf6"/>
-        <text x="14" y="32" font-size="14" font-weight="700" fill="#1a1a1a">mini-g4</text>
+        <text x="14" y="32" font-size="14" font-weight="700" fill="#1a1a1a">g4-radeon9200</text>
         <text x="14" y="50" font-size="10.5" fill="#888">Mac mini G4 · 2005</text>
         <g font-size="10.5" fill="#333">
           <text x="14" y="76">CPU: PPC 7447A @ 1.25 GHz</text>
@@ -255,11 +255,11 @@
         <line x1="14" y1="218" x2="174" y2="218" stroke="#e8e1cb" stroke-width="1"/>
         <text x="14" y="238" font-size="10.5" fill="#1a1a1a" font-weight="700">floor: 60 fps</text>
       </g>
-      <!-- imac-g5: NEW slice, not yet networked -->
+      <!-- g5-radeon9600-imac: NEW slice, not yet networked -->
       <g transform="translate(796,0)">
         <rect x="0" y="0" width="188" height="262" rx="10" fill="#fffdf6" stroke="#d08700" stroke-width="1.4" stroke-dasharray="5 4" filter="url(#card-shadow)"/>
         <rect x="0" y="0" width="188" height="6" rx="3" fill="#d08700"/>
-        <text x="14" y="32" font-size="14" font-weight="700" fill="#1a1a1a">imac-g5</text>
+        <text x="14" y="32" font-size="14" font-weight="700" fill="#1a1a1a">g5-radeon9600-imac</text>
         <text x="14" y="50" font-size="10.5" fill="#888">iMac G5 17&quot; ALS · 2004</text>
         <g font-size="10.5" fill="#333">
           <text x="14" y="76">CPU: PPC 970FX @ 2.0 GHz</text>
@@ -275,11 +275,11 @@
         <text x="14" y="238" font-size="10.5" fill="#b8770f" font-weight="700">pending</text>
         <text x="14" y="252" font-size="10" fill="#888" font-style="italic">not networked yet</text>
       </g>
-      <!-- mini-intel: dual role -->
+      <!-- intel-gma950: dual role -->
       <g transform="translate(995,0)">
         <rect x="0" y="0" width="188" height="262" rx="10" fill="#ffffff" stroke="#4c83c4" stroke-width="1.6" filter="url(#card-shadow)"/>
         <rect x="0" y="0" width="188" height="6" rx="3" fill="#10b981"/>
-        <text x="14" y="32" font-size="14" font-weight="700" fill="#1a1a1a">mini-intel</text>
+        <text x="14" y="32" font-size="14" font-weight="700" fill="#1a1a1a">intel-gma950</text>
         <text x="14" y="50" font-size="10.5" fill="#888">Mac mini Intel · 2007</text>
         <g font-size="10.5" fill="#333">
           <text x="14" y="76">CPU: Core 2 Duo @ 2.33 GHz</text>
@@ -294,11 +294,11 @@
         <line x1="14" y1="218" x2="174" y2="218" stroke="#e8e1cb" stroke-width="1"/>
         <text x="14" y="238" font-size="10.5" fill="#4c83c4" font-weight="700">↑ also the build host</text>
       </g>
-      <!-- imac-2019: modern outlier -->
+      <!-- x86-radeon580x: modern outlier -->
       <g transform="translate(1194,0)">
         <rect x="0" y="0" width="188" height="262" rx="10" fill="#ffffff" stroke="#e0d8c0" stroke-width="1" filter="url(#card-shadow)"/>
         <rect x="0" y="0" width="188" height="6" rx="3" fill="#10b981"/>
-        <text x="14" y="32" font-size="14" font-weight="700" fill="#1a1a1a">imac-2019</text>
+        <text x="14" y="32" font-size="14" font-weight="700" fill="#1a1a1a">x86-radeon580x</text>
         <text x="14" y="50" font-size="10.5" fill="#888">iMac 27&quot; Retina · 2019</text>
         <g font-size="10.5" fill="#333">
           <text x="14" y="76">CPU: i5-9600K @ 3.7 GHz</text>
@@ -318,7 +318,7 @@
   </g>
 
   <!-- "same machine" tie connector: from the right edge of the cross-build
-       zone down to the top of the mini-intel bench card (centre x≈1148). -->
+       zone down to the top of the intel-gma950 bench card (centre x≈1148). -->
   <g stroke="#3b6dd5" stroke-width="2.4" stroke-dasharray="7 5" fill="none" opacity="1">
     <path d="M 1440 480 C 1440 660 1280 660 1148 700" marker-end="url(#arr-blue)"/>
   </g>

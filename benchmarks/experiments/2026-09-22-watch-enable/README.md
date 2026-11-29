@@ -15,7 +15,7 @@ launch on those machines ran Bonjour discovery for the companion.
   choice on every launch. To turn it on, put `set watch_enable 1` in
   `~/.yq2/baseq2/config.cfg`, or type it at the console.
 
-## Test, workstation (Apple M5, macOS 26.6.2, arm64)
+## Test, controller (Apple M5, macOS 26.6.2, arm64)
 
 Setup: a scratch copy of the installed v2.12.0 app under
 `~/oldmac/quake2/watch-test`, with game data symlinked and `/Applications`

@@ -68,7 +68,7 @@ REF_DIR="$REPO_ROOT/tests/frames"
 if   command -v magick  >/dev/null 2>&1; then IM="magick"
 elif command -v compare >/dev/null 2>&1; then IM=""
 else
-	echo "check-frames: needs ImageMagick (magick or compare) on this workstation" >&2
+	echo "check-frames: needs ImageMagick (magick or compare) on this controller" >&2
 	exit 2
 fi
 im_compare() { if [ -n "$IM" ]; then magick compare "$@"; else compare "$@"; fi; }

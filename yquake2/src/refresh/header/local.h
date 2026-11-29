@@ -622,8 +622,8 @@ typedef struct
 	 * recent LM_InitBlock; LM_UploadBlock(true) uploads only
 	 * [dynamic_xmin, dynamic_xmax) × [0, max-height) instead of
 	 * the full BLOCK_WIDTH-wide row. Saves AGP bandwidth on the
-	 * gl_dynamic=1 cohort (quicksilver, mini-g4, mini-intel,
-	 * imac-2019). Gated behind cvar gl_lightmap_subrect. */
+	 * gl_dynamic=1 cohort (g4-radeon9000, g4-radeon9200, intel-gma950,
+	 * x86-radeon580x). Gated behind cvar gl_lightmap_subrect. */
 	int dynamic_xmin;
 	int dynamic_xmax;
 

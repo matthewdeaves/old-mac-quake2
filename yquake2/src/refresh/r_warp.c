@@ -334,7 +334,7 @@ R_EmitWaterPolys(msurface_t *fa)
 	 * whose only liquid texture is e3u1/brlava: the lava read as a pale blue
 	 * water surface while still behaving as lava when you jumped in. Seen on
 	 * both Apple Silicon and the G3, because gl_caustics is 1 in the arm64
-	 * and yosemite profiles alike, so it was never architecture specific.
+	 * and g3-rage128 profiles alike, so it was never architecture specific.
 	 *
 	 * Measured on q2dm6, the lava pool region: caustics on gives mean RGB
 	 * (67.6, 36.9, 39.7), a blue-shifted wash; off gives (71.7, 38.2, 31.3),

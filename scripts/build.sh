@@ -57,7 +57,7 @@ trap '[ "$BUILD_HOST_CLAIMED" = 1 ] && "$REPO_ROOT/scripts/shared.sh" pick-build
 # stamps the binary with the *other* target's CPU subtype (documented in
 # CLAUDE.md "Don't run g3 and g4 builds in parallel").
 #
-# Needs flock(1): native on the Ubuntu workstation; on the macOS workstation
+# Needs flock(1): native on the Ubuntu controller; on the macOS controller
 # install it with `brew install flock` (discoteq formula — supports the same
 # `flock -w # fd` interface). Without it this errors "command not found".
 LOCK_DIR="$REPO_ROOT/build"
@@ -272,8 +272,8 @@ esac
 echo "[build] sync sources Ubuntu → $BUILD_HOST:$REMOTE_PATH/"
 # Exclude:
 #   - .git: huge and irrelevant on build host
-#   - reference/: 46 MB of source we only need on workstation for cherry-picks
-#   - build/, benchmarks/: workstation-only output
+#   - reference/: 46 MB of source we only need on controller for cherry-picks
+#   - build/, benchmarks/: controller-only output
 #   - prereqs/: vendored installers, sister-project artifact
 # The exclude list lives in scripts/source-stamp-excludes.sh and is passed in, not
 # repeated here. The source stamp hashes exactly the set this rsync sends, so the

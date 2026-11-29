@@ -1,7 +1,7 @@
-[build-fat] claimed build host: mini-intel2 (held for g3/g4/g5/i386 + lipo)
+[build-fat] claimed build host: intel-gma950-b (held for g3/g4/g5/i386 + lipo)
 [build-fat] sub-build 1/5: g3
-[build] sync sources Ubuntu → mini-intel2:oldmac/quake2/
-[build] compile g3 on mini-intel2 (vmin=10.3)
+[build] sync sources Ubuntu → intel-gma950-b:oldmac/quake2/
+[build] compile g3 on intel-gma950-b (vmin=10.3)
 total 2736
 drwxr-xr-x   6 mini  staff     204 Sep 22 17:29 .
 drwxr-xr-x  14 mini  staff     476 Sep 22 17:29 ..
@@ -23,8 +23,8 @@ build/q2-g3/quake2:         Mach-O executable ppc_650
 build/q2-g3/ref_gl.so:      Mach-O dynamically linked shared library ppc_650
 build/q2-g3/baseq2/game.so: Mach-O dynamically linked shared library ppc_650
 [build-fat] sub-build 2/5: g4
-[build] sync sources Ubuntu → mini-intel2:oldmac/quake2/
-[build] compile g4 on mini-intel2 (vmin=10.3)
+[build] sync sources Ubuntu → intel-gma950-b:oldmac/quake2/
+[build] compile g4 on intel-gma950-b (vmin=10.3)
 total 2736
 drwxr-xr-x   6 mini  staff     204 Sep 22 17:30 .
 drwxr-xr-x  14 mini  staff     476 Sep 22 17:30 ..
@@ -50,8 +50,8 @@ build/q2-g4/quake2:         Mach-O executable ppc_7400
 build/q2-g4/ref_gl.so:      Mach-O dynamically linked shared library ppc_7400
 build/q2-g4/baseq2/game.so: Mach-O dynamically linked shared library ppc_7400
 [build-fat] sub-build 3/5: g5
-[build] sync sources Ubuntu → mini-intel2:oldmac/quake2/
-[build] compile g5 on mini-intel2 (vmin=10.3)
+[build] sync sources Ubuntu → intel-gma950-b:oldmac/quake2/
+[build] compile g5 on intel-gma950-b (vmin=10.3)
 total 2872
 drwxr-xr-x   6 mini  staff     204 Sep 22 17:31 .
 drwxr-xr-x  14 mini  staff     476 Sep 22 17:30 ..
@@ -76,9 +76,9 @@ build/q2-g5/q2ded:          Mach-O executable ppc_970
 build/q2-g5/quake2:         Mach-O executable ppc_970
 build/q2-g5/ref_gl.so:      Mach-O dynamically linked shared library ppc_970
 build/q2-g5/baseq2/game.so: Mach-O dynamically linked shared library ppc_970
-[build-fat] sub-build 4/5: lion (on mini-intel2)
-[build] sync sources Ubuntu → mini-intel2:oldmac/quake2/
-[build] compile lion on mini-intel2 (vmin=10.6)
+[build-fat] sub-build 4/5: lion (on intel-gma950-b)
+[build] sync sources Ubuntu → intel-gma950-b:oldmac/quake2/
+[build] compile lion on intel-gma950-b (vmin=10.6)
 total 2936
 drwxr-xr-x   6 mini  staff     204 Sep 22 17:31 .
 drwxr-xr-x  14 mini  staff     476 Sep 22 17:31 ..
@@ -96,8 +96,8 @@ build/q2-lion/quake2:         Mach-O 64-bit executable x86_64
 build/q2-lion/ref_gl.so:      Mach-O 64-bit dynamically linked shared library x86_64
 build/q2-lion/baseq2/game.so: Mach-O 64-bit dynamically linked shared library x86_64
 [build-fat] sub-build 5/5: i386
-[build] sync sources Ubuntu → mini-intel2:oldmac/quake2/
-[build] compile i386 on mini-intel2 (vmin=10.4)
+[build] sync sources Ubuntu → intel-gma950-b:oldmac/quake2/
+[build] compile i386 on intel-gma950-b (vmin=10.4)
 total 2536
 drwxr-xr-x   6 mini  staff     204 Sep 22 17:32 .
 drwxr-xr-x  14 mini  staff     476 Sep 22 17:31 ..
@@ -117,7 +117,7 @@ build/q2-i386/baseq2/game.so: Mach-O dynamically linked shared library i386
 [build-fat] arm64 slice present: fusing SIX
 [build-fat] source stamp 92213e21568b
 [build-fat] all 6 slices built from the same source
-[build-fat] lipo -create on mini-intel2 (g3 g4 g5 lion i386 arm64)
+[build-fat] lipo -create on intel-gma950-b (g3 g4 g5 lion i386 arm64)
 [lipo] quake2:
 Architectures in the fat file: fat/quake2 are: ppc750 ppc7400 ppc970 x86_64 i386 (cputype (16777228) cpusubtype (0)) 
 [lipo] q2ded:

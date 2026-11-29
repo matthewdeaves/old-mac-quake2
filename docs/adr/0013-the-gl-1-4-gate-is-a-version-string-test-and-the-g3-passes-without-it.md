@@ -13,7 +13,7 @@ Two questions were open and had been treated as one: whether this port could
 move off yquake2 5.11 onto a current engine, and whether a G3 could ever have
 hardware OpenGL under a current engine. Both were answered on 2026-08-20 by
 building current yquake2 (8.71pre, upstream 69599f5) for `ppc750` and running
-it on `yosemite` (PowerMac1,1, 449 MHz G3, ATI Rage 128, 10.3.9).
+it on `g3-rage128` (PowerMac1,1, 449 MHz G3, ATI Rage 128, 10.3.9).
 
 Note that **our shipped 5.11 renderer has no version gate at all**. The gate
 exists only in current yquake2, so this is a question about the engine bump,

@@ -29,7 +29,7 @@
  * the 3D view. Runs at the end of R_RenderView, before the 2D HUD.
  *
  * Fillrate-heavy (several small fullscreen passes), so it is gated per
- * machine via gl_bloom and meant for boxes with GPU headroom (quicksilver
+ * machine via gl_bloom and meant for boxes with GPU headroom (g4-radeon9000
  * under its vsync cap, the iMac, and the Intel/Core2 path).
  *
  * =======================================================================
@@ -310,7 +310,7 @@ R_Bloom(void)
 		 * pushed close enough to white that they survive the crush alongside
 		 * real light sources, so nearly the whole view blooms instead of just
 		 * the bright spots — measured as a heavy yellow/orange wash on every
-		 * machine tested with overbright on (imac-2019 gl_overbrightbits 4,
+		 * machine tested with overbright on (x86-radeon580x gl_overbrightbits 4,
 		 * G5 Quad gl_overbrightbits 2 — same failure shape at both values,
 		 * issue #33). Scaling the downsample by 1/overbright here restores
 		 * the scene to the un-boosted brightness the rest of this file's

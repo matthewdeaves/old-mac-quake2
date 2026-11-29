@@ -1,0 +1,13 @@
+Started smoke-quake2-g5-radeon9600-imac #5
+Started from command line by admin
+Running as SYSTEM
+Building remotely on g5-radeon9600-imac (bench build smoke capture) in workspace /home/matt/jenkins/agents/g5-radeon9600-imac/workspace/smoke-quake2-g5-radeon9600-imac
+[smoke-quake2-g5-radeon9600-imac] $ /bin/bash /tmp/jenkins11866281052614676692.sh
+[smoke g5-radeon9600-imac] launching installed Quake2.app with PRODUCTION config (as a human would), demo=demo1
+[smoke g5-radeon9600-imac] renderer : GL_RENDERER: ATI Radeon 9600 OpenGL Engine
+[smoke g5-radeon9600-imac] mode     : setting mode -1: 1440 900
+[smoke g5-radeon9600-imac] desktop  : Desktop is 1440x900.
+[smoke g5-radeon9600-imac] result   : <NO FPS LINE>
+[smoke g5-radeon9600-imac] PASS — renderer initialized and a new game started (no argv on this OS, see #35)
+Finished: SUCCESS
+Completed smoke-quake2-g5-radeon9600-imac #5 : SUCCESS

@@ -41,7 +41,7 @@ HOLD="${JOIN_HOLD:-70}"
 
 # Spawn budget covers engine start, connect, map load and precache.
 # PowerPC boxes are slow to start; the rest are not.
-if [ "$HOST" = workstation ]; then ARCH="$(uname -p)"; else ARCH="$(ssh $SSH_OPTS "$HOST" uname -p)"; fi
+if [ "$HOST" = controller ]; then ARCH="$(uname -p)"; else ARCH="$(ssh $SSH_OPTS "$HOST" uname -p)"; fi
 case "$ARCH" in
   powerpc) SPAWN_TIMEOUT=240; COOLDOWN=5 ;;
   *)       SPAWN_TIMEOUT=90;  COOLDOWN=1 ;;
@@ -49,10 +49,10 @@ esac
 SPAWN_TIMEOUT="${JOIN_SPAWN_TIMEOUT:-$SPAWN_TIMEOUT}"
 
 host_exec () {
-  if [ "$HOST" = workstation ]; then /bin/sh -c "$1"; else ssh $SSH_OPTS "$HOST" "$1"; fi
+  if [ "$HOST" = controller ]; then /bin/sh -c "$1"; else ssh $SSH_OPTS "$HOST" "$1"; fi
 }
 host_fetch () {
-  if [ "$HOST" = workstation ]; then cp "$HOME/$1" "$2"; else scp $SSH_OPTS -q "$HOST:$1" "$2"; fi
+  if [ "$HOST" = controller ]; then cp "$HOME/$1" "$2"; else scp $SSH_OPTS -q "$HOST:$1" "$2"; fi
 }
 utc () { date -u +%Y-%m-%dT%H:%M:%SZ; }
 
@@ -63,7 +63,7 @@ if [ -n "$BUSY" ] && [ "${FORCE:-0}" != 1 ]; then
   exit 2
 fi
 
-if [ "$HOST" = workstation ]; then
+if [ "$HOST" = controller ]; then
   "$(dirname "$_PICK")/shared.sh" gui-precondition.sh || exit 1
 else
   "$(dirname "$_PICK")/shared.sh" gui-precondition.sh "$HOST" || exit 1

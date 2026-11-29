@@ -16,13 +16,13 @@ preflight_local() {
 		echo "quake2 preflight: signature invalid" >&2; return 1; }
 }
 
-# Runs in the stage on the target. The workstation is the one Mac where a
+# Runs in the stage on the target. The controller is the one Mac where a
 # person hand-edits the bundled controls cfg (sound on); keep lines there
 # that the new build doesn't ship. Never on fleet hosts: it would bring back
 # a line a release deliberately dropped. (#85)
 # shellcheck disable=SC2034  # read by the sourcing deploy-dmg.sh
 REMOTE_POST_STAGE='
-if [ "$HOST" = workstation ]; then
+if [ "$HOST" = controller ]; then
 	C=Quake2.app/Contents/Resources/autoexec-controls.cfg
 	if [ -f "$DEST/$C" ] && [ -f "$C" ]; then
 		grep -vxF -f "$C" "$DEST/$C" > .q2-local-lines 2>/dev/null || true

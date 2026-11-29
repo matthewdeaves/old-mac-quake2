@@ -7,18 +7,18 @@ Mac is fill-bound), then A again. Rows and raw logs are in this directory.
 
 | Class | Drawable | Shipped A1 / A2 | viewsize 40 | Floor | Verdict |
 |---|---|---:|---:|---:|---|
-| G3 Rage 128, Panther (yosemite) | 1024x768, mode switch | 25.7 | lost claim | 20 | above floor |
-| G4 Radeon 9200 (mini-g4) | 1024x768 | 54.6 / 53.7 | 100.6 | ~40 | fill-bound |
-| G5 dual 2.7 Radeon 9600, Tiger (g5-tiger) | 1680x1050 | 50.7 / 50.8 | 72.0 | ~40 | fill-bound |
-| Core 2 Duo GeForce 9400M (mini-sl) | 1920x1080 | 47.2 / 46.0 | 68.3 | — | fill-bound |
-| Core 2 Duo GMA 950 (mini-intel2) | 1024x768 | 58.7 / 58.8 | 127.7 | — | fill-bound |
-| i5 Radeon Pro 580X, 8x + resolve (imac-2019) | 2560x1440 | 175.1 / 175.8 | 181.3 | — | fixed full-screen passes dominate; players see the ~119 vsync cap |
-| Apple M5 (workstation) | 1920x1080 | not a class number | | — | load average 17 from agent sessions; runs spread 104-146 |
+| G3 Rage 128, Panther (g3-rage128) | 1024x768, mode switch | 25.7 | lost claim | 20 | above floor |
+| G4 Radeon 9200 (g4-radeon9200) | 1024x768 | 54.6 / 53.7 | 100.6 | ~40 | fill-bound |
+| G5 dual 2.7 Radeon 9600, Tiger (g5-tower-tiger) | 1680x1050 | 50.7 / 50.8 | 72.0 | ~40 | fill-bound |
+| Core 2 Duo GeForce 9400M (intel-gma950-sl) | 1920x1080 | 47.2 / 46.0 | 68.3 | — | fill-bound |
+| Core 2 Duo GMA 950 (intel-gma950-b) | 1024x768 | 58.7 / 58.8 | 127.7 | — | fill-bound |
+| i5 Radeon Pro 580X, 8x + resolve (x86-radeon580x) | 2560x1440 | 175.1 / 175.8 | 181.3 | — | fixed full-screen passes dominate; players see the ~119 vsync cap |
+| Apple M5 (controller) | 1920x1080 | not a class number | | — | load average 17 from agent sessions; runs spread 104-146 |
 
-No class is under its floor. yosemite's first cell (13.05) was the first run
+No class is under its floor. g3-rage128's first cell (13.05) was the first run
 after a fresh deploy and smoke and is not used.
 
-## #86: G5 tower effects (g5-tiger, 1680x1050, interleaved)
+## #86: G5 tower effects (g5-tower-tiger, 1680x1050, interleaved)
 
 | Cell | fps |
 |---|---:|
@@ -36,7 +36,7 @@ confirming each value. Invalid rows are kept in the CSV. Ignore:
   `q2-86-cand.cfg`, the engine exec'd `q2` ("couldn't exec q2"), and the
   read-back shows shipped values.
 
-## #87: GPU tier (g5-tiger, 1680x1050, dev build 42ba3672, interleaved)
+## #87: GPU tier (g5-tower-tiger, 1680x1050, dev build 42ba3672, interleaved)
 
 `-nomachineoverlay` makes the G5 tower behave like an unmapped G5. CGL reported
 `0x00021800 256MB`, and `autoexec-gpu-r300-g5` was applied. The read-back

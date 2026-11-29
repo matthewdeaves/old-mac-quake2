@@ -146,7 +146,7 @@ fi
 # lipo lives on macOS, not Ubuntu. Send the three per-target slices to
 # BUILD_HOST, fuse there, scp the fat artifacts back. (Keeps the
 # toolchain assumption uniform with build.sh and avoids needing
-# llvm-lipo locally on the Ubuntu workstation.)
+# llvm-lipo locally on the Ubuntu controller.)
 # BUILD_HOST was pinned (and claimed) at the top of this script, so the lipo runs
 # on the SAME mini that built the slices. Assert rather than re-defaulting: a second
 # "${BUILD_HOST:-...}" here could silently fuse on a different box than the

@@ -1,0 +1,15 @@
+[check-frames] capturing g4-radeon9000 from g4-radeon9000
+[check-frames] captured 10 frames
+  frame                  RMSE         verdict
+  g4-radeon9000-00.png     9.13426e-05  ok
+  g4-radeon9000-01.png     0.000114634  ok
+  g4-radeon9000-02.png     8.04127e-05  ok
+  g4-radeon9000-03.png     0.00699955   ok
+  g4-radeon9000-04.png     0.00763729   ok
+  g4-radeon9000-05.png     0.000134711  ok
+  g4-radeon9000-06.png     0.000424277  ok
+  g4-radeon9000-07.png     0.000133935  ok
+  g4-radeon9000-08.png     6.37765e-05  ok
+  g4-radeon9000-09.png     9.01936e-05  ok
+
+[check-frames] PASS — 10 frames match their reference within 0.04

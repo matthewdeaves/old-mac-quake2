@@ -113,7 +113,7 @@ bench_liveness() {
 bench_effective_config() {
 	local host="$1" cmd out
 	cmd='grep -E "GL_RENDERER|^\"gl_bloom\" is |^\"gl_bloom_darken\" is |^\"gl_msaa_samples\" is |^\"gl_mode\" is |^\"gl_customwidth\" is |^\"gl_customheight\" is |^\"vid_fullscreen\" is |^\"vid_desktopfullscreen\" is |^\"gl_swapinterval\" is " ~/.yq2/baseq2/qconsole.log 2>/dev/null'
-	if [ "$host" = workstation ]; then
+	if [ "$host" = controller ]; then
 		out="$(bash -c "$cmd")"
 	else
 		out="$(ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$host" "$cmd" 2>/dev/null)"

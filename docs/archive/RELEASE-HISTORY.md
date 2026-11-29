@@ -12,7 +12,7 @@ screenshot writer fixed for top-down orientation. Baseline grid in ADR 0010.
 unlocks `WITH_RETEXTURING` everywhere), `gl_groupdraw` + `r_buffer.c`, bundle
 HD-pak search path, world decals, MSAA, `gl_minlight`, `gl_skydistance`,
 `gl_particle_square`, `r_2D_unfiltered`, AltiVec `R_LerpVerts`, dlight row cull,
-static-analysis fixes. The round's key fix was `78c26f2` (MISTAKES.md). Yosemite
+static-analysis fixes. The round's key fix was `78c26f2` (MISTAKES.md). g3-rage128
 ULTIMATE shipped at 25.10 / 45.15 fps.
 
 **v2.1.0** (2026-05-29), `gl_glows`, `gl_trans_lighting`, `gl_caustics` on the
@@ -24,7 +24,7 @@ textures protected in `R_FreeUnusedImages`. `make-dmg.sh` added.
 10.5 SDK, `-DQ2_ARCH_PPC970`); per-arch baseline config layer added so unknown
 Macs stop getting stock defaults; `vid_desktopfullscreen` and
 `GLimp_ForceDesktopFullscreen()` (ADR 0008); fleet-wide fullscreen-by-default.
-Regression check: mini-g4 57.2, mini-intel 97.9, yosemite 31.9 fps.
+Regression check: g4-radeon9200 57.2, intel-gma950 97.9, g3-rage128 31.9 fps.
 **Shipped broken**, see v2.2.1.
 
 **v2.2.1**, hotfix: the `Cbuf_AddText` config overflow that wedged the R300 on
@@ -34,8 +34,8 @@ Regression check: mini-g4 57.2, mini-intel 97.9, yosemite 31.9 fps.
 reverted (MISTAKES.md) and the G3 start-a-game crash was still live.
 
 **v2.2.3**, the G3 start-a-game crash fixed by moving the config call site
-before `CL_Init` (ADR 0007). WASD + mouse-look default scheme. Fleet: yosemite
-25, quicksilver 64.0, mini-g4 56.8, mini-intel 94.8 fps; imac-g5 native
+before `CL_Init` (ADR 0007). WASD + mouse-look default scheme. Fleet: g3-rage128
+25, g4-radeon9000 64.0, g4-radeon9200 56.8, intel-gma950 94.8 fps; g5-radeon9600-imac native
 1440x900 30 fps with 2x MSAA.
 
 **v2.2.4**, DMG packaging integrity: end-to-end content verification, the DMG
@@ -56,19 +56,19 @@ host moved off the G3 to Tiger, `deploy-dmg.sh` and `smoke-dmg.sh` added
 non-stencil path, stencil shadows enabled across the G4 fleet, `deploy.sh`
 player-model fix, watchlink Bonjour `.local` resolution on 10.3/10.4. **The G4
 stencil figures behind this release came from the `res=1` runs and are invalid;
-issue #7.** imac-g5 46.8 fps demo1+demo2 at 1440x900.
+issue #7.** g5-radeon9600-imac 46.8 fps demo1+demo2 at 1440x900.
 
-**v2.5.1**, sawtooth (GeForce2 MX) added to the stencil set on an A/B of
+**v2.5.1**, g4-geforce2mx (GeForce2 MX) added to the stencil set on an A/B of
 74 → 60 fps demo1 (~19%), 68 fps demo2. Same `res=1` caveat applies. Config-only
-round. (sawtooth's PRAM battery is dead, clock reads 1970; harmless to the game.)
+round. (g4-geforce2mx's PRAM battery is dead, clock reads 1970; harmless to the game.)
 
 **v2.6.0** (2026-07-25), cross-configuration round. `ppc7400` moved to the
 10.3.9 SDK at min-10.3 and `x86_64` to min-10.6 (ADR 0001); the `-faltivec`
 cpusubtype near-miss caught and the assert-and-re-stamp added; G3-on-Tiger
 verified at 21.0 fps with slice selection proven by positive control; nine
 `res=1` bench rows identified and `bench.sh` hardened; iMac G5 and iMac G4 model
-IDs mapped (ADR 0007); `yosemite-tiger` wired in as a bench target with a guard
-against running it alongside `yosemite`; the bundle now carries the port
+IDs mapped (ADR 0007); `g3-rage128-tiger` wired in as a bench target with a guard
+against running it alongside `g3-rage128`; the bundle now carries the port
 version. arm64 was initially closed as out of scope; that decision was later
 superseded by the native arm64 slice described in ADR 0015.
 
@@ -81,7 +81,7 @@ fuzzing and fixed (ADR 0011). Documentation consolidated into `docs/adr/`.
 - Modern macOS AppKit compatibility: enabled regular activation policy and layer-backed window surface observation for macOS 10.14+ (Mojave through macOS 15 Sequoia) without breaking 10.3/10.4 PPC builds (issue #26).
 - Bloom renderer overhaul with dedicated render targets (`qglTexImage2D`) replacing `R_LoadPic/it_pic` (issue #33). The Apple Silicon black-screen fault was fixed by routing GL readback through sdl12-compat after context creation; arm64 now enables the measured bloom profile by default.
 - GPU-family capability tier for unmapped machines with automatic feature scaling (issue #32).
-- Resolved stencil shadow configuration across G4 and sawtooth profiles (issues #7, #25, #34).
+- Resolved stencil shadow configuration across G4 and g4-geforce2mx profiles (issues #7, #25, #34).
 - Linux dedicated server 8.70 with rate-limiting and security hardening for x86_64 and aarch64.
 
 **v2.9.0 – v2.11.2**: see the GitHub tags and `benchmarks/releases/`.

@@ -1,7 +1,7 @@
 Snow Leopard manual result, 2026-09-13
 ========================================
 
-Target: mini-sl, Mac OS X 10.6.8, native x86_64
+Target: intel-gma950-sl, Mac OS X 10.6.8, native x86_64
 Installed candidate: bloom-fix-arm64-on-943c256a
 Application: /Applications/Quake2/Quake2.app
 Engine MD5: 64e1bf9d72fea24b96d4416727a660b4

@@ -47,12 +47,12 @@ redeploy. Cost: 200-500 MB of `.app` size and a slower deploy rsync.
 
 | Machine | `gl_retexturing` | VRAM | Note |
 |---|---|---|---|
-| yosemite (R128 16 MB) | 0 | tight | cannot afford full-res replacements |
-| sawtooth (GF2 MX 32 MB) | 0 | tight | would fit a subset, but CPU TGA decode on a 500 MHz G4 dominates map load |
-| quicksilver (R9000 64 MB) | 1 | comfortable | first HD experiment candidate |
-| mini-g4 (R9200 32 MB) | 1 | viable | tight, works for moderate packs |
-| mini-intel (GMA 950 64 MB) | 1 | comfortable | Intel driver handles TGA/JPG fine |
-| imac-2019 (Polaris 8 GB) | 1 | unbounded | even 4K upscales fit |
+| g3-rage128 (R128 16 MB) | 0 | tight | cannot afford full-res replacements |
+| g4-geforce2mx (GF2 MX 32 MB) | 0 | tight | would fit a subset, but CPU TGA decode on a 500 MHz G4 dominates map load |
+| g4-radeon9000 (R9000 64 MB) | 1 | comfortable | first HD experiment candidate |
+| g4-radeon9200 (R9200 32 MB) | 1 | viable | tight, works for moderate packs |
+| intel-gma950 (GMA 950 64 MB) | 1 | comfortable | Intel driver handles TGA/JPG fine |
+| x86-radeon580x (Polaris 8 GB) | 1 | unbounded | even 4K upscales fit |
 
 ## Candidate packs
 

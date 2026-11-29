@@ -5,8 +5,8 @@ Search by ticket or heading, then read that entry.
 
 ## 2026-05-23 AltiVec `R_LerpVerts` produced warped alias-model geometry (commit `55bfeb8`, reverted)
 Each vertex's `lerp = move + ov->v * backv + v->v * frontv` reduced to two `vec_madd`s plus one `vec_st`, gated by `#ifdef __ALTIVEC__` so only the G4 slice took it; `s_lerped` is `static vec4_t s_lerped[MAX_VERTS]`, naturally 16-byte aligned.
-Monster alias models and the weapon viewmodel rendered with skewed, warped triangles on mini-g4; world BSP unaffected (`R_LerpVerts` runs only for alias models). **The user caught it visually. The bench reported +4.3% fps**, because the broken vertex maths was strictly cheaper than the correct maths.
-Second smoking gun: a mini-g4 bench at 1024x768 of the **same** binary read **103.30 fps** the first time and **17.50 fps** on retry, likely the GL driver dropping to software fallback after the warped geometry corrupted its state.
+Monster alias models and the weapon viewmodel rendered with skewed, warped triangles on g4-radeon9200; world BSP unaffected (`R_LerpVerts` runs only for alias models). **The user caught it visually. The bench reported +4.3% fps**, because the broken vertex maths was strictly cheaper than the correct maths.
+Second smoking gun: a g4-radeon9200 bench at 1024x768 of the **same** binary read **103.30 fps** the first time and **17.50 fps** on retry, likely the GL driver dropping to software fallback after the warped geometry corrupted its state.
 Suspected root cause: `(vector float){a, b, c, d}` with `(float)byte` per-lane conversions. gcc-4.0 compiles it, but the lane-insertion codegen (3 byte loads + 3 sint-to-float + 3 vector inserts + literal 0) can go wrong if a stack temp is not 16-byte aligned or a `vec_ld` gets a wrong shift permute.
 Lessons: (1) always corroborate a +N% AltiVec win with a screenshot diff against the scalar reference, especially in per-vertex or per-luxel pipelines; (2) `(vector float){a,b,c,d}` with non-constant lanes is risky on gcc-4.0 PPC, prefer `float v[4] __attribute__((aligned(16)))` then `vec_ld(0, v)`; (3) a retry needs that aligned-stack pattern **plus** a visual A/B from a fixed camera angle, scalar vs AltiVec build; (4) fps degrading rapidly across runs suggests bad geometry putting the driver in a degraded mode.
 
@@ -27,21 +27,21 @@ Lessons: shipped config text has a hard size budget when the engine buffers it; 
 
 ## 2026-05-23 (try 3) AltiVec `R_BuildLightMap` is net-negative
 Ported the `scale != 1.0F` paths (`nummaps==1` assign and `nummaps>1` accumulate). Output stride is 3 floats, incompatible with `vec_st`'s 16-byte aligned contract, so each loop builds aligned stack temps, `vec_madd`s, `vec_st`s to a temp, then scalar-extracts lanes 0-2.
-- mini-g4 demo1 1024 on the `gl_dynamic 1` path that exercises it: **101.25 to 98.95 fps (-2.3%)**.
-- sawtooth `gl_dynamic 1`: **14.70 fps**, slightly worse than try 2's 15.25.
+- g4-radeon9200 demo1 1024 on the `gl_dynamic 1` path that exercises it: **101.25 to 98.95 fps (-2.3%)**.
+- g4-geforce2mx `gl_dynamic 1`: **14.70 fps**, slightly worse than try 2's 15.25.
 Root cause: per-iteration setup overhead; the extra `vec_ld` per input, `vec_st` per output and three scalar loads exceed the scalar 3 fmul + 3 fmadd.
-Reverted, including `__attribute__((aligned(16)))` on `s_blocklights`; sawtooth back to `gl_dynamic 0` + `gl_flashblend 1`.
+Reverted, including `__attribute__((aligned(16)))` on `s_blocklights`; g4-geforce2mx back to `gl_dynamic 0` + `gl_flashblend 1`.
 *Do not re-attempt this function shape.* AltiVec on array-of-structures-3 layouts is structurally limited: `R_LerpVerts` can win because its output is `vec4_t` stride; where output stride is 3 (lightmaps, `vec3_t` arrays) setup dominates because the final store is scalar extracts. A win needs the **storage layout** to change (`s_blocklights` to `vec4_t` stride, one wasted lane), cascading into the store loop at `r_light.c:611-682` and `qglTexImage2D`'s `GL_RGBA` expectations.
 Options left, none SIMD on the existing code: per-light subrect upload only; batching lights into one `R_BuildLightMap` pass; or accepting `gl_flashblend 1` permanently.
 
 ## 2026-05-19 (try 2) The lightmap subrect upload does not unlock it either
 After `gl_lightmap_subrect` (commit `937a870`, predicted ~4-12% on AGP-bound dynamic uploads): **15.25 fps** demo1 1024x768 and **15.3 fps at 640x480**, identical at half the pixels. That is the smoking gun: the bottleneck is CPU-side `R_BuildLightMap` + `R_AddDynamicLights` per-luxel float maths, once per dlight-touched surface per frame regardless of resolution. **A bandwidth optimisation cannot fix CPU.** A regression that scales the same at two resolutions is CPU-bound.
 
-## 2026-05-19 (try 1) `gl_dynamic 1` on sawtooth is catastrophic
+## 2026-05-19 (try 1) `gl_dynamic 1` on g4-geforce2mx is catastrophic
 **83 to 15 fps** demo1 1024x768, **95 to 15 fps** at 640 (about -80%). A rocket light or muzzle flash forces a `glTexSubImage2D` upload plus re-blend per affected surface, and demo1 has enough dlights to stay in that path most of the frame. The original autoexec comment ("GeForce2 MX still pays the lightmap-reblend cost; skip") was load-bearing. (Try 2 showed the cost is CPU, not AGP bandwidth as first assumed.)
 
 ## 2026-05-19 The subrect port was queued against the wrong machine
-Before any code changed: the sister-project audit predicting +4.2% on demo1 1024 for yosemite overlooked that yosemite's autoexec sets `gl_dynamic 0`, which gates the entire dynamic path in 5.11 (`r_surf.c:279/429/651`); with dlights off `LM_UploadBlock(true)` never fires and there is nothing to optimise.
+Before any code changed: the sister-project audit predicting +4.2% on demo1 1024 for g3-rage128 overlooked that g3-rage128's autoexec sets `gl_dynamic 0`, which gates the entire dynamic path in 5.11 (`r_surf.c:279/429/651`); with dlights off `LM_UploadBlock(true)` never fires and there is nothing to optimise.
 Per-machine autoexec settings change which code paths are hot: re-check a cherry-pick's justification against the target's own config first (ADR 0010).
 
 ## 2026-05-31 `gl_caustics` drew a grid of circles on water (fixed v2.2.6)
@@ -61,7 +61,7 @@ Lessons: (1) a "fullscreen crash" with a live pegged process and no crash log is
 **Any texture created once at init and held in a global must be added to the `R_FreeUnusedImages` protect block** (ADR 0012).
 
 ## 2026-05-23 `gl_stencilshadow 1` on Tiger ATI drivers regressed 60% fps
-mini-g4 (R9200, ATI Tiger), demo2 1024x768: **103.6 to 40.6 fps**. The R9200's per-fragment `GL_INCR` stencil op runs on a very slow driver path and the bench scene has many monsters. Reverted on all four slow-stencil machines; blob shadows (`gl_shadows 1`) stayed on.
+g4-radeon9200 (R9200, ATI Tiger), demo2 1024x768: **103.6 to 40.6 fps**. The R9200's per-fragment `GL_INCR` stencil op runs on a very slow driver path and the bench scene has many monsters. Reverted on all four slow-stencil machines; blob shadows (`gl_shadows 1`) stayed on.
 Lesson: 8-bit stencil being *requested* does not mean the per-fragment op is fast; `have_stencil` in `r_mesh.c` only checks that stencil bits were granted, so it cannot guard for this.
 **Reversed 2026-06-06 on figures now known invalid**: they came from `res=1` runs that rendered 1x1 pixels (ADR 0009). Re-taking it is issue #7, see ADR 0010; do not quote the 2026-06-06 numbers.
 
@@ -70,7 +70,7 @@ Lesson: 8-bit stencil being *requested* does not mean the per-fragment op is fas
 The first blob replacement used `GL_MODULATE` with a `(0,0,0,0.5)` vertex colour, which **collapses to transparent black on the Tiger ATI driver**: no shadow at all. Fixed with `GL_REPLACE` and the 50% alpha pre-baked into `shadow.tga`.
 
 ## 2026-05-23 Multitexture state leaks into ad-hoc draw passes on GMA 950
-`R_DrawDecals` (`r_decal.c`) bound the decal texture to TMU0, called `R_TexEnv(GL_MODULATE)` and drew alpha-blended quads. Correct on yosemite (Rage 128, no multitex) and mini-g4 (R9200); on mini-intel (GMA 950, Lion) minigun decals were **light grey discs** instead of dark bullet holes (shape, position, falloff right, colour wrong).
+`R_DrawDecals` (`r_decal.c`) bound the decal texture to TMU0, called `R_TexEnv(GL_MODULATE)` and drew alpha-blended quads. Correct on g3-rage128 (Rage 128, no multitex) and g4-radeon9200 (R9200); on intel-gma950 (GMA 950, Lion) minigun decals were **light grey discs** instead of dark bullet holes (shape, position, falloff right, colour wrong).
 Root cause: `R_DrawWorld` leaves multitexture **enabled** with TMU1 holding the lightmap and an overbright combiner state (`GL_RGB_SCALE_EXT 4` at `gl_overbrightbits 4`). The R9200 and Rage 128 drivers apparently reset TMU1's combine state when TMU0 binds a new texture; the GMA 950 Lion driver does not, so the bright lightmap modulated the dark decal up to grey.
 Fix: explicit `R_EnableMultitexture(false)` at the start of `R_DrawDecals`. Lesson: GL state cleanup is the caller's job; any ad-hoc pass after `R_DrawWorld` must disable multitexture if it expects single-texture semantics. "It works on PPC" is not a sanity check for a state-machine bug.
 

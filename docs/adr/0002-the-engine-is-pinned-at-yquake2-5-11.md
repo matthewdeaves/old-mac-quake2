@@ -112,12 +112,12 @@ So the hardware the check excludes is the hardware that would never reach the
 
 | Machine | GPU | `GL_VERSION` | Passes the gate |
 |---|---|---|---|
-| yosemite (G3, 10.3.9) | Rage 128 | **1.1** ATI-1.3.28 | no |
-| mini-g4 (10.4.11) | Radeon 9200 | **1.3** ATI-1.4.18 | no |
+| g3-rage128 (G3, 10.3.9) | Rage 128 | **1.1** ATI-1.3.28 | no |
+| g4-radeon9200 (10.4.11) | Radeon 9200 | **1.3** ATI-1.4.18 | no |
 | g5-leopard (10.5.8) | Radeon 9600 | 2.0 ATI-1.5.48 | yes |
 
-Note it is **not only the G3**: the G4 mini fails too. quicksilver, sawtooth
-and imac-g5 were powered off and have not been checked.
+Note it is **not only the G3**: the G4 mini fails too. g4-radeon9000, g4-geforce2mx
+and g5-radeon9600-imac were powered off and have not been checked.
 
 The G3's extension list settles the rest. `GL_ARB_multitexture` **present**, so
 multitexturing survives. `GL_ARB_texture_env_combine` **present**.
@@ -135,4 +135,4 @@ plausibly an upstream contribution rather than a local patch.
 texture paths, plus a capability probe of real hardware. Nothing has compiled
 current yquake2 for `ppc750`, and other parts of the engine may carry
 requirements not found here. The test that settles it is building the current
-GL1 renderer for `ppc750` with the gate relaxed and running it on `yosemite`.
+GL1 renderer for `ppc750` with the gate relaxed and running it on `g3-rage128`.

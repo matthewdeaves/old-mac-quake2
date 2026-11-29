@@ -632,7 +632,7 @@ R_DrawDecals(void)
 	/* Fast path — skip all GL state changes when no decals are live.
 	 * Without this, every empty frame still paid R_EnableMultitexture
 	 * + 6 qglEnable/Disable calls, each flushing the pipeline on the
-	 * Tiger ATI driver (R9200). Mini-g4 measured this overhead as
+	 * Tiger ATI driver (R9200). g4-radeon9200 measured this overhead as
 	 * ~40 fps demo1 1024 regression (97.5 → 56.8). With the early
 	 * return when nothing's drawable, fps returns to baseline. */
 	any_in_use = 0;

@@ -29,7 +29,7 @@ next. It is the optimization loop, not the build system.
 2. **Bench safely.** Use `scripts/bench.sh <machine> <demo> <WxH>` only. Always
    `killall -TERM`, sleep, then `-KILL` as a backstop, a bare KILL
    black-screens the R300 G5. **Never trigger a non-native fullscreen mode
-   switch on `imac-g5`**; it hard-hangs the whole OS and only the power button
+   switch on `g5-radeon9600-imac`**; it hard-hangs the whole OS and only the power button
    recovers it. Recover a wedged Mac with `ssh <m> '~/bin/qsreboot.sh'` and
    confirm it cycles. Never build two PPC slices on the same mini.
 3. **Respect the envelope.** Floors (2026-09-25): **G3 ≥ 20 fps, everything
@@ -70,11 +70,11 @@ next. It is the optimization loop, not the build system.
 
 | Class | GPU envelope | Bound by | Best levers |
 |---|---|---|---|
-| **G3** (yosemite) | Rage 128, 16 MB, **no S3TC, no AltiVec**, GL 1.2 | GPU fill + ATI driver | 16-bit textures/framebuffer, resolution, effect detail, sound mix rate. Config only, compiler flags proven useless here |
-| **G4** (sawtooth GF2 MX / quicksilver R9000 / mini-g4 R9200) | AltiVec, S3TC, 32-64 MB, no GLSL | mixed | texture compression, vertex-array submission, AltiVec in profiled hot loops, aniso where there is fill headroom |
-| **Intel-Lion** (mini-intel GMA 950) | GL 1.4, no GLSL, weak fill, strong 2-core CPU | fill at native res | 16-bit framebuffer, texture compression, vsync |
-| **G5** (imac-g5 R9600) | DX9-class, S3TC, aniso, AltiVec | CPU (970FX) on the demo | aniso, internal quality, more effects, least constrained |
-| **Modern** (imac-2019) | huge | never the target | reference only; separates CPU-bound from GPU-bound |
+| **G3** (g3-rage128) | Rage 128, 16 MB, **no S3TC, no AltiVec**, GL 1.2 | GPU fill + ATI driver | 16-bit textures/framebuffer, resolution, effect detail, sound mix rate. Config only, compiler flags proven useless here |
+| **G4** (g4-geforce2mx GF2 MX / g4-radeon9000 R9000 / g4-radeon9200 R9200) | AltiVec, S3TC, 32-64 MB, no GLSL | mixed | texture compression, vertex-array submission, AltiVec in profiled hot loops, aniso where there is fill headroom |
+| **Intel-Lion** (intel-gma950 GMA 950) | GL 1.4, no GLSL, weak fill, strong 2-core CPU | fill at native res | 16-bit framebuffer, texture compression, vsync |
+| **G5** (g5-radeon9600-imac R9600) | DX9-class, S3TC, aniso, AltiVec | CPU (970FX) on the demo | aniso, internal quality, more effects, least constrained |
+| **Modern** (x86-radeon580x) | huge | never the target | reference only; separates CPU-bound from GPU-bound |
 
 Startup prints `GL_RENDERER` and the extension list, read it before enabling a
 code path for a GPU. **This port pins yquake2 5.11, which has ONE renderer:**
@@ -102,7 +102,7 @@ machines. Expose every new behaviour as a cvar.
 cross-build via `build-fat.sh`.
 
 **On the Macs:** `/usr/bin/sample` (Panther through Lion, no Xcode needed),
-statistical profiler, needs a non-stripped slice. On mini-intel with Xcode
+statistical profiler, needs a non-stripped slice. On intel-gma950 with Xcode
 (Lion): Instruments Time Profiler and System Trace, OpenGL Driver Monitor and
 OpenGL Profiler (call counts, driver stalls, VRAM), `otool -tV`, `atos`,
 `gcc -pg` / gprof. CHUD/Shark on Tiger and Leopard for deeper PPC profiling if

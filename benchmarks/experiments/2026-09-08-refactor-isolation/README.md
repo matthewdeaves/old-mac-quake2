@@ -3,7 +3,7 @@
 Pause correction: the later screenshot checks invoked a hyphenated cfg
 name through +exec. Cbuf_AddLateCommands truncates at '-', so those checks
 did not establish the requested settings despite passing image comparisons.
-Treat sort/quicksilver-frames.log and confirmation/mini-g4-frames.log as
+Treat sort/g4-radeon9000-frames.log and confirmation/g4-radeon9200-frames.log as
 configuration-unverified. Direct +set timedemos below remain valid. See
 NEXT-MODEL.md for completed G3 isolation, the subsequent opt-in lock code,
 invalid lock benchmarks and the user's commit-and-pause instruction.
@@ -29,7 +29,7 @@ do not interpret the earlier small differences as robust gains.
 G3 isolation did not complete. The world-only run stalled after map loading;
 the engine remained in process state U after TERM and KILL. Its benchmark
 sequence was stopped and a normal reboot requested. Following reboot,
-the configured yosemite-tiger SSH key was rejected. The yosemite alias has a
+the configured g3-rage128-tiger SSH key was rejected. The g3-rage128 alias has a
 host-key mismatch; host verification was not bypassed or edited. User was
 asked to check Tiger/login state. This does not establish that the world-only
 switch caused the stall: an earlier screenshot run also stalled in video init.
@@ -55,11 +55,11 @@ World geometry on, indexed models and light cache off. See `sort/`.
 | Machine | Sort on | Sort off | Change |
 | --- | ---: | ---: | ---: |
 | G4 mini | 40.30 | 40.90 | +1.49% |
-| Quicksilver G4 | 60.15 | 60.00 | -0.25% |
+| g4-radeon9000 G4 | 60.15 | 60.00 | -0.25% |
 
-The Quicksilver capture passed all ten reference comparisons, maximum normalized
+The g4-radeon9000 capture passed all ten reference comparisons, maximum normalized
 RMSE 0.00763729, threshold 0.04, but its requested cfg was not verified (see
-pause correction). Evidence: `sort/quicksilver-frames.log`.
+pause correction). Evidence: `sort/g4-radeon9000-frames.log`.
 
 ## Fresh baseline versus combined setting
 
@@ -75,7 +75,7 @@ against the earlier lower baseline. It preserves the same requested effects.
 This is one demo/resolution; no broad performance or frame-pacing claim.
 The G4 mini capture passed all ten reference frames at threshold 0.04,
 but its requested cfg was not verified (see pause correction).
-See `confirmation/mini-g4-frames.log`.
+See `confirmation/g4-radeon9200-frames.log`.
 
 Compiled-array/16-bit-index changes and cache allocator changes were not
 implemented in this experiment. G3 measurements are still required before

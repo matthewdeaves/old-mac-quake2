@@ -1,6 +1,6 @@
-[build] claimed build host: mini-intel2
-[build] sync sources Ubuntu → mini-intel2:oldmac/quake2/
-[build] compile lion on mini-intel2 (vmin=10.6)
+[build] claimed build host: intel-gma950-b
+[build] sync sources Ubuntu → intel-gma950-b:oldmac/quake2/
+[build] compile lion on intel-gma950-b (vmin=10.6)
 total 2928
 drwxr-xr-x   6 mini  staff     204 Sep 22 12:39 .
 drwxr-xr-x  14 mini  staff     476 Sep 22 12:39 ..

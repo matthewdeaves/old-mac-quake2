@@ -25,7 +25,7 @@ Added on top of stock yquake2 5.11:
 | `gl_trans_lighting` | lightmapped glass/grates, latched at map load | on multitex, off G3 + g4-geforce2mx |
 | `gl_caustics` | water-surface caustic overlay. **Water only**: skips lava and slime (`docs/CAUSTICS.md`) | on multitex, off G3 + g4-geforce2mx |
 | `gl_zfix` | polygon-offset coplanar surfaces | on (all) |
-| `gl_clear_combined` | clear requested depth/stencil/colour buffers together | 1 on measured mini-G4 and G3 profiles and GeForce 9400 auto-default; 0 elsewhere |
+| `gl_clear_combined` | clear requested depth/stencil/colour buffers together | 1 on measured g4-radeon9200 and G3 profiles and GeForce 9400 auto-default; 0 elsewhere |
 | `gl_bloom_fastrestore` | restore only the overwritten bloom workspace corner, for any view size: the bloom capture spans the whole window, border included (#80) | 1 with the measured GeForce 9400 bloom auto-default; 0 elsewhere |
 | `gl_farsee` | extended far clip, `CVAR_LATCH` | on ppc7400/ppc970/x86_64/arm64, off ppc750/i386 (#24) |
 | `gl_bloom` (+ `_alpha` `_darken` `_size`) | fixed-function light bloom | on for tuned G5 dual, x86-radeon580x and arm64 profiles; off on G3/G4 and generic Intel. Apple Silicon measured 264.55 fps at 1920x1080 with bloom, 4x MSAA and desktop-fullscreen; evidence: `benchmarks/experiments/2026-09-12-bloom-readback/` |

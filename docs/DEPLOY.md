@@ -36,4 +36,4 @@ baseq2/pak*.pak             the user's own data
 
 ## Game data
 
-Canonical set lives on quicksilver at `~/Desktop/Quake 2/`; `deploy.sh` mirrors it. Required: `baseq2/pak0.pak` (184 MB), `pak1.pak` (13 MB, the 3.20 point release), `pak2.pak` (45 KB), `baseq2/players/`, `baseq2/video/`. Optional: `ctf/` (pak0 + pak1), `rogue/`, `xatrix/`. No game content is in this repo (ADR 0012).
+Canonical set lives on g4-radeon9000 at `~/Desktop/Quake 2/`; `deploy.sh` mirrors it. Required: `baseq2/pak0.pak` (184 MB), `pak1.pak` (13 MB, the 3.20 point release), `pak2.pak` (45 KB), `baseq2/players/`, `baseq2/video/`. Optional: `ctf/` (pak0 + pak1), `rogue/`, `xatrix/`. No game content is in this repo (ADR 0012).

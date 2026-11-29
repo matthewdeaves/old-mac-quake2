@@ -14,8 +14,8 @@
 
 set -euo pipefail
 
-# shellcheck source=scripts/source-stamp.sh
-. "$(dirname "$0")/source-stamp.sh"
+# shellcheck source=/dev/null
+. "$("$(dirname "$0")/shared.sh" --resolve source-stamp.sh)"
 # The exclude list is a PARAMETER of the shared file, supplied per repo.
 # shellcheck source=scripts/source-stamp-excludes.sh
 . "$(dirname "$0")/source-stamp-excludes.sh"

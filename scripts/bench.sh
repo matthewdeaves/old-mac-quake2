@@ -2,7 +2,7 @@
 # Run a Q2 timedemo benchmark on a target machine.
 # Assumes the bundle is already deployed (scripts/deploy.sh first).
 #
-# usage: scripts/bench.sh <alias|controller|qemu-*> <demo> <WxH> [runs]
+# usage: scripts/bench.sh <alias|workstation|qemu-*> <demo> <WxH> [runs]
 #   alias: any host in scripts/shared.sh fleet-hosts.sh
 #   Aliases are partitions: one OS is booted at a time on a multi-boot Mac.
 #   demo:  demo1 | demo2 | demo3   (the .dm2 suffix is added automatically)
@@ -147,9 +147,9 @@ case "$RES" in
      exit 2 ;;
 esac
 
-# Any alias in the fleet table, the local controller, or a qemu-* VM.
+# Any alias in the fleet table, the local workstation, or a qemu-* VM.
 FLEET=""
-if [ "$TARGET" != controller ]; then
+if [ "$TARGET" != workstation ]; then
   FLEET="$("$REPO_ROOT/scripts/shared.sh" fleet-hosts.sh)" || exit 2
   case "$TARGET" in
     qemu-*) ;;
@@ -176,7 +176,7 @@ case "${BENCH_DESKTOP_FULLSCREEN:-}" in
   0|1) VID_DFS="$BENCH_DESKTOP_FULLSCREEN" ;;
   *) echo "bench.sh: BENCH_DESKTOP_FULLSCREEN must be 0 or 1" >&2; exit 2 ;;
 esac
-if [ "$TARGET" = controller ] && [ -z "${BENCH_DESKTOP_FULLSCREEN:-}" ]; then
+if [ "$TARGET" = workstation ] && [ -z "${BENCH_DESKTOP_FULLSCREEN:-}" ]; then
   # The production arm64 profile uses a same-mode desktop capture; the older
   # mode-switch path has produced a black, stuck window on this class.
   VID_DFS=1
@@ -198,10 +198,10 @@ if printf '%s\n' "$RV351" | grep -qxF -- "$TARGET"; then
   fi
 fi
 
-# `controller` is the canonical picker's local target. All other aliases use
+# `workstation` is the canonical picker's local target (pick-bench-host.sh LOCAL_ALIASES). All other aliases use
 # SSH, but the benchmark itself and its evidence format stay identical.
 host_exec () {
-  if [ "$HOST" = controller ]; then
+  if [ "$HOST" = workstation ]; then
     /bin/sh -c "$1"
   else
     ssh $SSH_OPTS "$HOST" "$1"
@@ -209,7 +209,7 @@ host_exec () {
 }
 host_fetch () {
   local relative="$1" destination="$2"
-  if [ "$HOST" = controller ]; then
+  if [ "$HOST" = workstation ]; then
     cp "$HOME/$relative" "$destination"
   else
     scp $SSH_OPTS -q "$HOST:$relative" "$destination"
@@ -265,7 +265,7 @@ META_SCRIPT='
 cpu=$(system_profiler SPHardwareDataType 2>/dev/null | awk -F": " "/CPU Type|Processor Name/{t=\$2} /CPU Speed|Processor Speed/{v=\$2} END{if (t != \"\") print t \" \" v}")
 gpu=$(system_profiler SPDisplaysDataType 2>/dev/null | awk -F": " "/Chipset Model/{print \$2; exit}")
 echo "${cpu:-unknown}"; echo "${gpu:-unknown}"; echo "$(sw_vers -productVersion 2>/dev/null || echo unknown)"; uname -p'
-if [ "$HOST" = controller ]; then
+if [ "$HOST" = workstation ]; then
   META_CPU="$(sysctl -n machdep.cpu.brand_string 2>/dev/null || sysctl -n hw.model 2>/dev/null || echo 'Apple Silicon')"
   META_GPU="$(system_profiler SPDisplaysDataType 2>/dev/null | awk -F': ' '/Chipset Model:/{print $2; exit}')"
   META_GPU="${META_GPU:-Apple GPU}"
@@ -349,7 +349,7 @@ fi
 
 # A locked or shielded console makes a launched game run behind loginwindow and
 # capture black (old-mac-build-host#88). That is untested, not a measurement.
-if [ "$HOST" = controller ]; then
+if [ "$HOST" = workstation ]; then
   "$(dirname "$_PICK")/shared.sh" gui-precondition.sh || exit 1
 else
   "$(dirname "$_PICK")/shared.sh" gui-precondition.sh "$HOST" || exit 1

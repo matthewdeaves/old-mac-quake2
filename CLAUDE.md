@@ -10,6 +10,7 @@ yquake2 5.11 supplies the Mac client; `yquake2-server/` supplies the newer Linux
 - Start and stop engines through `scripts/q2-launch.sh`, never a bare `&` (docs/OPERATIONS.md).
 - Never run two PPC builds on one mini; never trust exit 0: `lipo -archs`, md5 the shipped bytes (docs/adr/0006-never-trust-exit-zero-verify-the-bytes-that-ship.md).
 - `source-stamp.sh` is canonical in build-host (via `shared.sh --resolve`); edit `scripts/source-stamp-excludes.sh` only.
+- Issues: do not file or track GitHub issues or tickets. Fix obvious work in a commit or PR; record a fixed bug in BUGFIXES.md and a failed experiment in MISTAKES.md; anything that needs Matt (a decision, a device check, a real-hardware test) goes in the session's final report.
 
 ## Where to look
 - Docs → `docs/README.md`
@@ -20,7 +21,6 @@ yquake2 5.11 supplies the Mac client; `yquake2-server/` supplies the newer Linux
 - Release → `docs/RELEASE.md`
 - Locks, pickers → `docs/LOCKS.md`
 - Machines → `docs/HARDWARE.md`
-- Tickets → `docs/TICKETS.md`
 - VM (`tiger-vm`; `scripts/vm-frame-check.sh`) → `docs/VM-TIGER.md`
 - Why decided → `docs/adr/`; rejected ideas → `MISTAKES.md`, before any "easy" idea
 - Fix history → `grep -n '#NNN' BUGFIXES.md`; older in `docs/archive/`

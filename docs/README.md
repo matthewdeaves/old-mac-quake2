@@ -29,7 +29,6 @@ History lookup uses a ticket or date in the active ledger, then `docs/archive/`.
 - [STATUS.md](STATUS.md): Status
 - [SUPPORT.md](SUPPORT.md): Engine facts
 - [TESTS.md](TESTS.md): Test entry points
-- [TICKETS.md](TICKETS.md): Ticket references
 - [VM-TIGER.md](VM-TIGER.md): Tiger QEMU visual checks
 - [WATCHLINK.md](WATCHLINK.md): watchlink: live player-state UDP feed
 - [adr/0001-four-slices-graded-by-cpu-subtype.md](adr/0001-four-slices-graded-by-cpu-subtype.md): 1. Four slices: graded by CPU subtype, each stamped exactly

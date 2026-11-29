@@ -7,5 +7,3 @@ The hardware lock is a directory on the target host, shared by every repo, agent
 - `parallel-bench.sh` claims nothing itself; each leg is its own `bench.sh` call.
 - `build-arm64.sh`/`build-server-linux.sh` touch no fleet machine.
 - `BENCH_NO_LOCK=1` is for debugging the picker, not for getting past a busy machine. To release a stale claim, export `BENCH_LOCK_CLAIM=<claim id from --status>`.
-
-Cross-repo tickets carry labels `from:infra`, `from:port`, `needs-measurement`, `cross-port`.

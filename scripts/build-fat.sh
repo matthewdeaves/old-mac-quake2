@@ -29,6 +29,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
 # shellcheck source=scripts/source-stamp.sh
 . "$(dirname "$0")/source-stamp.sh"
 # The exclude list is a PARAMETER of the shared file, supplied per repo.
@@ -229,15 +230,15 @@ case "$REMOTE_FAT_STAGE" in
   oldmac/quake2/fat-stage) ;;
   *) echo "[build-fat] unsafe remote fat stage: $REMOTE_FAT_STAGE" >&2; exit 3 ;;
 esac
-ssh "$BUILD_HOST" "mkdir -p '$REMOTE_FAT_STAGE' && find '$REMOTE_FAT_STAGE' -mindepth 1 -maxdepth 1 -exec rm -rf {} +"
+ssh $SSH_OPTS "$BUILD_HOST" "mkdir -p '$REMOTE_FAT_STAGE' && find '$REMOTE_FAT_STAGE' -mindepth 1 -maxdepth 1 -exec rm -rf {} +"
 for arch in $ARCHES; do
-  rsync -aq build/q2-$arch/ "$BUILD_HOST:$REMOTE_FAT_STAGE/$arch/"
+  rsync -aq -e "ssh $SSH_OPTS" build/q2-$arch/ "$BUILD_HOST:$REMOTE_FAT_STAGE/$arch/"
 done
 
 # Lion's lipo WRITES an arm64 member correctly but cannot NAME it, so a six-way
 # fuse prints "cputype (16777228)" for that member in the [lipo] lines below.
 # Cosmetic. The naming check that matters runs back on this box, after the fetch.
-ssh "$BUILD_HOST" "set -e
+ssh $SSH_OPTS "$BUILD_HOST" "set -e
   cd $REMOTE_FAT_STAGE
   mkdir -p fat/baseq2
   for art in quake2 q2ded ref_gl.so; do
@@ -249,8 +250,9 @@ ssh "$BUILD_HOST" "set -e
 
 mkdir -p "$REPO_ROOT/build/q2-fat/baseq2"
 echo "[build-fat] fetch → build/q2-fat/"
-rsync -aq "$BUILD_HOST:$REMOTE_FAT_STAGE/fat/" "$REPO_ROOT/build/q2-fat/"
-ssh "$BUILD_HOST" "find '$REMOTE_FAT_STAGE' -mindepth 1 -maxdepth 1 -exec rm -rf {} +" 2>/dev/null || true
+rsync -aq -e "ssh $SSH_OPTS" "$BUILD_HOST:$REMOTE_FAT_STAGE/fat/" "$REPO_ROOT/build/q2-fat/"
+ssh $SSH_OPTS "$BUILD_HOST" "find '$REMOTE_FAT_STAGE' -mindepth 1 -maxdepth 1 -exec rm -rf {} +" ||
+  echo "[build-fat] warning: could not clean $REMOTE_FAT_STAGE on $BUILD_HOST" >&2
 
 if [ "$HAVE_ARM64" = 1 ]; then
   cp "$ARM64_DIR/libSDL2-2.0.0.dylib" "$REPO_ROOT/build/q2-fat/libSDL2-2.0.0.dylib" 2>/dev/null || true

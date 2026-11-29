@@ -6,20 +6,13 @@ Sections: Concurrency key, Why engine jobs exclude each other, Exclusive jobs, N
 
 ## Concurrency key
 
-Fourteen bench aliases resolve to ten machines. From the workstation's `~/.ssh/config`:
+Fourteen bench aliases resolve to ten machines.
 
-    yosemite, yosemite-tiger              10.188.1.128
-    g5-panther, g5-tiger, g5-desktop      10.188.1.188
-    quad-tiger, quad-leopard              10.188.1.120
-    sawtooth 10.188.1.24   quicksilver 10.188.1.85   mini-g4 10.188.1.62
-    imac-g5  10.188.1.168  mini-sl     10.188.1.201
-    mini-intel 10.188.1.245  mini-intel2 10.188.1.164
-
-The multi-alias entries are one Mac with several OS partitions, one booted at a time (`pick-bench-host.sh:66-67`). A queue keyed on alias will run `yosemite` and `yosemite-tiger` at once; they are the same 449 MHz G3.
+The multi-alias entries are one Mac with several OS partitions, one booted at a time. A queue keyed on alias will run `yosemite` and `yosemite-tiger` at once; they are the same 449 MHz G3.
 
 Worse than sharing: booting one partition destroys whatever is running on its sibling, and the victim reads as an unreachable machine rather than an error. A partition switch is an exclusive claim on the whole Mac.
 
-`imac-g5` (10.188.1.168) is a different machine from the `g5-*` aliases (10.188.1.188), despite the names.
+`imac-g5` is a different machine from the `g5-*` aliases, despite the names.
 
 ## Why engine jobs exclude each other
 
@@ -72,9 +65,6 @@ Process kills, not measurement noise. `bench.sh:310`, `smoke-dmg.sh` and `screen
                     refuses to exec on a G3. Two minis exist so two builds can
                     run at once, on DIFFERENT minis. Model two resources, not
                     two slots on one host.
-
-    tidy-quicksilver  scripts/tidy-quicksilver.sh (DRY_RUN=1 default)
-      exclusive     it deletes files
 
 ## Non-exclusive jobs
 

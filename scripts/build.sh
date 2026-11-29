@@ -22,6 +22,7 @@ set -euo pipefail
 
 TARGET="${1:?usage: $0 <g3|g4|g5|lion|i386>}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
 
 # The cross-build host is an Intel Mac mini — there are now TWO interchangeable
 # ones (mini-intel, mini-intel2: same Macmini2,1 / 10.7.5 / identical toolchain).
@@ -275,7 +276,7 @@ echo "[build] sync sources Ubuntu → $BUILD_HOST:$REMOTE_PATH/"
 # repeated here. The source stamp hashes exactly the set this rsync sends, so the
 # two must not drift: a file this excludes cannot affect the build, and a file it
 # sends must change the stamp. See issue #17.
-ssh "$BUILD_HOST" "mkdir -p '$REMOTE_PATH'"
+ssh $SSH_OPTS "$BUILD_HOST" "mkdir -p '$REMOTE_PATH'"
 # The minis are also install targets: the shared deploy-dmg.sh
 # (old-mac-build-host#96) keeps all its state in ~/oldmac/quake2/deploy/.
 # --delete never removes excluded receiver paths, and no pattern matches the
@@ -285,14 +286,14 @@ REMOTE_KEEP_EXCLUDES=(--exclude=/deploy/)
 rsync -a --partial --inplace --delete \
   $(source_stamp_rsync_excludes "$SOURCE_STAMP_EXCLUDES") \
   "${REMOTE_KEEP_EXCLUDES[@]}" \
-  -e 'ssh -o ServerAliveInterval=15' \
+  -e "ssh $SSH_OPTS" \
   "$REPO_ROOT/" "$BUILD_HOST:$REMOTE_PATH/" | tail -3
 
 # Generated logs live inside the same Q2-owned child but are excluded from the
 # source mirror and source stamp. One fixed file per target bounds disk use and
 # retains the most recent full compiler output for diagnosis.
 REMOTE_LOG="$REMOTE_PATH/logs/build-$TARGET.log"
-ssh "$BUILD_HOST" "mkdir -p '$REMOTE_PATH/logs'"
+ssh $SSH_OPTS "$BUILD_HOST" "mkdir -p '$REMOTE_PATH/logs'"
 
 echo "[build] compile $TARGET on $BUILD_HOST (vmin=$VMIN)"
 # Build config:
@@ -311,7 +312,7 @@ echo "[build] compile $TARGET on $BUILD_HOST (vmin=$VMIN)"
 # Makefile as command-line overrides — they're :=-assigned at the top.
 # So we edit the Makefile in-place on the build host via sed before make.
 # WITH_RETEXTURING is left at its Makefile default (yes).
-ssh "$BUILD_HOST" "cd $REMOTE_PATH && \
+ssh $SSH_OPTS "$BUILD_HOST" "cd $REMOTE_PATH && \
   sed -i.bak -e 's/^WITH_CDA:=yes/WITH_CDA:=no/' \
              -e 's/^WITH_OGG:=yes/WITH_OGG:=no/' \
              -e 's/^WITH_OPENAL:=yes/WITH_OPENAL:=no/' \
@@ -341,7 +342,7 @@ ssh "$BUILD_HOST" "cd $REMOTE_PATH && \
 rm -rf "$REPO_ROOT/build/q2-$TARGET"
 mkdir -p "$REPO_ROOT/build/q2-$TARGET/baseq2"
 echo "[build] fetch → build/q2-$TARGET/"
-rsync -a -e 'ssh -o ServerAliveInterval=15' \
+rsync -a -e "ssh $SSH_OPTS" \
   "$BUILD_HOST:$REMOTE_PATH/yquake2/release/" \
   "$REPO_ROOT/build/q2-$TARGET/"
 

@@ -60,4 +60,4 @@ History lookup uses a date in the active ledger, then `docs/archive/`.
 
 ## History archive
 
-Older and superseded accounts: [archive/](archive/). Search by ticket or date.
+Older and superseded accounts: [archive/](archive/). Search by date.

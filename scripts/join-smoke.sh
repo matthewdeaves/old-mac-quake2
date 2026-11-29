@@ -49,10 +49,10 @@ esac
 SPAWN_TIMEOUT="${JOIN_SPAWN_TIMEOUT:-$SPAWN_TIMEOUT}"
 
 host_exec () {
-  if [ "$HOST" = controller ]; then /bin/sh -c "$1"; else ssh $SSH_OPTS "$HOST" "$1"; fi
+  if [ "$HOST" = workstation ]; then /bin/sh -c "$1"; else ssh $SSH_OPTS "$HOST" "$1"; fi
 }
 host_fetch () {
-  if [ "$HOST" = controller ]; then cp "$HOME/$1" "$2"; else scp $SSH_OPTS -q "$HOST:$1" "$2"; fi
+  if [ "$HOST" = workstation ]; then cp "$HOME/$1" "$2"; else scp $SSH_OPTS -q "$HOST:$1" "$2"; fi
 }
 utc () { date -u +%Y-%m-%dT%H:%M:%SZ; }
 
@@ -63,7 +63,7 @@ if [ -n "$BUSY" ] && [ "${FORCE:-0}" != 1 ]; then
   exit 2
 fi
 
-if [ "$HOST" = controller ]; then
+if [ "$HOST" = workstation ]; then
   "$(dirname "$_PICK")/shared.sh" gui-precondition.sh || exit 1
 else
   "$(dirname "$_PICK")/shared.sh" gui-precondition.sh "$HOST" || exit 1

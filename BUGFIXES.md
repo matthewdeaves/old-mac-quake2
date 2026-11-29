@@ -4,6 +4,10 @@ Search by ticket or date; entries are newest first.
 Archive: `docs/archive/`.
 Dates added to undated accounts identify their recorded evidence or first Git record, not a newly inferred incident date.
 
+## #40 #53 #56 #57 #62 GCC14 -mcpu=970 -O2/-O3 register-allocation bug in five files
+Real Tiger G5 crashes (EXC_BAD_ACCESS) in SDLMain.m (r27 reused as a zero literal: SIGBUS in main, #40), filesystem.c (FS_CreatePath strchr with r3 == 1, #53), clientserver.c (Com_Printf: `li r3,0` hoisted above Con_Print(msg), #56), files/pcx.c (LoadPCX drops the filename reload before FS_LoadFile, #57), common/cvar.c (Cvar_SetValue drops `mr r4,r29` before Cvar_Set, #62). `-S` diffs of -mcpu=970 against -mcpu=7400 show the missing register copy in each; the 7400 build is correct; -O0 removes it.
+Fix: `scripts/ppc-cc-wrapper-gcc14.sh` compiles those five files at -O0 (init or print-bound, never benched); SDLMain.m also goes to the ObjC-capable compiler with the Apple runtime flags.
+
 ## #45 `build-fat.sh` lion leg shipped a v2.11.0 RC that segfaulted on real Lion
 The imac-2019 fast path (#41) used Sequoia clang/ld64, which emits `LC_MAIN`; 2011 Lion's dyld only understands `LC_UNIXTHREAD`, a gap no compiler flag closes. Confirmed with `otool -l` and a direct exec on mini-intel (exit 139, zero stdout).
 Fix: the lion leg builds on the pinned `BUILD_HOST` (real Xcode 4.6.x ld) by default; the imac-2019 path is opt-in (`QUAKE2_USE_IMAC2019_LION=1`) with a warning to verify `LC_UNIXTHREAD`.
@@ -61,7 +65,7 @@ Missing SDL2 is now fatal whenever arm64 is present, and older candidates are ke
 
 ## #33 imac-2019 bloom cost -78% and drew nothing (422fb5e9)
 demo1 1920x1080 real hardware: 530.6 to 115.35 fps with zero visible pixels. `r_bloom.c` overbright compensation (e9a30c3a) divides the clamped 8-bit value by `gl_overbrightbits` before the `v0^(darken+1)` self-multiply, so at `gl_overbrightbits 4`, darken 4 a saturated pixel is `(0.25)^5`, 32x dimmer than g5-dual's `(0.5)^5`. ImageMagick RMSE off-vs-on 0.0000-0.0003 (noise floor).
-Fix: `gl_bloom_darken 1` in `autoexec-imac-2019.cfg`: RMSE 0.018-0.044, same cost (115.35 vs 115.20 fps), since the fullscreen capture/composite is the cost, not the darken passes. g5-dual `darken 4` untouched.
+Fix: `gl_bloom_darken 1` in `autoexec-x86-radeon580x.cfg`: RMSE 0.018-0.044, same cost (115.35 vs 115.20 fps), since the fullscreen capture/composite is the cost, not the darken passes. g5-dual `darken 4` untouched.
 
 ## #56 imac-2019 g5 build: `Com_Printf` called `Con_Print(NULL)`, SIGSEGV in `S_Init` (7f629de1)
 `-S` diff, `-mcpu=970` vs `-mcpu=7400`, GCC14: at `-O2/-O3` 970 hoists `li r3,0` (setup for a later `Sys_ConsoleOutput(NULL)`) above the branch that falls through to `Con_Print(msg)`, so it runs with `r3 == 0`; 7400 keeps `msg` in a callee-saved register. Third file hit by this GCC14 register-allocation class (`filesystem.c` #53, `SDLMain.m`).

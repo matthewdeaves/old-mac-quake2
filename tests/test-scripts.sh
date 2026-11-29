@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Behaviour of the deploy/package/bench scripts against fake tools in a sandbox
-# PATH. Needs a sibling old-mac-build-host (OLDMAC_BUILDHOST_REPO) for
-# shared.sh; exits 77 (skip) without one. No fleet, no network.
+# PATH. No fleet, no network. Two modes:
+#   full     OLDMAC_BUILDHOST_REPO names an old-mac-build-host checkout: the real
+#            shared scripts at the pinned revision run.
+#   fixture  otherwise (CI, no access to the private build-host): the scripts run
+#            from a sandbox copy whose shared.sh is a stub answering only what
+#            these tests ask of the shared scripts.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BH="${OLDMAC_BUILDHOST_REPO:-$REPO_ROOT/../old-mac-build-host}"
-[ -d "$BH/.git" ] || { echo "NEEDS-BUILDHOST: no old-mac-build-host at $BH" >&2; exit 77; }
-export OLDMAC_BUILDHOST_REPO="$BH"
-
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 FAILED=0
@@ -18,6 +18,42 @@ fail () { printf '  FAIL  %s\n' "$1"; FAILED=1; }
 # A fleet table with invented hosts, and fake ssh/codesign on PATH.
 printf 'nodeA\talpha,alpha-two\tbench\tbuild,bench\t-\t-\nnodeB\tbeta\tbench\tbench\trv351\t-\n' > "$TMP/fleet.tsv"
 export OLDMAC_FLEET_TSV="$TMP/fleet.tsv"
+
+if [ -n "${OLDMAC_BUILDHOST_REPO:-}" ]; then
+	[ -d "$OLDMAC_BUILDHOST_REPO/.git" ] || { echo "OLDMAC_BUILDHOST_REPO is not a checkout: $OLDMAC_BUILDHOST_REPO" >&2; exit 2; }
+	echo "mode: full (shared scripts from $OLDMAC_BUILDHOST_REPO)"
+else
+	echo "mode: fixture (stub shared.sh)"
+	mkdir -p "$TMP/repo/scripts" "$TMP/shared"
+	cp -R "$REPO_ROOT/scripts/." "$TMP/repo/scripts/"
+	cp -R "$REPO_ROOT/MacOSX" "$REPO_ROOT/shared-scripts.pin" "$TMP/repo/"
+	REPO_ROOT="$TMP/repo"
+	# parallel-bench.sh stamps the commit it runs
+	git -C "$REPO_ROOT" init -q && git -C "$REPO_ROOT" add -A >/dev/null
+	git -C "$REPO_ROOT" -c user.name=fixture -c user.email=fixture@example.invalid commit -q -m fixture
+	printf '#!/bin/sh\nexit 0\n' > "$TMP/shared/clear-launch-quarantine.sh"
+	chmod +x "$TMP/shared/clear-launch-quarantine.sh"
+	# Stub of the shared.sh interface: fleet-hosts.sh over $OLDMAC_FLEET_TSV,
+	# --resolve to a stub file, gui-precondition.sh passing, launch-game.sh failing.
+	cat > "$REPO_ROOT/scripts/shared.sh" <<'STUB'
+#!/bin/sh
+[ "$1" != --resolve ] || { echo "$STUB_SHARED/$2"; exit 0; }
+case "$1" in
+fleet-hosts.sh)
+	shift
+	case "${1:-}" in --native|--os) exit 1 ;; esac
+	awk -F'\t' -v cap="$([ "${1:-}" = --cap ] && echo "$2")" -v gpu="$([ "${1:-}" = --gpu ] && echo "$2")" '
+		/^#/ || NF < 4 { next }
+		gpu != "" && $5 != gpu { next }
+		cap != "" { n = split($4, c, ","); ok = 0; for (i = 1; i <= n; i++) if (c[i] == cap) ok = 1; if (!ok) next }
+		{ n = split($2, a, ","); for (i = 1; i <= n; i++) print a[i] }' "$OLDMAC_FLEET_TSV" ;;
+gui-precondition.sh) exit 0 ;;
+*) echo "stub shared.sh: $1 is not stubbed" >&2; exit 1 ;;
+esac
+STUB
+	chmod +x "$REPO_ROOT/scripts/shared.sh"
+	export STUB_SHARED="$TMP/shared"
+fi
 mkdir -p "$TMP/bin"
 cat > "$TMP/bin/ssh" <<'FAKE'
 #!/bin/sh
@@ -94,8 +130,7 @@ exit 0
 FAKE
 printf '#!/bin/sh\nexit 0\n' > "$TMP/dmgbin/rsync"
 chmod +x "$TMP/dmgbin/otool" "$TMP/dmgbin/ssh" "$TMP/dmgbin/rsync"
-mkdir -p "$TMP/cache"
-RETRO_SHARED_CACHE="$TMP/cache" DMG_HOST=nodeA Q2_BUILD_DIR="$BUILD" \
+DMG_HOST=nodeA Q2_BUILD_DIR="$BUILD" \
 	run 1 "could not mount or hash the image on nodeA (attempt 3)" "make-dmg.sh retries a failed image mount, then fails" \
 	env PATH="$TMP/dmgbin:$TMP/bin:$PATH" "$REPO_ROOT/scripts/make-dmg.sh" t9
 

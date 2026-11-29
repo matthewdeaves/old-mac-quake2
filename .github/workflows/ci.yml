@@ -40,31 +40,15 @@ jobs:
 
   repo-invariants:
     runs-on: ubuntu-latest
-    env:
-      BH_TOKEN: ${{ secrets.BUILDHOST_READ_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - name: Repo invariants
         run: tests/test-repo.sh
       - name: Mach-O architecture parser
         run: bash tests/test-macho-archs.sh
-      # old-mac-build-host is private: this step needs the BUILDHOST_READ_TOKEN
-      # secret (read access to it) and is skipped, loudly, without one.
-      - name: Note a missing build-host token
-        if: env.BH_TOKEN == ''
-        run: echo "::warning::BUILDHOST_READ_TOKEN not set, tests/test-scripts.sh not run"
-      - name: Pinned build-host checkout
-        if: env.BH_TOKEN != ''
-        uses: actions/checkout@v4
-        with:
-          repository: matthewdeaves/old-mac-build-host
-          token: ${{ secrets.BUILDHOST_READ_TOKEN }}
-          path: old-mac-build-host
-          fetch-depth: 0
+      # No build-host access needed: without OLDMAC_BUILDHOST_REPO the test runs in
+      # fixture mode against a stub shared.sh. The full mode runs on the fleet's controller.
       - name: Script behaviour against fake tools
-        if: env.BH_TOKEN != ''
-        env:
-          OLDMAC_BUILDHOST_REPO: ${{ github.workspace }}/old-mac-build-host
         run: bash tests/test-scripts.sh
 
   renderer-tests:

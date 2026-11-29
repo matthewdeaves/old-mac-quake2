@@ -613,10 +613,10 @@ static BOOL Q2_ShouldShowLauncher(void)
 - (NSString *)machineConfigName
 {
     static const struct { const char *model; const char *cfg; } map[] = {
-        {"PowerMac1,1","autoexec-yosemite"}, {"PowerMac3,1","autoexec-sawtooth"},
-        {"PowerMac3,5","autoexec-quicksilver"}, {"PowerMac10,1","autoexec-mini-g4"},
-        {"PowerMac8,2","autoexec-imac-g5"}, {"Macmini2,1","autoexec-mini-intel"},
-        {"iMac19,1","autoexec-imac-2019"},
+        {"PowerMac1,1","autoexec-g3-rage128"}, {"PowerMac3,1","autoexec-g4-geforce2mx"},
+        {"PowerMac3,5","autoexec-g4-radeon9000"}, {"PowerMac10,1","autoexec-g4-radeon9200"},
+        {"PowerMac8,2","autoexec-g5-radeon9600-imac"}, {"Macmini2,1","autoexec-intel-gma950"},
+        {"iMac19,1","autoexec-x86-radeon580x"},
     };
     char model[64];
     size_t mlen, i;

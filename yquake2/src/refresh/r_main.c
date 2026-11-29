@@ -524,7 +524,7 @@ R_DrawParticles(void)
 	R_ApplyGLBuffer();
 
 	/* Tier 2 — gl_particle_square forces the GL_POINTS path even when
-	 * the pointparameters extension is absent. R128 (yosemite) has no
+	 * the pointparameters extension is absent. R128 (g3-rage128) has no
 	 * pointparameters so the fallback path is the textured-triangle
 	 * R_DrawParticles2 — 3 verts per particle. The GL_POINTS path is
 	 * 1 vert per particle and produces solid-coloured squares (no
@@ -1119,7 +1119,7 @@ R_Register(void)
 	 *     colder driver path.
 	 *
 	 *   G4 / Intel — assume default ON; can be overridden per-machine
-	 *     by autoexec. mini-intel GMA 950 / Lion validated +17%
+	 *     by autoexec. GMA 950 (intel-gma950) / Lion validated +17%
 	 *     (102.05 → 119.35 fps 1024). Other G4 boxes unbenched but
 	 *     their post-2001 ATI/NVidia drivers are expected to handle
 	 *     vertex arrays at least as well as immediate mode.
@@ -1147,7 +1147,7 @@ R_Register(void)
 	/* Tier 2 — minimum lightmap luxel value. 0 disables (lightmap stays
 	 * pitch-black in unlit corners as the original Q2 does). 8-32 lifts
 	 * those corners to a faint glow so geometry is still visible.
-	 * Especially useful on yosemite where gl_dynamic 0 means there are
+	 * Especially useful on g3-rage128 where gl_dynamic 0 means there are
 	 * no helpful dlights to brighten unlit nooks. The LUT remaps via
 	 *   out = (255 - m) * in / 255 + m
 	 * which preserves bright luxels unchanged and pushes dark ones up.
@@ -1167,12 +1167,12 @@ R_Register(void)
 	 * triangle per particle (slow). Setting gl_particle_square 1 takes
 	 * the GL_POINTS path unconditionally — one vertex per particle,
 	 * drawn as solid-coloured aliased squares (no point smoothing).
-	 * Best paired with autoexec on yosemite. */
+	 * Best paired with autoexec on g3-rage128. */
 	gl_particle_square = ri.Cvar_Get("gl_particle_square", "0", CVAR_ARCHIVE);
 
 	/* Tier 2 — keep HUD / menu pics on GL_NEAREST regardless of the
 	 * world texture-mode. With gl_texturemode GL_LINEAR_MIPMAP_LINEAR
-	 * (yosemite/sawtooth ULTIMATE), pic textures otherwise pick up the
+	 * (g3-rage128/g4-geforce2mx ULTIMATE), pic textures otherwise pick up the
 	 * GL_LINEAR magnify filter and HUD numbers go fuzzy. Applied at
 	 * upload time in r_image.c — runtime toggle requires vid_restart. */
 	r_2D_unfiltered = ri.Cvar_Get("r_2D_unfiltered", "0", CVAR_ARCHIVE);
@@ -1381,12 +1381,12 @@ R_ApplyCapabilityTier(const char *renderer)
 		ri.Cvar_Set("gl_bloom", "0");
 		ri.Cvar_Set("gl_stencilshadow", "0");
 		/* An overlay's gl_dynamic/gl_flashblend pair is measured evidence
-		 * about ONE specific machine, not a GPU-family fact — sawtooth's
+		 * about ONE specific machine, not a GPU-family fact — g4-geforce2mx's
 		 * gl_dynamic 0 + gl_flashblend 1 exists because its 500 MHz G4 CPU
 		 * is too slow to rebuild lightmaps every frame (MISTAKES.md), a
 		 * cost that has nothing to do with which GPU is plugged into it.
 		 * A mismatch means we no longer know that CPU's identity either
-		 * (issue #99: qemu-tiger3d reports sawtooth's hw.model but is an
+		 * (issue #99: qemu-tiger3d reports g4-geforce2mx's hw.model but is an
 		 * emulated machine with a different CPU and GPU entirely), so keep
 		 * the crude billboard hack from leaking onto hardware it was never
 		 * measured on. Reset to the engine's own registered defaults (real
@@ -1397,9 +1397,9 @@ R_ApplyCapabilityTier(const char *renderer)
 	}
 
 	/* Family evidence: Radeon 9000/9200/9600 measured ~free for all three
-	 * (quicksilver / mini-g4 / imac-g5); every Radeon is at least R100-class
+	 * (g4-radeon9000 / g4-radeon9200 / g5-radeon9600-imac); every Radeon is at least R100-class
 	 * with multitex + texgen, and GeForce has both back to the GF2 MX.
-	 * Rage 128 measured free for trans_lighting + caustics on yosemite, but
+	 * Rage 128 measured free for trans_lighting + caustics on g3-rage128, but
 	 * glows is untested on that driver, so it stays off there. */
 	if (strstr(renderer, "radeon") || strstr(renderer, "geforce"))
 	{
@@ -1594,10 +1594,10 @@ R_Init(void *hinstance, void *hWnd)
 	 *  - An UNRECOGNISED renderer string gets no nudge at all — it keeps
 	 *    the conservative baseline. That is the safe branch.
 	 * Family evidence: Radeon 9000/9200/9600 measured ~free for all
-	 * three (autoexec-quicksilver / mini-g4 / imac-g5); every Radeon is
+	 * three (autoexec-g4-radeon9000 / g4-radeon9200 / g5-radeon9600-imac); every Radeon is
 	 * at least R100-class with multitex + texgen. GeForce has multitex +
 	 * texgen across the family back to the GF2 MX. Rage 128 measured
-	 * free for trans_lighting + caustics on yosemite, but glows is
+	 * free for trans_lighting + caustics on g3-rage128, but glows is
 	 * untested on that driver, so it stays off there. The marker is
 	 * cleared after applying so an in-session vid_restart doesn't
 	 * re-clobber a value the player changed at the console.

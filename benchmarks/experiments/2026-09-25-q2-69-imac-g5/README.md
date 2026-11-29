@@ -57,7 +57,7 @@ off, (b) one resolution step down.
 
 - **(a) `gl_msaa_samples 0`** (bloom is already off in the shipped profile;
   MSAA is this cfg's own documented biggest fill-rate lever —
-  `autoexec-imac-g5.cfg:124-131`): demo1 @ 1440x900, 3 runs, **100.0, 100.0,
+  `autoexec-g5-radeon9600-imac.cfg:124-131`): demo1 @ 1440x900, 3 runs, **100.0, 100.0,
   100.0 fps**, median 100.00. Clears 60 with room. Raw logs in `raw/`.
 - **(b) resolution step down**: not run. ADR 0008's guard applies —
   fullscreen at any non-native resolution on this exact R300/Leopard combo

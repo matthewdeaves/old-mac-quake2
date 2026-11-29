@@ -23,7 +23,7 @@ As a job these are recorded automatically instead of by a human remembering to s
     vsync,            0 or 1, explicit, never inferred
     cvar_overrides,   structured k=v, not prose, not truncated
     config_sha,       sha of the machine's config.cfg at run time
-    overlay,          which autoexec-<machine>.cfg was in effect
+    overlay,          which autoexec-<class>.cfg was in effect
     timeout_s, runs,
     run1_fps..runN_fps, median_fps, spread_fps,
     outcome,          OK | TIMEOUT | FAILED, never blank

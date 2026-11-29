@@ -61,8 +61,9 @@ static void test_shadow_defaults(void)
 
 /* Name-keyed cvar table for R_ApplyCapabilityTier (#79). */
 static const char *tier_names[] = {"q2_autotier", "q2_overlay_gpu", "gl_bloom",
-	"gl_stencilshadow", "gl_glows", "gl_trans_lighting", "gl_caustics"};
-enum { T_TIER, T_EXPECT, T_BLOOM, T_SHADOW, T_GLOWS, T_TRANS, T_CAUSTICS, T_COUNT };
+	"gl_stencilshadow", "gl_glows", "gl_trans_lighting", "gl_caustics",
+	"gl_dynamic", "gl_flashblend"};
+enum { T_TIER, T_EXPECT, T_BLOOM, T_SHADOW, T_GLOWS, T_TRANS, T_CAUSTICS, T_DYNAMIC, T_FLASH, T_COUNT };
 static cvar_t tier_vars[T_COUNT];
 static char tier_strings[T_COUNT][64];
 static int tier_index(const char *name)
@@ -88,7 +89,9 @@ static cvar_t *tier_get(char *name, char *value, int flags)
 }
 /* tier, expect, renderer; then 1/0 for bloom, shadow, glows, trans, caustics,
  * where the "before" state is all 1 except glows/trans/caustics at 7 so an
- * untouched cvar is distinguishable from one set to 1. */
+ * untouched cvar is distinguishable from one set to 1. A mismatch (bloom 0)
+ * also resets gl_dynamic to 1 and gl_flashblend to 0 (a machine-specific
+ * overlay pair must not leak onto other GPUs); otherwise both stay as set. */
 static void tier_case(const char *tier, const char *expect, const char *renderer,
 		int bloom, int shadow, int glows, int trans, int caustics)
 {
@@ -96,11 +99,14 @@ static void tier_case(const char *tier, const char *expect, const char *renderer
 	for (i = 0; i < T_COUNT; i++) tier_set((char *)tier_names[i], "1");
 	tier_set("q2_autotier", (char *)tier);
 	tier_set("q2_overlay_gpu", (char *)expect);
+	tier_set("gl_dynamic", "0");
 	tier_set("gl_glows", "7"); tier_set("gl_trans_lighting", "7"); tier_set("gl_caustics", "7");
 	R_ApplyCapabilityTier(renderer);
 	assert(tier_vars[T_BLOOM].value == bloom && tier_vars[T_SHADOW].value == shadow);
 	assert(tier_vars[T_GLOWS].value == glows && tier_vars[T_TRANS].value == trans);
 	assert(tier_vars[T_CAUSTICS].value == caustics);
+	assert(tier_vars[T_DYNAMIC].value == (bloom ? 0 : 1));
+	assert(tier_vars[T_FLASH].value == (bloom ? 1 : 0));
 	/* Always consumed, so a vid_restart cannot re-apply it. */
 	assert(tier_vars[T_TIER].value == 0);
 	R_ApplyCapabilityTier(renderer);

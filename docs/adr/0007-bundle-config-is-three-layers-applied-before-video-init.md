@@ -105,14 +105,14 @@ not always harmless.
 
 | `hw.model` | Cfg |
 |---|---|
-| `PowerMac1,1` | `autoexec-yosemite` (G3 750, Rage 128, Panther) |
-| `PowerMac3,1` | `autoexec-sawtooth` (G4 7400, GeForce2 MX) |
-| `PowerMac3,5` | `autoexec-quicksilver` (G4 7450, Radeon 9000 Pro) |
-| `PowerMac10,1` | `autoexec-mini-g4` (G4 7447A, Radeon 9200) |
-| `PowerMac8,1` / `PowerMac8,2` / `PowerMac12,1` | `autoexec-imac-g5` |
-| `PowerMac4,2` / `PowerMac6,1` / `PowerMac6,3` | `autoexec-imac-g4` |
-| `Macmini2,1` | `autoexec-mini-intel` (Core 2 Duo, GMA 950, Lion) |
-| `iMac19,1` | `autoexec-imac-2019` (Radeon Pro 580X, Sequoia) |
+| `PowerMac1,1` | `autoexec-g3-rage128` (G3 750, Rage 128, Panther) |
+| `PowerMac3,1` | `autoexec-g4-geforce2mx` (G4 7400, GeForce2 MX) |
+| `PowerMac3,5` | `autoexec-g4-radeon9000` (G4 7450, Radeon 9000 Pro) |
+| `PowerMac10,1` | `autoexec-g4-radeon9200` (G4 7447A, Radeon 9200) |
+| `PowerMac8,1` / `PowerMac8,2` / `PowerMac12,1` | `autoexec-g5-radeon9600-imac` |
+| `PowerMac4,2` / `PowerMac6,1` / `PowerMac6,3` | `autoexec-g4-imac` |
+| `Macmini2,1` | `autoexec-intel-gma950` (Core 2 Duo, GMA 950, Lion) |
+| `iMac19,1` | `autoexec-x86-radeon580x` (Radeon Pro 580X, Sequoia) |
 
 - **The three iMac G5 entries are a SAFETY entry, not a tuning one.** The
   `ppc970` baseline asks for 1024x768, which on an R300 iMac is a fullscreen

@@ -41,7 +41,7 @@ HOLD="${JOIN_HOLD:-70}"
 
 # Spawn budget covers engine start, connect, map load and precache.
 # PowerPC boxes are slow to start; the rest are not.
-if [ "$HOST" = controller ]; then ARCH="$(uname -p)"; else ARCH="$(ssh $SSH_OPTS "$HOST" uname -p)"; fi
+if [ "$HOST" = workstation ]; then ARCH="$(uname -p)"; else ARCH="$(ssh $SSH_OPTS "$HOST" uname -p)"; fi
 case "$ARCH" in
   powerpc) SPAWN_TIMEOUT=240; COOLDOWN=5 ;;
   *)       SPAWN_TIMEOUT=90;  COOLDOWN=1 ;;

@@ -56,6 +56,7 @@ if [ "${RETRO_BENCH_LOCK:-}" != "$TARGET" ] && [ "${BENCH_NO_LOCK:-0}" != 1 ] &&
 	exec "$_PICK" --run "$TARGET" "deploy" -- "$0" "$@"
 fi
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
 
 case "$TARGET" in
   yosemite)
@@ -203,7 +204,7 @@ if [ ! -d "$BUILD_DIR" ] || [ ! -f "$BUILD_DIR/quake2" ]; then
   exit 1
 fi
 
-if ssh "$HOST" '[ ! -e /Applications/Quake2 ] && [ ! -L /Applications/Quake2 ]'; then
+if ssh $SSH_OPTS "$HOST" '[ ! -e /Applications/Quake2 ] && [ ! -L /Applications/Quake2 ]'; then
   OCCUPIED=no
 else
   OCCUPIED=yes
@@ -218,7 +219,7 @@ REMOTE_STAGE=""
 cleanup_deploy() {
   rm -rf "$STAGE"
   if [ -n "$REMOTE_STAGE" ]; then
-    ssh "$HOST" "rm -rf '$REMOTE_STAGE'; rm -f .q2-clear-launch-quarantine.sh" >/dev/null 2>&1 || true
+    ssh $SSH_OPTS "$HOST" "rm -rf '$REMOTE_STAGE'; rm -f .q2-clear-launch-quarantine.sh" >/dev/null 2>&1 || true
   fi
 }
 trap cleanup_deploy EXIT
@@ -329,7 +330,7 @@ esac
 
 if [ "$OCCUPIED" = no ]; then
   echo "[deploy] prepare $HOST:$REMOTE_STAGE"
-  ssh "$HOST" "set -e
+  ssh $SSH_OPTS "$HOST" "set -e
     DEST='$REMOTE_DEST'
     STAGE='$REMOTE_STAGE'
     LEGACY=\"\$HOME/$GAME_DATA_DIR\"
@@ -350,7 +351,7 @@ else
   # #72: DEST is occupied. Its baseq2 game data stays where it is, and only
   # the runtime is swapped at publish time, so stage nothing but the runtime.
   echo "[deploy] prepare $HOST:$REMOTE_STAGE (occupied — game data comes from the live install, #72)"
-  ssh "$HOST" "set -e
+  ssh $SSH_OPTS "$HOST" "set -e
     STAGE='$REMOTE_STAGE'
     [ ! -e \"\$STAGE\" ] && [ ! -L \"\$STAGE\" ] || { echo 'REFUSE: staging path exists' >&2; exit 11; }
     mkdir \"\$STAGE\"
@@ -360,12 +361,12 @@ fi
 # Transfer only the owned runtime products. --delete is scoped to the staged app
 # bundle, never the destination root or copied game data.
 rsync -av --partial --checksum --delete $RSYNC_EXTRA \
-  -e 'ssh -o ServerAliveInterval=15' \
+  -e "ssh $SSH_OPTS" \
   "$STAGE/Quake2.app/" "$HOST:$REMOTE_STAGE/Quake2.app/" | tail -8
 for rel in ref_gl.so baseq2/game.so q2ded; do
   [ -f "$STAGE/$rel" ] || continue
   rsync -a --partial --checksum $RSYNC_EXTRA \
-    -e 'ssh -o ServerAliveInterval=15' \
+    -e "ssh $SSH_OPTS" \
     "$STAGE/$rel" "$HOST:$REMOTE_STAGE/$rel"
 done
 
@@ -375,39 +376,41 @@ done
 if [ "$OCCUPIED" = yes ]; then
   :
 elif [ -f "$REPO_ROOT/.game-data/baseq2/pak0.pak" ]; then
-  ssh "$HOST" "cd '$REMOTE_STAGE/baseq2' && find . -maxdepth 1 -name 'pak*.pak' -type l -delete 2>/dev/null; true"
+  ssh $SSH_OPTS "$HOST" "cd '$REMOTE_STAGE/baseq2' && find . -maxdepth 1 -name 'pak*.pak' -type l -delete 2>/dev/null; true"
   rsync -av --partial --checksum $RSYNC_EXTRA \
-    -e 'ssh -o ServerAliveInterval=15' \
+    -e "ssh $SSH_OPTS" \
     "$REPO_ROOT/.game-data/baseq2/pak0.pak" \
     "$REPO_ROOT/.game-data/baseq2/pak1.pak" \
     "$REPO_ROOT/.game-data/baseq2/pak2.pak" \
     "$HOST:$REMOTE_STAGE/baseq2/" | tail -5
   if [ -d "$REPO_ROOT/.game-data/baseq2/players" ]; then
     rsync -a --partial --checksum $RSYNC_EXTRA \
-      -e 'ssh -o ServerAliveInterval=15' \
+      -e "ssh $SSH_OPTS" \
       "$REPO_ROOT/.game-data/baseq2/players/" \
       "$HOST:$REMOTE_STAGE/baseq2/players/" | tail -3
   fi
-elif [ "$(ssh "$HOST" "[ -f '$REMOTE_STAGE/baseq2/pak0.pak' ] && echo yes || echo no")" != yes ]; then
+elif [ "$(ssh $SSH_OPTS "$HOST" "[ -f '$REMOTE_STAGE/baseq2/pak0.pak' ] && echo yes || echo no")" != yes ]; then
   echo "deploy.sh: no game data copied on $HOST and none in .game-data/" >&2
   echo "  populate .game-data/baseq2 or the host's legacy install first" >&2
   exit 1
 fi
 
-ssh "$HOST" "rm -f '$REMOTE_STAGE/baseq2/autoexec.cfg'; test ! -e '$REMOTE_STAGE/baseq2/autoexec.cfg'"
+ssh $SSH_OPTS "$HOST" "rm -f '$REMOTE_STAGE/baseq2/autoexec.cfg'; test ! -e '$REMOTE_STAGE/baseq2/autoexec.cfg'"
 
-verify_staged_file() {
-  local rel="$1" want got
-  want=$(md5sum "$STAGE/$rel" | awk '{print $1}')
-  got=$(ssh "$HOST" "md5 -q '$REMOTE_STAGE/$rel' 2>/dev/null")
-  [ "$want" = "$got" ] || {
-    echo "[deploy] FATAL: staged $rel differs from local bytes ($want != $got)" >&2
-    exit 7
-  }
+verify_staged_files() {
+  local rel want got out="" lines
+  for rel in "$@"; do out="$out$rel "; done
+  lines=$(ssh $SSH_OPTS "$HOST" "cd '$REMOTE_STAGE' && for f in $out; do echo \"\$f \$(md5 -q \"\$f\" 2>/dev/null)\"; done")
+  for rel in "$@"; do
+    want=$(md5sum "$STAGE/$rel" | awk '{print $1}')
+    got=$(printf '%s\n' "$lines" | awk -v f="$rel" '$1 == f {print $2}')
+    [ "$want" = "$got" ] || {
+      echo "[deploy] FATAL: staged $rel differs from local bytes ($want != $got)" >&2
+      exit 7
+    }
+  done
 }
-verify_staged_file Quake2.app/Contents/MacOS/quake2
-verify_staged_file ref_gl.so
-verify_staged_file baseq2/game.so
+verify_staged_files Quake2.app/Contents/MacOS/quake2 ref_gl.so baseq2/game.so
 [ ! -f "$STAGE/q2ded" ] || verify_staged_file q2ded
 echo "[deploy] staged runtime binaries match the local build byte-for-byte"
 
@@ -422,15 +425,15 @@ CLQ_PIN="$(tr -d '[:space:]' < "$REPO_ROOT/shared-scripts.pin")"
 CLQ_BUILDHOST="${OLDMAC_BUILDHOST_REPO:-$REPO_ROOT/../old-mac-build-host}"
 CLQ_SHA="$(git -C "$CLQ_BUILDHOST" rev-parse --verify -q "${CLQ_PIN}^{commit}")"
 CLQ_LOCAL="${RETRO_SHARED_CACHE:-$HOME/.cache/retro-shared}/$CLQ_SHA/clear-launch-quarantine.sh"
-scp -pq "$CLQ_LOCAL" "$HOST:.q2-clear-launch-quarantine.sh"
-ssh "$HOST" "set -e
+scp $SSH_OPTS -pq "$CLQ_LOCAL" "$HOST:.q2-clear-launch-quarantine.sh"
+ssh $SSH_OPTS "$HOST" "set -e
   STAGE='$REMOTE_STAGE'
   chmod +x \"\$STAGE/Quake2.app/Contents/MacOS/quake2\" 2>/dev/null
   sh \"\$HOME/.q2-clear-launch-quarantine.sh\" \"\$STAGE/Quake2.app\"
   rm -f \"\$HOME/.q2-clear-launch-quarantine.sh\""
 
 if [ "$OCCUPIED" = no ]; then
-  ssh "$HOST" "set -e
+  ssh $SSH_OPTS "$HOST" "set -e
     DEST='$REMOTE_DEST'
     STAGE='$REMOTE_STAGE'
     [ ! -e \"\$DEST\" ] && [ ! -L \"\$DEST\" ] || { echo 'REFUSE: destination appeared during staging' >&2; exit 10; }
@@ -440,7 +443,7 @@ else
   # Occupied: replace only the runtime this script owns, fix forward (no
   # copy kept), and leave baseq2's game data and every other file alone. The
   # stage is on the same volume, so each move is a rename.
-  ssh "$HOST" "set -e
+  ssh $SSH_OPTS "$HOST" "set -e
     DEST='$REMOTE_DEST'
     STAGE='$REMOTE_STAGE'
     for rel in Quake2.app ref_gl.so q2ded baseq2/game.so; do
@@ -455,11 +458,11 @@ fi
 REMOTE_STAGE=""
 
 LOCAL_BIN_MD5=$(md5sum "$BUILD_DIR/quake2" | awk '{print $1}')
-REMOTE_BIN_MD5=$(ssh "$HOST" "md5 -q '$REMOTE_DEST/Quake2.app/Contents/MacOS/quake2' 2>/dev/null")
+REMOTE_BIN_MD5=$(ssh $SSH_OPTS "$HOST" "md5 -q '$REMOTE_DEST/Quake2.app/Contents/MacOS/quake2' 2>/dev/null")
 [ "$LOCAL_BIN_MD5" = "$REMOTE_BIN_MD5" ] || {
   echo "[deploy] FATAL: published binary md5 mismatch ($LOCAL_BIN_MD5 != $REMOTE_BIN_MD5)" >&2
   exit 7
 }
 
 echo "[deploy] OK on $HOST at $REMOTE_DEST"
-ssh "$HOST" "ls -la '$REMOTE_DEST' | head -10"
+ssh $SSH_OPTS "$HOST" "ls -la '$REMOTE_DEST' | head -10"

@@ -10,13 +10,12 @@ Sections: Commands, Smoke test, Safety rails, Evidence bundles, Results.
 scripts/bench.sh <machine> <demo> <WxH> [runs]   # deterministic measurement
 scripts/smoke-dmg.sh <machine>                   # production-config artifact test
 scripts/parallel-bench.sh [--quick]              # fleet grid
-scripts/bench-and-commit.sh "<label>" --quick    # lands official rows on a clean tree
 scripts/screenshot.sh <machine> …                # visual A/B
 scripts/shared.sh bench-evidence.sh <machine> <round-label> [--requested k=v,...]  # one evidence bundle
 scripts/shared.sh bench-compare.sh --baseline B... --candidate C...                # verdict from bundles
 ```
 
-`pick-bench-host.sh` and `smoke-dmg.sh` are path-stable shims: call them exactly as shown. Machines: `yosemite`, `yosemite-tiger`, `sawtooth`, `quicksilver`, `mini-g4`, `imac-g5`, `mini-intel`, `imac-2019`.
+`pick-bench-host.sh` and `smoke-dmg.sh` are path-stable stubs onto the shared scripts: call them exactly as shown. Machines: `yosemite`, `yosemite-tiger`, `sawtooth`, `quicksilver`, `mini-g4`, `imac-g5`, `mini-intel`, `imac-2019`.
 
 ## Smoke test
 

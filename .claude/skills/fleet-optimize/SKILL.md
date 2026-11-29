@@ -32,7 +32,7 @@ next. It is the optimization loop, not the build system.
    switch on `g5-radeon9600-imac`**; it hard-hangs the whole OS and only the power button
    recovers it. Recover a wedged Mac with `ssh <m> '~/bin/qsreboot.sh'` and
    confirm it cycles. Never build two PPC slices on the same mini.
-3. **Respect the envelope.** Floors (2026-09-25): **G3 ≥ 20 fps, everything
+3. **Respect the envelope.** Floors: **G3 ≥ 20 fps, everything
    else (G4/G5/Intel-Lion/Apple Silicon) ≥ 25 fps**, G5 and modern uncapped
    above their floor. A feature that keeps its class at or above the floor
    stays on — win frame rate by **optimising code**, not by switching a

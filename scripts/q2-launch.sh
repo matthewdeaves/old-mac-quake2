@@ -34,12 +34,13 @@ q2_stop () {
   "$_Q2L_DIR/shared.sh" launch-game.sh --stop "$host" "$pid" >/dev/null 2>&1 && { Q2_PID=""; return 0; }
   # TERM did not end it. ADR 0009: a finished timedemo (or an ERR_DROP) leaves
   # the engine redrawing the console forever, and it ignores SIGTERM there
-  # (seen on mini-g4 and qemu-tiger3d, 2026-09-28). Our policy is TERM, grace,
-  # then KILL, except on the G5 tower/iMac aliases whose Radeon 9600/R300
-  # Leopard driver hangs the whole OS on a hard kill.
-  case "$host" in
-    imac-g5|g5-*|quad-*) echo "q2_stop: pid $pid ignored TERM on $host; NOT sending KILL (G5 driver hazard), quit it by hand" >&2; return 1 ;;
-  esac
+  # (seen 2026-09-28). Our policy is TERM, grace,
+  # then KILL, except on a G5 (hw.cpusubtype 100, ppc970), whose Radeon
+  # driver can hang the whole OS on a hard kill.
+  if [ "$host" != workstation ] &&
+     [ "$(ssh -o BatchMode=yes -o ConnectTimeout=10 "$host" 'sysctl -n hw.cpusubtype 2>/dev/null')" = 100 ]; then
+    echo "q2_stop: pid $pid ignored TERM on $host; NOT sending KILL (G5 driver hazard), quit it by hand" >&2; return 1
+  fi
   cmd="kill -KILL $pid 2>/dev/null; sleep 2; ! kill -0 $pid 2>/dev/null"
   if [ "$host" = workstation ]; then /bin/sh -c "$cmd"; else ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$host" "$cmd"; fi || return 1
   Q2_PID=""

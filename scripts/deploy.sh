@@ -6,7 +6,8 @@
 #   scripts/deploy.sh <target>
 #
 # Stages a self-contained Quake2 install and atomically publishes it at
-# /Applications/Quake2. An existing destination is refused. The legacy
+# /Applications/Quake2. A fresh host gets a full install; an existing one gets
+# only its runtime swapped, with baseq2 game data left in place (#72). The legacy
 # ~/quake2-play tree remains untouched as a game-data source.
 #   Quake2.app/
 #     Contents/Info.plist
@@ -25,12 +26,12 @@
 # folder. The bundled per-machine cfg is picked at boot via CFBundle
 # (sysctl hw.model in Qcommon_Init) — see yquake2/src/common/misc.c.
 #
-# Single deploy mode by design. Fat is the only canonical layout now. An update
-# needs a separate named-backup flow; this script creates only a fresh install.
+# Single deploy mode by design. Fat is the only canonical layout now. No backup
+# of the replaced runtime is kept (fix forward).
 
 set -euo pipefail
 
-TARGET="${1:?usage: $0 <yosemite|yosemite-tiger|sawtooth|quicksilver|mini-g4|imac-g5|mini-intel|mini-intel2|mini-sl|imac-2019|g5-panther|g5-tiger|g5-desktop|quad-tiger|quad-leopard|qemu-tiger3d>}"
+TARGET="${1:?usage: $0 <alias>}"
 
 # Claim this machine for the whole run. See scripts/pick-bench-host.sh.
 #
@@ -58,145 +59,21 @@ fi
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
 
+FLEET="$("$REPO_ROOT/scripts/shared.sh" fleet-hosts.sh)"
 case "$TARGET" in
-  yosemite)
-    # PowerMac1,1 — only G3 / Panther target. Panther ships rsync 2.5.x
-    # which doesn't speak modern wire protocol; --protocol=29 is the
-    # max it'll accept from a newer client. (QuakeSpasm hit the same.)
-    HOST=yosemite
-    RSYNC_EXTRA="--protocol=29"
-    GAME_DATA_DIR='Desktop/Quake 2/baseq2'   # we'll create this if missing
-    ;;
-  yosemite-tiger)
-    # The SAME PowerMac1,1 as `yosemite`, booted from its second partition
-    # (10.4.11 Tiger). One IP, one OS at a time — switch with `bless --mount
-    # /Volumes/<vol> --setBoot` and a reboot. It gets its own target rather
-    # than riding on `yosemite` so bench rows record the right OS, but it is
-    # NOT a second machine: never drive both at once.
-    #
-    # No --protocol=29 here. That shim exists for Panther's rsync 2.5.x;
-    # Tiger ships 2.6.3, which speaks protocol 29 natively. Note 2.6.3 is
-    # still too old for macOS 15's openrsync (which always sends --dirs,
-    # rsync 2.6.4+) — use the Homebrew rsync on the orchestrator, see
-    # CLAUDE.md.
-    #
-    # hw.model still reads PowerMac1,1, so the autoexec-yosemite overlay
-    # applies unchanged, and the ppc750 slice is min-10.3 so it loads
-    # forward onto Tiger.
-    HOST=yosemite-tiger
-    RSYNC_EXTRA=""
-    GAME_DATA_DIR='Desktop/Quake 2/baseq2'
-    ;;
-  sawtooth)
-    HOST=sawtooth
-    RSYNC_EXTRA=""
-    GAME_DATA_DIR='Desktop/Quake 2/baseq2'
-    ;;
-  quicksilver)
-    HOST=quicksilver
-    RSYNC_EXTRA=""
-    GAME_DATA_DIR='Desktop/Quake 2/baseq2'
-    ;;
-  mini-g4)
-    HOST=mini-g4
-    RSYNC_EXTRA=""
-    GAME_DATA_DIR='Desktop/Quake 2/baseq2'
-    ;;
-  imac-g5)
-    # PowerMac8,2 — iMac G5, Leopard 10.5.8. Ships the ppc970 fat slice.
-    # Leopard rsync is modern enough; no --protocol shim needed (unlike
-    # the Panther G3). Game data staged under Desktop/Quake 2/ like the
-    # other PPC boxes.
-    HOST=imac-g5
-    RSYNC_EXTRA=""
-    GAME_DATA_DIR='Desktop/Quake 2/baseq2'
-    ;;
-  mini-intel)
-    HOST=mini-intel
-    RSYNC_EXTRA=""
-    GAME_DATA_DIR='Games/Quake 2/baseq2'
-    ;;
-  mini-intel2)
-    # Same Macmini2,1 / 10.7.5 / toolchain as mini-intel (also a build
-    # host — see CLAUDE.md). Missing here entirely until issue #64:
-    # deploy.sh had no case for it at all, so it could never receive game
-    # data or an app install through this path (only smoke-dmg.sh and
-    # screenshot.sh already knew this target). ~/quake2-play is deliberately
-    # separate from ~/quake2, this box's build-tree rsync target.
-    HOST=mini-intel2
-    RSYNC_EXTRA=""
-    GAME_DATA_DIR='Games/Quake 2/baseq2'
-    ;;
-  mini-sl)
-    # Snow Leopard 10.6.8 x86_64 box, added 2026-08-04 (see build-fat.sh).
-    # Same gap as mini-intel2 above: no case here until issue #64. Its
-    # real legacy game data (measured) lives at Desktop/quake2/baseq2 (no
-    # space, lowercase) -- the OLD, pre-#63 install layout -- not the
-    # "Games/Quake 2" convention the other Intel boxes use. Only matters
-    # as the last-resort fallback below; the canonical .game-data/ source
-    # is what actually gets used.
-    HOST=mini-sl
-    RSYNC_EXTRA=""
-    GAME_DATA_DIR='Desktop/quake2/baseq2'
-    ;;
-  imac-2019)
-    HOST=imac-2019
-    RSYNC_EXTRA=""
-    GAME_DATA_DIR='Games/Quake 2/baseq2'
-    ;;
-  g5-panther)
-    # G5 Dual 2.7 (PowerMac7,3), Panther partition. Never had a target
-    # here — issue found 2026-08-29: deploy-dmg.sh only PRESERVES existing
-    # game data, so a partition that never had this script run against it
-    # stays paks-empty forever and the app opens then silently quits on
-    # missing pics/colormap.pcx. Panther's rsync 2.5.x needs the same
-    # --protocol=29 shim as yosemite.
-    HOST=g5-panther
-    RSYNC_EXTRA="--protocol=29"
-    GAME_DATA_DIR='Desktop/Quake 2/baseq2'
-    ;;
-  g5-tiger)
-    # Same PowerMac7,3 as g5-panther/g5-desktop, Tiger partition. One IP,
-    # one OS at a time. Tiger's rsync speaks protocol 29 natively.
-    HOST=g5-tiger
-    RSYNC_EXTRA=""
-    GAME_DATA_DIR='Desktop/Quake 2/baseq2'
-    ;;
-  g5-desktop)
-    # Same PowerMac7,3, Leopard partition.
-    HOST=g5-desktop
-    RSYNC_EXTRA=""
-    GAME_DATA_DIR='Desktop/Quake 2/baseq2'
-    ;;
-  quad-tiger)
-    # G5 Quad, Tiger partition.
-    HOST=quad-tiger
-    RSYNC_EXTRA=""
-    GAME_DATA_DIR='Desktop/Quake 2/baseq2'
-    ;;
-  quad-leopard)
-    # Same G5 Quad, Leopard partition.
-    HOST=quad-leopard
-    RSYNC_EXTRA=""
-    GAME_DATA_DIR='Desktop/Quake 2/baseq2'
-    ;;
-  qemu-tiger3d)
-    # QemuMac's emulated PowerMac3,1, Tiger 10.4.6 (build-host#120/#121,
-    # old-mac-quake2#96) — the ppc7400 iterative-dev target. Tiger rsync
-    # speaks protocol 29 natively (g5-tiger's own note above), and there is
-    # no legacy game-data install on a fresh VM, so this falls straight
-    # through to the .game-data/ canonical source like a brand-new box.
-    # NOTE: deploy-dmg.sh already has a release build at /Applications/Quake2
-    # on this VM (5e0efecc) — this script refuses an existing destination,
-    # so running it here would need that cleared first. Not run live against
-    # the shared VM while other sessions are mid-verification on it
-    # (old-mac-quake2#96); case added so the path exists when it's needed.
-    HOST=qemu-tiger3d
-    RSYNC_EXTRA=""
-    GAME_DATA_DIR='Desktop/Quake 2/baseq2'
-    ;;
-  *) echo "unknown target: $TARGET" >&2; exit 2 ;;
+  qemu-*) ;;
+  *) printf '%s\n' "$FLEET" | grep -qxF -- "$TARGET" || { echo "unknown target: $TARGET (not in the fleet table)" >&2; exit 2; } ;;
 esac
+HOST="$TARGET"
+# rsync 2.x (Panther) needs --protocol=29; newer ones speak it natively.
+RSYNC_EXTRA=""
+# shellcheck disable=SC2086 # SSH_OPTS is a word list
+case "$(ssh $SSH_OPTS "$HOST" 'rsync --version 2>/dev/null | head -1')" in
+  *"version 2.5"*) RSYNC_EXTRA="--protocol=29" ;;
+esac
+# Legacy game data, copied only when ~/quake2-play/baseq2 is absent: the first
+# of these that exists on the host.
+GAME_DATA_DIRS='Desktop/Quake 2/baseq2|Games/Quake 2/baseq2|Desktop/quake2/baseq2'
 
 BUILD_DIR="$REPO_ROOT/build/q2-fat"
 if [ ! -d "$BUILD_DIR" ] || [ ! -f "$BUILD_DIR/quake2" ]; then
@@ -333,14 +210,17 @@ if [ "$OCCUPIED" = no ]; then
   ssh $SSH_OPTS "$HOST" "set -e
     DEST='$REMOTE_DEST'
     STAGE='$REMOTE_STAGE'
-    LEGACY=\"\$HOME/$GAME_DATA_DIR\"
+    LEGACY=
+    OLDIFS=\$IFS; IFS='|'
+    for d in '$GAME_DATA_DIRS'; do [ -d \"\$HOME/\$d\" ] && { LEGACY=\"\$HOME/\$d\"; break; }; done
+    IFS=\$OLDIFS
     [ ! -e \"\$DEST\" ] && [ ! -L \"\$DEST\" ] || { echo 'REFUSE: /Applications/Quake2 already exists' >&2; exit 10; }
     [ ! -e \"\$STAGE\" ] && [ ! -L \"\$STAGE\" ] || { echo 'REFUSE: staging path exists' >&2; exit 11; }
     mkdir \"\$STAGE\"
     if [ -d \"\$HOME/quake2-play/baseq2\" ]; then
       ditto \"\$HOME/quake2-play/baseq2\" \"\$STAGE/baseq2\"
       echo '[deploy] copied ~/quake2-play/baseq2; source left untouched'
-    elif [ -d \"\$LEGACY\" ]; then
+    elif [ -n \"\$LEGACY\" ]; then
       ditto \"\$LEGACY\" \"\$STAGE/baseq2\"
       echo '[deploy] copied the host legacy baseq2; source left untouched'
     else

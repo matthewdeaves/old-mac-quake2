@@ -7,13 +7,13 @@
 # SDL.framework, per-arch + per-machine autoexec cfgs and decal textures
 # inside the .app; ref_gl.so / q2ded / baseq2/game.so OUTSIDE it (Q2 resolves those
 # via basedir=. — see deploy.sh for the why). Linux has no hdiutil, so a
-# Mac (the Panther G3 by default) does the actual hdiutil create; we stage
+# Mac does the actual hdiutil create; we stage
 # on Ubuntu, ship the folder over, build the .dmg there, and fetch it back.
 #
 # usage: scripts/make-dmg.sh [version-label]
 #   version-label: e.g. v2.1.0 (default: short HEAD hash)
 #
-# env: DMG_HOST  Mac to run hdiutil on. DEFAULT: quicksilver (Tiger 10.4).
+# env: DMG_HOST  REQUIRED. Mac to run hdiutil on: a free Tiger 10.4 G4.
 #               WHY TIGER, NOT THE G3 OR LION (all empirically tested 2026-05-31):
 #                 * Lion's hdiutil writes a UDIF container Panther's 2003-vintage
 #                   DiskImageMounter can't parse — "no mountable file systems" on
@@ -29,9 +29,8 @@
 #                   slice). The end-to-end content verification below now catches
 #                   any such flip on ANY host, but there's no reason to build on
 #                   the worst hardware when a healthy Tiger box does the job.
-#               The BINARY is always built on Lion (mini-intel) by build-fat.sh;
+#               The BINARY is always built on Lion by build-fat.sh;
 #               DMG_HOST only runs the hdiutil packaging step on the staged tree.
-#               Override DMG_HOST=mini-g4 (also Tiger) if quicksilver is offline.
 #      Q2_BUILD_DIR  Existing verified fat-runtime directory to package instead
 #               of build/q2-fat. Intended for a documented config-only package;
 #               it must contain quake2, ref_gl.so, baseq2/game.so and q2ded.
@@ -49,37 +48,13 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
 VERSION="${1:-$(git rev-parse --short HEAD)}"
-# Tiger host → image mounts on Panther→modern (see header). If DMG_HOST is not
-# set explicitly, auto-pick the first REACHABLE Tiger box so a powered-off
-# quicksilver doesn't break the default — both write Panther-mountable images.
-if [ -z "${DMG_HOST:-}" ]; then
-  # Ask the picker, do not probe. This used to ssh each candidate in turn and
-  # take the first that ANSWERED, which is a second picker living in this repo
-  # and it graded on the wrong property: reachable is not free. It would happily
-  # select a box another session was mid-bench on. Issue #18.
-  for cand in quicksilver mini-g4; do
-    if [ "$("$REPO_ROOT/scripts/pick-bench-host.sh" --status "$cand" 2>/dev/null | awk 'NR>1{print $2}')" = free ]; then
-      DMG_HOST="$cand"; break
-    fi
-  done
-  if [ -z "${DMG_HOST:-}" ]; then
-    echo "[make-dmg] no free Tiger G4 (quicksilver, mini-g4)" >&2
-    echo "[make-dmg] see: scripts/pick-bench-host.sh --status quicksilver mini-g4" >&2
-    exit 1
-  fi
-  echo "[make-dmg] DMG_HOST not set — picker says free: $DMG_HOST"
-fi
+# Packaging must run on a Tiger G4 (ADR 0005); only a human can pick which one.
+DMG_HOST="${DMG_HOST:?set DMG_HOST to a free Tiger G4 alias (scripts/shared.sh fleet-hosts.sh --os <alias>; scripts/pick-bench-host.sh --status <alias>)}"
 
 # Claim it for the whole packaging run. Same re-exec pattern as bench.sh:103-107;
 # `--run` ties the lock to the invocation so it is released however this exits.
 #
-# This drives a Tiger G4 over ssh and rsync at ten call sites and held none of
-# them under a claim. Packaging is long, so it was the gap most likely to be
-# sitting on a box someone else wanted. Issue #18.
-#
-# --status above is advisory and can go stale between the check and the claim.
-# That is fine: the claim below is the authority, and losing that race fails
-# loudly here rather than proceeding onto a machine someone else holds.
+# The claim is the authority: losing the race fails loudly here.
 _PICK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pick-bench-host.sh"
 # Compared against the target, not tested for emptiness: a step targeting a
 # DIFFERENT machine must still claim it. Issue #19.
@@ -400,54 +375,21 @@ EOF
 # binaries inside it against the source. Retry on mismatch; fail loud if it
 # can't be made clean (never ship a corrupt DMG again).
 REMOTE="/tmp/q2-dmg-$VERSION"
-# Panther (yosemite) ships rsync 2.5.x — needs --protocol=29, same as deploy.sh.
+SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
+# rsync 2.x (Panther) needs --protocol=29, same as deploy.sh.
 RSYNC_EXTRA=""
-[ "$DMG_HOST" = "yosemite" ] && RSYNC_EXTRA="--protocol=29"
+# shellcheck disable=SC2086 # SSH_OPTS is a word list
+case "$(ssh $SSH_OPTS "$DMG_HOST" 'rsync --version 2>/dev/null | head -1')" in
+  *"version 2."*) RSYNC_EXTRA="--protocol=29" ;;
+esac
 
 # The corruptible PPC/x86 binaries whose fidelity we assert end-to-end. The
 # staged $IMG copies are plain local `cp` of build/q2-fat, so $IMG md5s ARE
 # the true-source md5s.
 VERIFY_FILES="Quake2.app/Contents/MacOS/quake2 ref_gl.so baseq2/game.so"
-# ---- ad-hoc code-sign the staged bundle ----------------------------------
-# macOS on arm64 refuses to map a page whose code signature does not validate
-# and kills the process with CODESIGNING / Invalid Page. An INVALID signature is
-# worse than none: unsigned code gets an implicit ad-hoc identity, broken code
-# is rejected. Signing also gives the bundle a stable identity, so macOS stops
-# re-asking for Desktop/Documents access on every single launch.
-#
-# Order is not optional: codesign validates a bundle's nested code when it signs
-# the bundle, so anything inside must already be signed. Plain dylibs first,
-# then each framework as a DIRECTORY (never by its inner binary path), then the
-# .app last. Signed here rather than on DMG_HOST, which is a Tiger G4 with no
-# codesign, and before SRC_SUMS so the byte verification hashes what ships.
-if command -v codesign >/dev/null 2>&1; then
-	echo "[make-dmg] ad-hoc code-signing the staged bundle"
-	SAPP="$IMG/Quake2.app"
-	find "$SAPP" -type f -name '*.dylib' -not -path '*.framework/*' -print0 2>/dev/null \
-	  | while IFS= read -r -d '' f; do codesign --force --sign - "$f" >/dev/null 2>&1 || true; done
-	for fw in "$SAPP"/Contents/MacOS/*.framework; do
-		[ -d "$fw" ] || continue
-		# Only symlinks and Versions/ may live at a framework root, or codesign
-		# refuses it with "unsealed contents present in the root directory".
-		for stray in "$fw"/*; do
-			[ -L "$stray" ] && continue
-			[ "$(basename "$stray")" = "Versions" ] && continue
-			mkdir -p "$fw/Versions/A/Resources"
-			mv "$stray" "$fw/Versions/A/Resources/" 2>/dev/null || true
-		done
-		codesign --force --sign - "$fw" >/dev/null 2>&1 || true
-	done
-	codesign --force --sign - "$SAPP" >/dev/null 2>&1 || true
-	# The loose payload beside the .app is dlopen'd, so it needs signing too.
-	for loose in "$IMG"/ref_gl.so "$IMG"/q2ded "$IMG"/baseq2/game.so; do
-		[ -f "$loose" ] && codesign --force --sign - "$loose" >/dev/null 2>&1 || true
-	done
-	codesign -v "$SAPP" >/dev/null 2>&1 || {
-		echo "[make-dmg] FATAL: the .app bundle signature does not validate" >&2; exit 1; }
-	echo "[make-dmg] signatures verified on the bundle"
-else
-	echo "[make-dmg] WARN: no codesign here; the bundle will NOT run on Apple Silicon" >&2
-fi
+# Ad-hoc code-sign the staged bundle before SRC_SUMS, so the byte verification
+# hashes what ships (and not on DMG_HOST: a Tiger G4 has no codesign).
+"$REPO_ROOT/scripts/sign-bundle.sh" "$IMG"
 
 SRC_SUMS=$(cd "$IMG" && for f in $VERIFY_FILES; do \
              printf '%s  %s\n' "$(md5sum "$f" | cut -d' ' -f1)" "$f"; done)
@@ -458,10 +400,10 @@ attempt=0; verified=no
 while [ "$attempt" -lt 3 ]; do
   attempt=$((attempt + 1))
   echo "[make-dmg] attempt $attempt/3: ship staged image to $DMG_HOST and run hdiutil"
-  ssh "$DMG_HOST" "rm -rf '$REMOTE' && mkdir -p '$REMOTE'"
-  rsync -a $RSYNC_EXTRA -e 'ssh -o ServerAliveInterval=15' "$IMG/" "$DMG_HOST:$REMOTE/img/"
+  ssh $SSH_OPTS "$DMG_HOST" "rm -rf '$REMOTE' && mkdir -p '$REMOTE'"
+  rsync -a $RSYNC_EXTRA -e "ssh $SSH_OPTS" "$IMG/" "$DMG_HOST:$REMOTE/img/"
   # UDZO = zlib-compressed read-only image; widest compatibility incl. Panther.
-  ssh "$DMG_HOST" "rm -f '$REMOTE/out.dmg' && \
+  ssh $SSH_OPTS "$DMG_HOST" "rm -f '$REMOTE/out.dmg' && \
     hdiutil create -volname '$VOLNAME' -srcfolder '$REMOTE/img' \
       -ov -format UDZO '$REMOTE/out.dmg' && \
     hdiutil verify '$REMOTE/out.dmg' >/dev/null"
@@ -473,7 +415,7 @@ while [ "$attempt" -lt 3 ]; do
   # ssh runs the command through a remote shell that word-splits on spaces, so
   # a multi-path "$VERIFY_FILES" arg would be silently truncated to its first
   # path. Keep this list in sync with $VERIFY_FILES above.
-  DMG_SUMS=$(ssh "$DMG_HOST" bash -s "$REMOTE" <<'REMOTE_EOF' || true
+  DMG_SUMS=$(ssh $SSH_OPTS "$DMG_HOST" bash -s "$REMOTE" <<'REMOTE_EOF' || true
 REM="$1"; MP="$REM/mnt"
 mkdir -p "$MP"
 hdiutil detach "$MP" >/dev/null 2>&1 || true
@@ -498,12 +440,12 @@ done
 echo "[make-dmg] verified: quake2 / ref_gl.so / game.so inside the DMG match source byte-for-byte"
 
 # Fetch, then verify scp didn't corrupt the container either.
-scp -q "$DMG_HOST:$REMOTE/out.dmg" "$OUT"
-RMT_DMG_MD5=$(ssh "$DMG_HOST" "md5 '$REMOTE/out.dmg' | awk '{print \$NF}'")
+scp $SSH_OPTS -q "$DMG_HOST:$REMOTE/out.dmg" "$OUT"
+RMT_DMG_MD5=$(ssh $SSH_OPTS "$DMG_HOST" "md5 '$REMOTE/out.dmg' | awk '{print \$NF}'")
 LCL_DMG_MD5=$(md5sum "$OUT" | cut -d' ' -f1)
 [ "$RMT_DMG_MD5" = "$LCL_DMG_MD5" ] || {
   echo "[make-dmg] FATAL: scp corrupted $OUT ($RMT_DMG_MD5 != $LCL_DMG_MD5)" >&2; exit 1; }
-ssh "$DMG_HOST" "rm -rf '$REMOTE'" 2>/dev/null || true
+ssh $SSH_OPTS "$DMG_HOST" "rm -rf '$REMOTE'" 2>/dev/null || true
 
 echo "[make-dmg] OK — $OUT (contents verified byte-identical to source)"
 ls -lh "$OUT"

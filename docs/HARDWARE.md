@@ -15,6 +15,6 @@
 
 Build minis: `mini-intel` and `mini-intel2` (Macmini2,1, 10.7.5, identical toolchain).
 
-`yosemite`/`yosemite-tiger` are one machine, two OS partitions, one booted at a time. Use buildhost’s canonical `scripts/boot-target.sh <target-alias> "why"`, then acquire the target normally; procedure: `../old-mac-build-host/docs/multi-boot-switching.md`. Check the sibling boot before declaring the Mac down. `parallel-bench.sh` refuses to run both legs.
+`yosemite`/`yosemite-tiger` are one machine, two OS partitions, one booted at a time. Use buildhost’s canonical `scripts/boot-target.sh <target-alias> "why"`, then acquire the target normally; procedure: `../old-mac-build-host/docs/multi-boot-switching.md`. Check the sibling boot before declaring the Mac down. Pass `parallel-bench.sh` one alias per machine.
 
 **iMac G5 hazard**: the Radeon 9600 Leopard driver hard-hangs the whole OS on a non-native fullscreen mode SWITCH (grey screen, no SSH, power button only). Guards: `vid_desktopfullscreen`, `GLimp_ForceDesktopFullscreen()`, `bench.sh` refusing. Never bypass them or trigger a remote non-native switch. ADR 0008

@@ -13,7 +13,7 @@ scripts/check-frames.sh <machine> [--update]     # is the PICTURE still correct
 scripts/build-server-linux.sh [--arch aarch64]   # Linux q2ded, Debian 11 container
 ```
 
-`BUILD_HOST=` pins a mini, `DMG_HOST=` the packaging box. Every other shared script (`pick-*`, `bench-evidence`, `bench-compare`, `gui-precondition`, `launch-game`, `qemu-vm`) is fetched at `shared-scripts.pin`'s revision: `scripts/shared.sh <name>.sh [args]`. Three stay as thin path-stable shims because build-host's Jenkins jobs call them by path: `pick-bench-host.sh`, `deploy-dmg.sh`, `smoke-dmg.sh`. See `docs/DEPLOY.md` for the `BENCH_ADAPTER`/`DMG_PORT_CONF` overrides.
+`BUILD_HOST=` pins a mini, `DMG_HOST=` (required) the packaging box. Every other shared script (`pick-*`, `bench-evidence`, `bench-compare`, `gui-precondition`, `launch-game`, `qemu-vm`) is fetched at `shared-scripts.pin`'s revision: `scripts/shared.sh <name>.sh [args]`. Three stay as thin path-stable shims because build-host's Jenkins jobs call them by path: `pick-bench-host.sh`, `deploy-dmg.sh`, `smoke-dmg.sh`. See `docs/DEPLOY.md` for the `BENCH_ADAPTER`/`DMG_PORT_CONF` overrides.
 
 **Engine start/stop**: `bench.sh`, `screenshot.sh`, `join-smoke.sh` and `vm-frame-check.sh` source `scripts/q2-launch.sh` (`q2_launch`, `q2_stop`, `q2_pretidy`), which wraps the shared `launch-game.sh`. It refuses while any game runs on the host. No bare `&` or `killall` in new scripts.
 

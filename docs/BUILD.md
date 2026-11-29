@@ -17,7 +17,7 @@ scripts/smoke-dmg.sh <machine>                   # launch the installed copy wit
 scripts/bench.sh <machine> <demo> <WxH> [runs]   # see docs/BENCH.md
 ```
 
-`BUILD_HOST=<alias>` pins a mini. `DMG_HOST=<alias>` pins the packaging box (must be Tiger).
+`BUILD_HOST=<alias>` pins a mini. `DMG_HOST=<alias>` is required: the packaging box, a free Tiger G4 (`scripts/shared.sh fleet-hosts.sh --os <alias>` tells you what an alias boots).
 
 ## Hosts and mirror
 

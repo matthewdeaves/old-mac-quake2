@@ -12,7 +12,7 @@
 # frame rate; tests/test-repo.sh reads shell text. None looks at an image.
 #
 # That is not theoretical here. docs/mistakes/altivec.md, commit 55bfeb8, reverted:
-# AltiVec R_LerpVerts rendered monster and viewmodel geometry warped on mini-g4
+# AltiVec R_LerpVerts rendered monster and viewmodel geometry warped on a Tiger G4
 # and the bench read +4.3% fps, because the broken vertex maths was cheaper than
 # the correct maths. A human caught it by looking. The instrumentation scored it
 # as a win. Issue #26.
@@ -20,7 +20,7 @@
 # WHY A SEPARATE REFERENCE SET, NOT docs/screenshots/
 # ---------------------------------------------------
 # docs/screenshots/ is a curated marketing gallery that README.md links, and
-# curation deletes exactly the frames a correctness check wants. mini-g4-04.png
+# curation deletes exactly the frames a correctness check wants. <target>-04.png
 # was committed and then deleted in c0fd0bb1 for looking ugly; it is the demo1
 # fog-volume transition, which is a rendering feature worth checking. The
 # gallery is also regenerated in place by screenshot.sh, so using it as a
@@ -29,7 +29,7 @@
 # So references live in tests/frames/, complete and never curated, and are
 # updated only by --update.
 #
-# THE NUMBERS BEHIND THE THRESHOLD, measured on mini-g4 2026-08-22, demo1 at
+# THE NUMBERS BEHIND THE THRESHOLD, measured on a Tiger G4 2026-08-22, demo1 at
 # 1024x768 fullscreen, references downscaled to 256x192, ImageMagick RMSE:
 #
 #     same binary, two consecutive captures      0          (all 10 frames)
@@ -126,7 +126,7 @@ for s in $SHOTS; do
 	base="$(basename "$s")"
 	ref="$REF_DIR/$base"
 	# A missing reference is a FAILURE, not a skip. The gallery lost
-	# mini-g4-04.png to curation and nobody noticed for three months; a check
+	# <target>-04.png to curation and nobody noticed for three months; a check
 	# that silently passes over absent references repeats that quietly.
 	if [ ! -f "$ref" ]; then
 		printf '  %-22s %-12s %s\n' "$base" "-" "NO REFERENCE"
@@ -137,7 +137,7 @@ for s in $SHOTS; do
 	# 1 whenever the images DIFFER, which is the case this whole script exists to
 	# report. Without it, `set -e` kills the run at the first changed frame, and
 	# the output then looks like a short clean pass rather than a failure --
-	# measured on quicksilver 2026-08-22 while testing the failing direction.
+	# measured on a Tiger G4 2026-08-22 while testing the failing direction.
 	rmse="$(im_compare -metric RMSE "$ref" "$TMPD/cur.png" null: 2>&1 | sed 's/.*(\(.*\))/\1/' || true)"
 	case "$rmse" in
 		''|*[!0-9.e+-]*)

@@ -9,7 +9,7 @@ Sections: Commands, Smoke test, Safety rails, Evidence bundles, Results.
 ```sh
 scripts/bench.sh <machine> <demo> <WxH> [runs]   # deterministic measurement
 scripts/smoke-dmg.sh <machine>                   # production-config artifact test
-scripts/parallel-bench.sh [--quick]              # fleet grid
+scripts/parallel-bench.sh [--quick] <alias>...  # fleet grid; imac-style R300 leg: <alias>:1440x900
 scripts/screenshot.sh <machine> …                # visual A/B
 scripts/shared.sh bench-evidence.sh <machine> <round-label> [--requested k=v,...]  # one evidence bundle
 scripts/shared.sh bench-compare.sh --baseline B... --candidate C...                # verdict from bundles
@@ -25,8 +25,8 @@ scripts/shared.sh bench-compare.sh --baseline B... --candidate C...             
 
 Enforced by the scripts:
 
-- **`imac-g5`**: `bench.sh` refuses fullscreen at any non-native resolution (`exit 3`) and defaults to a native same-mode capture. `G5_WINDOWED=1` gives safe windowed iteration. `parallel-bench.sh` benches the G5 leg at native 1440x900. **ADR 0008, never bypass this.**
-- **`yosemite` / `yosemite-tiger`** are one machine on one IP with two OS partitions, only one booted at a time. `parallel-bench.sh` refuses to run both legs. Switch with `ssh yosemite 'sudo bless --mount "/Volumes/<vol>" --setBoot'` then reboot with plain `sudo /sbin/reboot </dev/null`, **not** `sudo -n`, which Tiger's and Panther's sudo 1.6.x reject outright.
+- **`imac-g5`**: `bench.sh` refuses fullscreen at any non-native resolution (`exit 3`) and defaults to a native same-mode capture. `G5_WINDOWED=1` gives safe windowed iteration. `parallel-bench.sh` takes the R300 leg as `<alias>:1440x900` (native panel res). **ADR 0008, never bypass this.**
+- **`yosemite` / `yosemite-tiger`** are one machine on one IP with two OS partitions, only one booted at a time. Pass `parallel-bench.sh` one alias per machine; the bench lock refuses a non-booted partition. Switch with `ssh yosemite 'sudo bless --mount "/Volumes/<vol>" --setBoot'` then reboot with plain `sudo /sbin/reboot </dev/null`, **not** `sudo -n`, which Tiger's and Panther's sudo 1.6.x reject outright.
 - Every run is TERM, sleep, KILL. Never a bare KILL.
 - A malformed resolution is rejected rather than benched.
 

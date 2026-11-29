@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Build a yquake2 binary on the cross-build host (mini-intel, Lion).
+# Build a yquake2 binary on the cross-build host (a Lion mini).
 # - g3/g4/g5: cross-compile PPC via gcc-4.0 + 10.3.9/10.4u/10.5 SDKs
 # - lion    : native x86_64 build on the Lion box itself
 #
 # The build TARGET names (g3/g4/g5/lion) refer to chip family + SDK, NOT
-# machine identity (single g4 binary serves sawtooth + quicksilver + mini-g4).
+# machine identity (single g4 binary serves every G4).
 #
 # usage: scripts/build.sh <g3|g4|g5|lion|i386>
 # output: build/q2-<target>/{quake2, ref_gl.so, baseq2/game.so, q2ded}
@@ -25,7 +25,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
 
 # The cross-build host is an Intel Mac mini — there are now TWO interchangeable
-# ones (mini-intel, mini-intel2: same Macmini2,1 / 10.7.5 / identical toolchain).
+# ones (the Lion minis: same Macmini2,1 / 10.7.5 / identical toolchain).
 # When the caller has not pinned one, ask pick-build-host.sh for a host that is
 # reachable and idle, and CLAIM it for the duration so nothing grabs it mid-build.
 # The claim is a lock ON the mini, so it is visible to the QuakeSpasm/Q3/Half-Life
@@ -51,7 +51,7 @@ fi
 trap '[ "$BUILD_HOST_CLAIMED" = 1 ] && "$REPO_ROOT/scripts/shared.sh" pick-build-host.sh --release "$BUILD_HOST" >/dev/null 2>&1; true' EXIT
 
 # Serialize concurrent invocations. Both targets rsync to
-# mini-intel:oldmac/quake2/
+# <BUILD_HOST>:oldmac/quake2/
 # and `make -j` in the same dir — running in parallel races on .o files and
 # stamps the binary with the *other* target's CPU subtype (documented in
 # CLAUDE.md "Don't run g3 and g4 builds in parallel").
@@ -67,7 +67,7 @@ if ! flock -w 600 9; then
   exit 1
 fi
 
-# imac-2019 hosts its own GCC14 PPC cross-compiler, with SDKs and a
+# A GCC14-toolchain host has its own GCC14 PPC cross-compiler, with SDKs and a
 # compiler binary at different paths than the Lion minis: /Developer is
 # read-only there (sealed system volume, Sequoia — confirmed, not a
 # permissions fix), so the SDKs copied over live under ~/SDKs instead of
@@ -85,13 +85,15 @@ fi
 # routes just that one file there and everything else through the plain
 # compiler unchanged; it rides over on the same rsync as the rest of the
 # tree below, so no extra deploy step. See that script for the recipe.
-if [ "$BUILD_HOST" = "imac-2019" ]; then
+# Host with a GCC14 PPC cross-toolchain in ~ and no gcc-4.0: detected, not named.
+GCC14_HOME="$(ssh $SSH_OPTS "$BUILD_HOST" '[ ! -x /usr/bin/gcc-4.0 ] && [ -d "$HOME/gcc14-ppc" ] && echo "$HOME"' || true)"
+if [ -n "$GCC14_HOME" ]; then
   # The build mirror is deliberately rooted in this port's owned child under
   # ~/oldmac. Keep this absolute because make invokes it after changing into
   # yquake2/ and needs an unambiguous compiler command.
-  PPC_CC="/Users/mini/oldmac/quake2/scripts/ppc-cc-wrapper-imac2019.sh"
-  PPC_SDK_BASE="/Users/mini/SDKs"
-  PPC_GCC14_INCLUDE="/Users/mini/gcc14-ppc/lib/gcc/powerpc-apple-darwin8/14.2.0/include"
+  PPC_CC="$GCC14_HOME/oldmac/quake2/scripts/ppc-cc-wrapper-imac2019.sh"
+  PPC_SDK_BASE="$GCC14_HOME/SDKs"
+  PPC_GCC14_INCLUDE="$GCC14_HOME/gcc14-ppc/lib/gcc/powerpc-apple-darwin8/14.2.0/include"
 else
   PPC_CC="/usr/bin/gcc-4.0"
   PPC_SDK_BASE="/Developer/SDKs"
@@ -111,7 +113,7 @@ case "$TARGET" in
     #   $(CC) $(OSX_ARCH) -x objective-c  (SDLMain.m rule)
     # so -isysroot/-mmacosx-version-min/-arch/-mcpu/-O3 all need to ride
     # here. -F../MacOSX so the linker finds our fat SDL.framework (cwd
-    # during make is mini-intel:quake2/yquake2). -Wl,-w silences cosmetic
+    # during make is <BUILD_HOST>:quake2/yquake2). -Wl,-w silences cosmetic
     # crt1.o "-mlong-branch no longer needed" warnings on 10.3.9 SDK.
     #
     # NOTE: we deliberately DO NOT pass LDFLAGS= on the make command line.
@@ -142,7 +144,7 @@ case "$TARGET" in
     # that the Tiger/Leopard kernel mis-grades on a G3. The post-fetch
     # assert-and-re-stamp block below is what catches that; do not remove it.
     # -isystem <gcc include>: r_mesh.c includes <altivec.h>, which is a
-    # COMPILER header, not an SDK one — -isysroot hides it. On imac-2019,
+    # COMPILER header, not an SDK one — -isysroot hides it. On a GCC14 host,
     # GCC14 also needs -nostdinc + the SDK's usr/include listed explicitly,
     # or its own include-fixed dir shadows the SDK's real sys/types.h the
     # moment anything includes it (quakespasm#37). -nostdinc also disables
@@ -153,8 +155,8 @@ case "$TARGET" in
     # translation units both declaring e.g. `cvar_t *vid_fullscreen`) into
     # a hard duplicate-symbol link error instead of the old silent merge.
     # Apple's gcc-4.0 already defaults to -fcommon, so this is a no-op
-    # there — only load-bearing on imac-2019's GCC14.
-    if [ "$BUILD_HOST" = "imac-2019" ]; then
+    # there — only load-bearing on a GCC14 host's GCC14.
+    if [ -n "$GCC14_HOME" ]; then
       GCC_ALTIVEC_INC="-nostdinc -isystem $PPC_GCC14_INCLUDE -isystem $SDK/usr/include -F$SDK/System/Library/Frameworks"
     else
       GCC_ALTIVEC_INC="-isystem /usr/lib/gcc/powerpc-apple-darwin10/4.0.1/include"
@@ -191,7 +193,7 @@ case "$TARGET" in
     # AltiVec `vector` keyword (see the g4 case above — -faltivec has the
     # same cpusubtype side effect there; the assert-and-re-stamp block below
     # already covers ppc970, proven on this exact rebuild). Verified end to
-    # end on real g5-tiger hardware (10.4.11): the engine cleared the dyld
+    # end on real G5 Tiger hardware (10.4.11): the engine cleared the dyld
     # refusal that blocked every below-10.5 G5 before, ran past cfg loading
     # into sound init — further than this port had ever gotten on a G5
     # under Tiger. See issue #42 for the one remaining piece: the vendored
@@ -200,9 +202,9 @@ case "$TARGET" in
     CC="$PPC_CC"
     SDK="$PPC_SDK_BASE/MacOSX10.3.9.sdk"
     VMIN=10.3
-    # Same imac-2019 GCC14 workarounds as g4 above (include-fixed shadow,
+    # Same GCC14 workarounds as g4 above (include-fixed shadow,
     # -nostdinc's Frameworks-search side effect, -fno-common default).
-    if [ "$BUILD_HOST" = "imac-2019" ]; then
+    if [ -n "$GCC14_HOME" ]; then
       GCC_ALTIVEC_INC="-nostdinc -isystem $PPC_GCC14_INCLUDE -isystem $SDK/usr/include -F$SDK/System/Library/Frameworks"
     else
       GCC_ALTIVEC_INC="-isystem /usr/lib/gcc/powerpc-apple-darwin10/4.0.1/include"

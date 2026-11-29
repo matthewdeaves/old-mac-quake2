@@ -9,7 +9,7 @@ yquake2 5.11 supplies the Mac client; `yquake2-server/` supplies the newer Linux
 - Check the picture with `scripts/check-frames.sh`; FPS hid warped models (docs/mistakes/altivec.md).
 - Start and stop engines through `scripts/q2-launch.sh`, never a bare `&` (docs/OPERATIONS.md).
 - Never run two PPC builds on one mini; never trust exit 0: `lipo -archs`, md5 the shipped bytes (docs/adr/0006-never-trust-exit-zero-verify-the-bytes-that-ship.md).
-- `scripts/source-stamp.sh` is canonical in build-host; edit `source-stamp-excludes.sh` only.
+- `source-stamp.sh` is canonical in build-host (via `shared.sh --resolve`); edit `scripts/source-stamp-excludes.sh` only.
 
 ## Where to look
 - Docs → `docs/README.md`

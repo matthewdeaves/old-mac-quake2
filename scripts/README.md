@@ -13,7 +13,7 @@ the way they do: `docs/adr/`.
 | `deploy-dmg.sh <machine> [version]` | installs or updates from the image, replacing only the runtime and md5-verifying it; no rollback kept. Thin stub that runs the shared script from old-mac-build-host (#96) via `shared.sh`; Quake II's settings are `dmg-port.conf` and `dmg-hooks.sh` |
 | `smoke-dmg.sh <machine>` | stub onto the shared script, like `deploy-dmg.sh`. Launches the installed copy with the PRODUCTION config and a timedemo so it auto-exits. ADR 0009 |
 | `bench.sh <machine> <demo> <WxH> [runs]` | timedemo harness. Rejects a malformed resolution; refuses a non-native fullscreen on `imac-g5`; TERM-sleep-KILL always |
-| `parallel-bench.sh` | fleet grid; refuses to run both `yosemite` partitions |
+| `parallel-bench.sh` | fleet grid over the aliases you pass (one per machine) |
 | `join-smoke.sh <machine> <addr:port> [name]` | joins a live server from the installed client and holds the connection |
 | `bench-adapter.sh` | port adapter for the shared bench-evidence contract; wraps `bench.sh` |
 | `q2-launch.sh` | start/stop engines under supervision; never a bare `&` |

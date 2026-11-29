@@ -41,8 +41,7 @@ cd "$REPO_ROOT"
 
 # Track every host WE personally claimed so ONE trap releases them all,
 # however this script exits. `trap ... EXIT` overwrites rather than appends,
-# so this stays the only EXIT trap in the file -- the optional imac-2019
-# lion-leg claim below appends here instead of installing a second trap.
+# so this stays the only EXIT trap in the file.
 # Absolute path: the trap must still resolve if anything ever cd's away.
 CLAIMED_HOSTS=""
 release_claimed_hosts() {
@@ -76,44 +75,9 @@ else
   echo "[build-fat] using caller-supplied build host: $BUILD_HOST"
 fi
 
-# --- x86_64 (lion) leg: NEVER imac-2019 by default -- issue #45 -----------
-# imac-2019 (6-core native clang, Sequoia toolchain) is faster than the Lion
-# minis for this one leg, and build.sh's `lion` case is already host-agnostic
-# clang -- unlike g3/g4/g5, it needs none of imac-2019's GCC14/SDK path
-# workarounds (see build.sh's PPC_CC block). That used to make it the default
-# opportunistic choice (issue #41). It shipped a broken v2.11.0 release
-# candidate: Sequoia's ld64 emits LC_MAIN, and real 2011 Lion's dyld only
-# understands LC_UNIXTHREAD, so the binary segfaults on launch (exit 139,
-# zero stdout) before a single line of our code runs -- no -mmacosx-version-min
-# value changes that, it's a linker-generation difference, not a deployment
-# target. Confirmed via otool -l (LC_MAIN vs LC_UNIXTHREAD) and a direct exec
-# on real Lion hardware. So the default is now the pinned BUILD_HOST, which
-# always has the real Xcode 4.6.x ld. Opt into the imac-2019 speedup only if
-# you will otool -l the result and confirm LC_UNIXTHREAD before shipping it:
-# QUAKE2_USE_IMAC2019_LION=1.
-#
-# Candidate fix if you want the speedup back for real: `-Wl,-ld_classic`
-# makes imac-2019's ld64 emit LC_UNIXTHREAD again. Two independent pieces of
-# evidence, both real: quake3 confirmed it via otool -l against a real build
-# of their own source (not hardware-tested); old-mac-build-host#44/#45
-# separately hardware-launch-verified the flag itself on real mini-intel
-# (Lion 10.7.5) AND mini-sl (Snow Leopard 10.6.8) -- but with a minimal
-# `hi.c`, not a real engine build. Nobody has yet run OUR ACTUAL quake2
-# binary (this project's real SDL/framework linking, not a hello-world)
-# through this flag on real Lion hardware -- that's the one link still
-# missing before I'd trust it here. Logged centrally at
-# old-mac-build-host#59, not this repo's issue tracker, so it doesn't drift
-# out of sync per-port.
+# --- x86_64 (lion) leg: always on the pinned BUILD_HOST (real Xcode 4.6.x ld;
+# a Sequoia ld64 emits LC_MAIN and segfaults on real Lion, BUGFIXES #45) ------
 LION_HOST="$BUILD_HOST"
-if [ "$BUILD_HOST" != "imac-2019" ] && [ -n "${QUAKE2_USE_IMAC2019_LION:-}" ]; then
-  if IMAC_CLAIM="$("$REPO_ROOT/scripts/shared.sh" pick-build-host.sh --acquire-host imac-2019 "quake2 build-fat lion leg" 2>/dev/null)"; then
-    LION_HOST="$IMAC_CLAIM"
-    CLAIMED_HOSTS="$CLAIMED_HOSTS $LION_HOST"
-    echo "[build-fat] lion leg: claimed imac-2019 separately (QUAKE2_USE_IMAC2019_LION=1 -- verify LC_UNIXTHREAD before shipping)"
-  else
-    echo "[build-fat] lion leg: imac-2019 busy/unreachable, building on $BUILD_HOST instead"
-  fi
-fi
 
 # Sequential, not parallel — build.sh's flock already serialises, but
 # even with the flock the sub-builds would only ever run one at a time.
@@ -179,12 +143,12 @@ else
 fi
 
 # lipo lives on macOS, not Ubuntu. Send the three per-target slices to
-# mini-intel, fuse there, scp the fat artifacts back. (Keeps the
+# BUILD_HOST, fuse there, scp the fat artifacts back. (Keeps the
 # toolchain assumption uniform with build.sh and avoids needing
 # llvm-lipo locally on the Ubuntu workstation.)
 # BUILD_HOST was pinned (and claimed) at the top of this script, so the lipo runs
 # on the SAME mini that built the slices. Assert rather than re-defaulting: a second
-# "${BUILD_HOST:-mini-intel}" here could silently fuse on a different box than the
+# "${BUILD_HOST:-...}" here could silently fuse on a different box than the
 # one the slices were staged to.
 # ---- refuse to fuse slices built from different source ----------------
 #

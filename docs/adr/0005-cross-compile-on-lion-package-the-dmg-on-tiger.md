@@ -93,8 +93,7 @@ Empirically tested 2026-05-31:
   flakiest hardware in the fleet and were the source of the single-byte
   corruption that shipped an illegal-instruction crash to every G4 (ADR 0006).
 
-`DMG_HOST` defaults to the first reachable Tiger box, `quicksilver` then
-`mini-g4`. The binaries are still built on Lion; `DMG_HOST` only runs the
+`DMG_HOST` is required (a free Tiger G4; the claim is the picker's). The binaries are still built on Lion; `DMG_HOST` only runs the
 `hdiutil` step on the staged tree.
 
 ## Alternatives rejected

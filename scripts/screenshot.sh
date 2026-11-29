@@ -68,11 +68,12 @@ if [ "${RETRO_BENCH_LOCK:-}" != "$TARGET" ] && [ "${BENCH_NO_LOCK:-0}" != 1 ] &&
 	exec "$_PICK" --run "$TARGET" "screenshot" -- "$0" "$@"
 fi
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SSH_OPTS="-o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
 DEMO="${DEMO:-demo1.dm2}"
 DEMO_BASE="${DEMO%.dm2}"
 
 # Output tag: legacy <target>-NN.png for demo1, <target>-<demo>-NN.png otherwise.
-# Keeps existing docs/screenshots/yosemite-04.png style file paths intact for
+# Keeps existing docs/screenshots/<target>-04.png style file paths intact for
 # the index.html + README references.
 if [ "$DEMO_BASE" = "demo1" ]; then
   OUT_TAG="$TARGET"
@@ -81,42 +82,27 @@ else
 fi
 
 case "$TARGET" in
-  yosemite|yosemite-tiger|sawtooth|quicksilver|mini-g4|imac-g5|mini-intel|imac-2019| \
-  g5-desktop|g5-panther|g5-tiger|quad-leopard|quad-tiger|mini-sl|mini-intel2|qemu-tiger3d) HOST="$TARGET" ;;
-  *) echo "unknown target: $TARGET" >&2; exit 2 ;;
+  qemu-*) ;;
+  *) "$REPO_ROOT/scripts/shared.sh" fleet-hosts.sh | grep -qxF -- "$TARGET" || { echo "unknown target: $TARGET (not in the fleet table)" >&2; exit 2; } ;;
 esac
+HOST="$TARGET"
 
 # Video mode for the capture session. A non-native fullscreen mode SWITCH
 # hard-hangs the whole OS (physical power button only) on an ATI R300-family
-# GPU under Tiger/Leopard — confirmed on the iMac G5's Radeon 9600 and
-# g5-desktop's RV351 (issue #31), and R300-family GPUs are shared across the
-# g5-panther/g5-tiger/g5-desktop partitions (same box) and unconfirmed on
-# quad-leopard/quad-tiger. So the SAFE path — native same-mode CAPTURE
+# GPU under Tiger/Leopard (issue #31). So the SAFE path — native same-mode CAPTURE
 # (vid_desktopfullscreen 1), width/height ignored, shots at the panel's
 # native res — is the DEFAULT, and the 1024x768 mode-switch is opt-in, only
-# for machines with a confirmed non-R300 GPU. Adding a new target to the
-# case above does NOT need touching this: it stays on the safe path unless
-# added below. See ADR 0008 and ~/Desktop/imac-g5-leopard-port-notes.md.
+# for machines with a confirmed non-R300 GPU (SS_MODE_SWITCH=1). See ADR 0008 and .
 SS_FS=1; SS_DFS=1; SS_W=1024; SS_H=768
-case "$TARGET" in
-  yosemite|yosemite-tiger|sawtooth|quicksilver|mini-g4|mini-intel|imac-2019)
-    # Rage 128, GeForce2 MX, Radeon 9000/9200, Intel GMA950, AMD — none R300.
-    SS_DFS=0
-    ;;
-  qemu-tiger3d)
-    # QemuMac's emulated Radeon 9700 IS R300-family, but this is a VM: a hang
-    # costs a VM restart, not a physical power-button trip, and the switch
-    # path is already proven here — bench.sh launches it directly (no
-    # desktopfullscreen) and it plays demo1 1024x768 correctly (5e0efecc).
-    # The opposite is what actually broke: the "safe" no-switch native-mode
-    # path this case skips captured 10 byte-identical 99-byte black PNGs on
-    # this target (old-mac-quake2#96) -- untested/broken, not a real frame.
-    SS_DFS=0
-    ;;
-  *)
-    echo "[screenshot $TARGET] native-res same-mode CAPTURE (R300-safe or unconfirmed GPU; shots at native res)"
-    ;;
-esac
+# SS_MODE_SWITCH=1 opts in on a machine whose GPU is confirmed non-R300.
+# A QEMU VM is safe to switch: a hang costs a VM restart, and its native-mode
+# path captured black frames (old-mac-quake2#96).
+case "$TARGET" in qemu-*) SS_MODE_SWITCH=1 ;; esac
+if [ "${SS_MODE_SWITCH:-0}" = 1 ]; then
+  SS_DFS=0
+else
+  echo "[screenshot $TARGET] native-res same-mode CAPTURE (shots at native res; SS_MODE_SWITCH=1 for a confirmed non-R300 GPU)"
+fi
 
 # Where the PNGs land. Defaults to the docs set that README.md and index.html
 # link. scripts/check-frames.sh points this at a temp dir so a verification
@@ -140,7 +126,7 @@ fi
 
 mkdir -p "$SHOT_DIR"
 
-# qemu-tiger3d used to need a host-side qemu-vm.sh screendump workaround here
+# The QEMU VM used to need a host-side qemu-vm.sh screendump workaround here
 # (#97, #105): the in-game `screenshot` command's guest-side glReadPixels came
 # back solid black on this emulated R300 (qemu#7), even though live rendering
 # and bench.sh's timedemo fps were both fine. qemu#7 is fixed upstream
@@ -189,7 +175,7 @@ trap "q2_stop '$HOST' >/dev/null 2>&1 || true; rm -rf '$STAGE_CFG' '$TMPD'" EXIT
 LINES=$(wc -l < "$STAGE_CFG" | tr -d ' ')
 echo "[screenshot]   cfg size: $LINES lines"
 
-scp -q "$STAGE_CFG" "$HOST:/Applications/Quake2/baseq2/autoshot.cfg"
+scp $SSH_OPTS -q "$STAGE_CFG" "$HOST:/Applications/Quake2/baseq2/autoshot.cfg"
 
 # A locked or shielded console captures black (old-mac-build-host#88).
 "$(dirname "$_PICK")/shared.sh" gui-precondition.sh "$HOST" || exit 1
@@ -198,7 +184,7 @@ echo "[screenshot] launch quake2 → timedemo demo1.dm2 → capture series → q
 # Launch through the shared launch-game.sh (#108); q2-launch.sh resolves the
 # engine path (fat app vs flat ./quake2) and CWD=/Applications/Quake2.
 q2_pretidy "$HOST" || true
-ssh "$HOST" "rm -f ~/.yq2/baseq2/scrnshot/quake*.tga ~/.yq2/baseq2/qconsole.log"
+ssh $SSH_OPTS "$HOST" "rm -f ~/.yq2/baseq2/scrnshot/quake*.tga ~/.yq2/baseq2/qconsole.log"
 # shellcheck disable=SC2086 # EXTRA is a space-separated cvar list on purpose
 q2_launch "$HOST" 300 -nolauncher \
   +set vid_fullscreen "$SS_FS" +set vid_desktopfullscreen "$SS_DFS" \
@@ -212,7 +198,7 @@ q2_launch "$HOST" 300 -nolauncher \
   +demomap "$DEMO" +exec autoshot.cfg || { echo "[screenshot] launch refused or failed on $HOST" >&2; exit 1; }
 # Wait for engine to produce the last shot, exit, or time out.
 # G3 at ~15 fps × 600 frames = ~40 sec; 180 sec is a safe ceiling.
-ssh "$HOST" "j=0
+ssh $SSH_OPTS "$HOST" "j=0
   while [ \$j -lt 180 ]; do
     if [ -f ~/.yq2/baseq2/scrnshot/quake0$((NUM_SHOTS - 1)).tga ]; then break; fi
     if ! kill -0 $Q2_PID 2>/dev/null; then break; fi
@@ -223,7 +209,7 @@ ssh "$HOST" "j=0
 q2_stop "$HOST" || { echo "[screenshot] engine could not be stopped on $HOST, quit it by hand" >&2; exit 1; }
 
 echo "[screenshot] fetch TGAs"
-scp -q "$HOST:.yq2/baseq2/scrnshot/quake0*.tga" "$TMPD/" || true
+scp $SSH_OPTS -q "$HOST:.yq2/baseq2/scrnshot/quake0*.tga" "$TMPD/" || true
 TGAS=$(ls "$TMPD"/*.tga 2>/dev/null | sort)
 if [ -z "$TGAS" ]; then
   echo "[screenshot] no TGAs captured on $HOST" >&2
@@ -268,7 +254,7 @@ if [ "$DEMO_BASE" = "demo1" ]; then
 fi
 
 # Remove the staged autoshot.cfg so it doesn't sit in the user's baseq2/.
-ssh "$HOST" 'rm -f /Applications/Quake2/baseq2/autoshot.cfg' 2>/dev/null || true
+ssh $SSH_OPTS "$HOST" 'rm -f /Applications/Quake2/baseq2/autoshot.cfg' 2>/dev/null || true
 
 echo "[screenshot] OK — $(ls "$SHOT_DIR/${OUT_TAG}"-*.png 2>/dev/null | wc -l) PNGs"
 ls -la "$SHOT_DIR/${OUT_TAG}"*.png 2>&1 | head -15

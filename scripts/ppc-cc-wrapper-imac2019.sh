@@ -21,11 +21,11 @@
 # g5 off its old 10.5-only pin), so this can be hardcoded rather than
 # threaded through from build.sh per target.
 
-REGULAR_CC="/Users/mini/gcc14-ppc/bin/powerpc-apple-darwin8-gcc"
-OBJC_CC="/Users/mini/gcc14-ppc-objc/bin/powerpc-apple-darwin8-gcc"
-OBJC_GCCBASE="/Users/mini/gcc14-ppc-objc/lib/gcc/powerpc-apple-darwin8/14.2.0"
-SDK="/Users/mini/SDKs/MacOSX10.3.9.sdk"
-PTRDIFF_HDR="/Users/mini/ptrdiff-compat-full.h"
+REGULAR_CC="$HOME/gcc14-ppc/bin/powerpc-apple-darwin8-gcc"
+OBJC_CC="$HOME/gcc14-ppc-objc/bin/powerpc-apple-darwin8-gcc"
+OBJC_GCCBASE="$HOME/gcc14-ppc-objc/lib/gcc/powerpc-apple-darwin8/14.2.0"
+SDK="$HOME/SDKs/MacOSX10.3.9.sdk"
+PTRDIFF_HDR="$HOME/ptrdiff-compat-full.h"
 
 case " $* " in
   *common/cvar.c*)

@@ -4,7 +4,7 @@ Installed `Quake2-OldMac-2026-09-22-shadows-rc2.dmg` through the occupied-instal
 updater. Previous installation retained at the named rollback in the deploy log.
 Game data preserved; no public release was published.
 
-Jenkins smoke-quake2-mini-sl build3 SUCCESS. Normal LaunchServices startup
+Jenkins smoke-quake2-intel-gma950-sl build3 SUCCESS. Normal LaunchServices startup
 selected bloom and projected-shadow auto defaults on NVIDIA GeForce 9400.
 The native desktop capture was 1920x1080 even though the requested custom size
 readback remains 1024x768. With the normal gl_swapinterval1 setting, demo1

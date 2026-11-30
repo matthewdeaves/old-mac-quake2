@@ -413,7 +413,7 @@ NET_StringToSockaddr(char *s, struct sockaddr_storage *sadr)
 	 * resolves on every server start -- never touches the network. Plain
 	 * getaddrinfo() does real resolver work even for a dotted-quad string,
 	 * and on some networks (Wi-Fi with a dead/unreachable target, measured
-	 * on imac-2019) that can block the caller -- here, the main thread,
+	 * on x86-radeon580x) that can block the caller -- here, the main thread,
 	 * before the first frame is ever drawn -- for a long time. Only fall
 	 * back to a real (possibly slow) lookup for an actual hostname. */
 	hints.ai_flags = AI_NUMERICHOST;

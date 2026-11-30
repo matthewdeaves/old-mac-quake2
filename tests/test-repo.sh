@@ -1,18 +1,7 @@
 #!/usr/bin/env bash
-# Repo invariants. Runs on any Linux or macOS box, needs no fleet hardware, no
-# toolchain and no network. CI runs it on ubuntu-latest; run it by hand the same
-# way: tests/test-repo.sh
-#
-# These are not style checks. Each one encodes a bug this repo actually shipped,
-# so a failure here means that bug is back, not that someone wrote it oddly.
-#
-# EVERY DETECTOR SELF-TESTS BEFORE IT IS TRUSTED. On 2026-08-22 three separate
-# checks in one session reported a clean pass while unable to read their input:
-# a grep over an unreadable directory returned "0 matches" and read as success.
-# So each detector is first run against a known-BAD fixture, where it must fire,
-# and a known-GOOD one, where it must not. If a detector cannot catch the bug it
-# exists for, this script fails before it says anything about the repo.
-# See docs/mistakes/testing-build-scripts.md.
+# Repo invariants: each encodes a bug this repo shipped. No fleet, toolchain or
+# network. Every detector is first run on a known-bad and a known-good fixture
+# (docs/mistakes/testing-build-scripts.md), so a pass means it could have failed.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

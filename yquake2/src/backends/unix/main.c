@@ -47,7 +47,7 @@
  * serial-number argument LaunchServices stopped passing somewhere around
  * 10.9. PowerPC's Panther/Tiger LaunchServices still passes it, so that path
  * still works there, but a modern Finder/`open` launch on Intel (measured on
- * imac-2019, 15.7 Sequoia: `open` returns 0, the process runs, but
+ * x86-radeon580x, 15.7 Sequoia: `open` returns 0, the process runs, but
  * VID_LoadRefresh's basedir "." resolves against whatever cwd LaunchServices
  * gave the process -- not the app bundle -- so dlopen("./ref_gl.so", ...)
  * fails, every entry in the renderer export table `re` stays NULL, and the

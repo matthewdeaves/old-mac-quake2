@@ -5,7 +5,7 @@
 # old-mac-build-host/docs/bench-evidence.md. Sourced by scripts/bench-evidence.sh.
 #
 # Wraps scripts/bench.sh, which already encodes every safety rail this port
-# needs: the per-host TIMEOUT/COOLDOWN table, the iMac G5 R300/Leopard
+# needs: the per-host TIMEOUT/COOLDOWN table, the rv351 (R300/Leopard)
 # non-native-fullscreen hazard guard (docs/adr/0008), the shared-fleet busy
 # check, and per-host TARGET metadata. This adapter does not re-implement any
 # of that -- it runs bench.sh for exactly one run and reads the same
@@ -47,7 +47,7 @@ fi
 
 # Resolution is never guessed here, for the same reason as quake3's adapter
 # (docs/adr/0008): bench.sh itself REFUSES a non-native fullscreen switch on
-# imac-g5 (the R300/Leopard hard-hang hazard), so this adapter does not add a
+# an rv351 host (the R300/Leopard hard-hang hazard), so this adapter does not add a
 # second, silently-guessed source of truth -- it just forwards the caller's
 # BENCH_RES to bench.sh's own required WxH argument and lets that guard do
 # its job.
@@ -59,7 +59,7 @@ bench_launch() {
 		{
 			echo "bench-adapter: BENCH_RES=<WxH> required -- the host's confirmed"
 			echo "  validated bench resolution (see the per-machine cfg comments and"
-			echo "  docs/adr/0008 for the imac-g5 R300 hazard: only 1440x900 or"
+			echo "  docs/adr/0008 for the rv351 hazard: only the native size or"
 			echo "  G5_WINDOWED=1 are safe there)."
 		} > "$workdir/log.txt"
 		echo fps > "$workdir/stats.unit"
@@ -113,10 +113,10 @@ bench_liveness() {
 bench_effective_config() {
 	local host="$1" cmd out
 	cmd='grep -E "GL_RENDERER|^\"gl_bloom\" is |^\"gl_bloom_darken\" is |^\"gl_msaa_samples\" is |^\"gl_mode\" is |^\"gl_customwidth\" is |^\"gl_customheight\" is |^\"vid_fullscreen\" is |^\"vid_desktopfullscreen\" is |^\"gl_swapinterval\" is " ~/.yq2/baseq2/qconsole.log 2>/dev/null'
-	if [ "$host" = workstation ]; then
+	if [ "$host" = controller ]; then
 		out="$(bash -c "$cmd")"
 	else
-		out="$(ssh -o BatchMode=yes -o ConnectTimeout=15 "$host" "$cmd" 2>/dev/null)"
+		out="$(ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$host" "$cmd" 2>/dev/null)"
 	fi
 	printf '%s\n' "$out" | sed -n \
 		-e 's/^GL_RENDERER: */renderer=/p' \

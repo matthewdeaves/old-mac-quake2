@@ -2,12 +2,17 @@
 # Run the bench matrix on every reachable machine concurrently.
 # Adapted from the QuakeSpasm sister project's parallel-bench.sh.
 #
-# Cuts wall time roughly to the slowest leg (G3 yosemite) vs running
+# Cuts wall time roughly to the slowest leg vs running
 # them serially. CSV row appends and raw log filenames are independent
 # per machine, so legs never collide.
 #
-# usage: scripts/parallel-bench.sh [--reset] [--quick] [--no-<machine> ...]
+# usage: scripts/parallel-bench.sh [--reset] [--quick|--full] <alias>...
 #
+#   <alias>...   the legs to run, from `scripts/shared.sh fleet-hosts.sh --cap bench`.
+#                Pick ONE alias per physical machine: aliases of a multi-boot
+#                Mac are partitions, and the bench lock refuses a partition that
+#                is not the booted OS. <alias>:WxH[,WxH] gives one leg its own
+#                resolutions (an rv351 host needs its native panel res).
 #   --reset      starts fresh epoch — backs up results.csv to
 #                results.csv.bak.<ts> if non-empty, then wipes
 #                results.csv + raw/. Use only when starting a brand
@@ -15,14 +20,6 @@
 #   --quick      demo1 only × both resolutions × 3 runs (default).
 #                demo2 fills in only on a non-quick run. (demo3.dm2 doesn't
 #                ship in the retail pak0 — verified empirically.)
-#   --no-<host>  skip a specific machine
-#                (yosemite|sawtooth|quicksilver|mini-g4|imac-g5|mini-intel|imac-2019)
-#   --yosemite-tiger
-#                bench the G3 on its 10.4 partition instead of its 10.3 one.
-#                Same Mac, same IP — selecting it deselects `yosemite`, and
-#                asking for both is a hard error. Whichever you pick must
-#                actually be the booted OS: `bless --mount /Volumes/<vol>
-#                --setBoot` then reboot to switch.
 #
 # Env-var overrides (take precedence):
 #   DEMOS="demo1"                       default: "demo1 demo2 demo3", or "demo1" with --quick
@@ -30,7 +27,7 @@
 #   RUNS=3                              default: 3
 #   NOTES="Phase B group-draw"          appended to each row's notes column
 #
-# Pre-flight: scripts/deploy.sh fat <machine> for each target.
+# Pre-flight: scripts/deploy.sh <alias> for each target.
 #
 # Safety:
 #   - CSV header init in bench.sh is atomic (bash noclobber).
@@ -43,45 +40,18 @@ set -euo pipefail
 
 RESET=0
 QUICK=1
-declare -A SKIP
-for M in yosemite yosemite-tiger sawtooth quicksilver mini-g4 imac-g5 mini-intel imac-2019; do
-  SKIP[$M]=0
-done
-# yosemite-tiger is the same physical Mac as yosemite (one IP, one OS booted at
-# a time), so it is OFF by default and only runs when asked for explicitly.
-SKIP[yosemite-tiger]=1
-
+CANDIDATES=()
 for arg in "$@"; do
   case "$arg" in
-    --reset)            RESET=1 ;;
-    --quick)            QUICK=1 ;;
-    --full)             QUICK=0 ;;
-    --no-yosemite)      SKIP[yosemite]=1 ;;
-    # Bench the G3 on its Tiger partition instead of its Panther one. It is
-    # the same Mac on the same IP, so asking for one deselects the other.
-    --yosemite-tiger)   SKIP[yosemite-tiger]=0; SKIP[yosemite]=1 ;;
-    --no-yosemite-tiger) SKIP[yosemite-tiger]=1 ;;
-    --no-sawtooth)      SKIP[sawtooth]=1 ;;
-    --no-quicksilver)   SKIP[quicksilver]=1 ;;
-    --no-mini-g4)       SKIP[mini-g4]=1 ;;
-    --no-imac-g5)       SKIP[imac-g5]=1 ;;
-    --no-mini-intel)    SKIP[mini-intel]=1 ;;
-    --no-imac-2019)     SKIP[imac-2019]=1 ;;
-    -h|--help)          sed -n '2,30p' "$0"; exit 0 ;;
-    *) echo "unknown arg: $arg" >&2; exit 2 ;;
+    --reset)   RESET=1 ;;
+    --quick)   QUICK=1 ;;
+    --full)    QUICK=0 ;;
+    -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
+    -*)        echo "unknown arg: $arg" >&2; exit 2 ;;
+    *)         CANDIDATES+=("$arg") ;;
   esac
 done
-
-# Hard guard: yosemite and yosemite-tiger are two partitions of ONE Mac with
-# one IP. Running both legs would point two benches at whichever OS happens to
-# be booted and file the results under two different OS labels — silently wrong
-# data. The liveness probe below can't catch it: both aliases resolve to the
-# same host and both answer.
-if [ "${SKIP[yosemite]}" -eq 0 ] && [ "${SKIP[yosemite-tiger]}" -eq 0 ]; then
-  echo "[parallel-bench] yosemite and yosemite-tiger are the same Mac (one IP, one" >&2
-  echo "  OS booted at a time). Pick one: --yosemite-tiger, or --no-yosemite-tiger." >&2
-  exit 2
-fi
+[ "${#CANDIDATES[@]}" -gt 0 ] || { echo "usage: $0 [--reset] [--quick|--full] <alias>...  (see scripts/shared.sh fleet-hosts.sh --cap bench)" >&2; exit 2; }
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CSV="$REPO_ROOT/benchmarks/results.csv"
@@ -106,19 +76,18 @@ if [ "$RESET" -eq 1 ]; then
   echo "[parallel-bench] --reset: wiped raw/ and results.csv (fresh epoch)"
 fi
 
-# Active legs — order is fastest to slowest, so the wall-time tail
-# corresponds to the long-pole G3.
-ALL_LEGS=(imac-2019 mini-intel imac-g5 quicksilver mini-g4 sawtooth yosemite yosemite-tiger)
+# Active legs: the aliases given, those that answer ssh.
 ACTIVE_LEGS=()
-for LEG in "${ALL_LEGS[@]}"; do
-  if [ "${SKIP[$LEG]}" -eq 0 ]; then
-    # Liveness probe so we don't burn 10 minutes waiting for an offline
-    # box to time out. 5s connect timeout is plenty on a wired LAN.
-    if ssh -o ConnectTimeout=5 -o BatchMode=yes "$LEG" true 2>/dev/null; then
-      ACTIVE_LEGS+=("$LEG")
-    else
-      echo "[parallel-bench] $LEG unreachable — skipping"
-    fi
+declare -A LEG_ONLY_RESES
+for SPEC in "${CANDIDATES[@]}"; do
+  LEG="${SPEC%%:*}"
+  case "$SPEC" in *:*) LEG_ONLY_RESES[$LEG]="$(printf '%s' "${SPEC#*:}" | tr ',' ' ')" ;; esac
+  # Liveness probe so we don't burn 10 minutes waiting for an offline
+  # box to time out. 5s connect timeout is plenty on a wired LAN.
+  if ssh -o ConnectTimeout=5 -o BatchMode=yes "$LEG" true 2>/dev/null; then
+    ACTIVE_LEGS+=("$LEG")
+  else
+    echo "[parallel-bench] $LEG unreachable — skipping"
   fi
 done
 
@@ -174,16 +143,9 @@ done
 echo "[parallel-bench] start: $(date)"
 for LEG in "${ACTIVE_LEGS[@]}"; do
   (
-    # The iMac G5 (ATI R300 / Leopard) must NOT do a non-native fullscreen
-    # mode switch — it hard-hangs the whole OS. bench.sh refuses non-native
-    # fullscreen on imac-g5, so the shared $RESES sweep (1024x768/640x480)
-    # would yield zero rows. Give the G5 its native panel res instead, which
-    # benches via the R300-safe same-mode capture.
-    if [ "$LEG" = "imac-g5" ]; then
-      LEG_RESES="${G5_RESES:-1440x900}"
-    else
-      LEG_RESES="$RESES"
-    fi
+    # bench.sh refuses non-native fullscreen on an R300 box (ADR 0008): give
+    # that leg its panel's res as <alias>:WxH instead of the shared sweep.
+    LEG_RESES="${LEG_ONLY_RESES[$LEG]:-$RESES}"
     for R in $LEG_RESES; do
       for D in $DEMOS; do
         "$REPO_ROOT/scripts/bench.sh" "$LEG" "$D" "$R" "$RUNS"

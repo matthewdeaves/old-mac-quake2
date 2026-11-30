@@ -1,0 +1,23 @@
+Started smoke-quake2-intel-gma950 #9
+Started from command line by admin
+Running as SYSTEM
+Building remotely on intel-gma950 (bench build smoke capture both) in workspace /home/matt/jenkins/agents/intel-gma950/workspace/smoke-quake2-intel-gma950
+[smoke-quake2-intel-gma950] $ /bin/bash /tmp/jenkins15679229567579447709.sh
+gui-precondition: x86-radeon580x ready (probe: wake=yes locked=no display_power=4)
+[smoke x86-radeon580x] launching installed Quake2.app with PRODUCTION config (as a human would), demo=demo1
+[smoke x86-radeon580x] renderer : GL_RENDERER: ATI Radeon Pro 580X OpenGL Engine
+[smoke x86-radeon580x] mode     : setting mode -1: 1920 1080
+[smoke x86-radeon580x] desktop  : Desktop is 2560x1440.
+[smoke x86-radeon580x] result   : 689 frames, 5.8 seconds: 118.4 fps
+[smoke x86-radeon580x] effective settings:
+    "gl_bloom" is "1"
+    "gl_msaa_samples" is "8"
+    "gl_mode" is "-1"
+    "gl_customwidth" is "1920"
+    "gl_customheight" is "1080"
+    "vid_fullscreen" is "1"
+    "vid_desktopfullscreen" is "1"
+    "gl_swapinterval" is "1"
+[smoke x86-radeon580x] PASS — world rendered to completion on the production path
+Finished: SUCCESS
+Completed smoke-quake2-intel-gma950 #9 : SUCCESS

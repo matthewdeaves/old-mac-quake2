@@ -22,14 +22,14 @@ packaged on a Tiger G4. The PowerPC machines are bench and deploy targets only.*
 
 ### Which mini is asked, never assumed
 
-Two interchangeable hosts exist: **`mini-intel`** and **`mini-intel2`**, the same
+Two interchangeable hosts exist: **`intel-gma950`** and **`intel-gma950-b`**, the same
 Macmini2,1 on 10.7.5 with identical toolchains, so either builds any slice.
 `scripts/build.sh` and `scripts/build-fat.sh` call
 `scripts/pick-build-host.sh --acquire` and release on exit. `BUILD_HOST=<alias>`
 pins one; `--status` shows both.
 
 **Why the claim lives on the mini and not in the repo:** a per-checkout `flock`
-cannot see a build another repo, agent or workstation started on the same box.
+cannot see a build another repo, agent or controller started on the same box.
 The picker locks `/tmp/.retro-build-lock` ON the host and also counts running
 compiler processes as busy, so it detects builds started outside it entirely.
 Both mechanisms are kept; `flock` still guards same-repo races.
@@ -50,13 +50,13 @@ the second box is for.
 
 ### Multi-tenancy with the sister projects
 
-`mini-intel` is shared with QuakeSpasm, Quake III and Half-Life. Isolation is by
-separate upload directories and workstation-local artifacts:
+`intel-gma950` is shared with QuakeSpasm, Quake III and Half-Life. Isolation is by
+separate upload directories and controller-local artifacts:
 
 | Resource | QuakeSpasm | Quake II (must) |
 |---|---|---|
-| rsync target on the mini | `mini-intel:quakespasm/` | `mini-intel:oldmac/quake2/` |
-| `make` cwd | `mini-intel:quakespasm/Quake/` | `mini-intel:oldmac/quake2/` (top level) |
+| rsync target on the mini | `intel-gma950:quakespasm/` | `intel-gma950:oldmac/quake2/` |
+| `make` cwd | `intel-gma950:quakespasm/Quake/` | `intel-gma950:oldmac/quake2/` (top level) |
 | local flock | `~/quakespasm/build/.build.lock` | `~/quake2/build/.build.lock` |
 | local outputs | `~/quakespasm/build/quakespasm-*` | `~/quake2/build/q2-*` |
 
@@ -68,9 +68,9 @@ Shared read-only: `/Developer/SDKs/MacOSX10.3.9.sdk`,
 Reinstalling Xcode 3.2.6 + 2.5 from the vendored DMGs is a multi-hour recovery,
 and the sister projects depend on the current install.
 
-Tell-tale of accidental conflation: if `build.sh` rsyncs to `mini-intel:~/` with
-no project prefix, or to `mini-intel:quakespasm/`, it overwrites QuakeSpasm's
-source. `build.sh` hardcodes `mini-intel:oldmac/quake2/` and asserts the path is
+Tell-tale of accidental conflation: if `build.sh` rsyncs to `intel-gma950:~/` with
+no project prefix, or to `intel-gma950:quakespasm/`, it overwrites QuakeSpasm's
+source. `build.sh` hardcodes `intel-gma950:oldmac/quake2/` and asserts the path is
 the port's owned child before rsync. Compiler logs and the temporary lipo tree
 live below the same child as `logs/` and `fat-stage/`; both are excluded from
 the source mirror and source stamp.
@@ -93,8 +93,7 @@ Empirically tested 2026-05-31:
   flakiest hardware in the fleet and were the source of the single-byte
   corruption that shipped an illegal-instruction crash to every G4 (ADR 0006).
 
-`DMG_HOST` defaults to the first reachable Tiger box, `quicksilver` then
-`mini-g4`. The binaries are still built on Lion; `DMG_HOST` only runs the
+`DMG_HOST` is required (a free Tiger G4; the claim is the picker's). The binaries are still built on Lion; `DMG_HOST` only runs the
 `hdiutil` step on the staged tree.
 
 ## Alternatives rejected

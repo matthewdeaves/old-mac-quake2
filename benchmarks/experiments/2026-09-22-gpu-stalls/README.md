@@ -1,7 +1,7 @@
 # GeForce 9400 framebuffer and driver-stall investigation
 
 2026-09-22. Diagnostic work only. No production code or default changes.
-Target: mini-sl, Macmini3,1, Snow Leopard 10.6.8, GeForce 9400, native
+Target: intel-gma950-sl, Macmini3,1, Snow Leopard 10.6.8, GeForce 9400, native
 1920x1080 fullscreen, demo2, swap interval 0. G3 and G5 untouched.
 
 ## Uninstrumented feature costs
@@ -111,7 +111,7 @@ before the next fat assembly; existing RC2 fat artifacts and DMG are unchanged.
 
 Installed renderer restored to MD5 dcfde8e72664968edd16f15f298d785b;
 normal config restored to MD5 01604d6f6c2b583bd9fcfeb25756914a. Before/after
-hashes retained. Picker reports mini-sl free, zero game processes. Every run
+hashes retained. Picker reports intel-gma950-sl free, zero game processes. Every run
 used `s_initsound 0`; normal config retains sound disabled. OS mute commands
 were also issued, but engine-side disabling is the verified silence mechanism.
 Temporary remote configs removed; remote backup directories retained.

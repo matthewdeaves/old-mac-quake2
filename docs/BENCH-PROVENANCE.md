@@ -11,7 +11,7 @@ Proposal and gap list for `benchmarks/results.csv` rows (from the 2026-08-23 rea
 
 ## What a row cannot say
 
-1. **vsync is forced off and no column says so.** `bench.sh:301` hardcodes `+set gl_swapinterval 0`. The engine default is 1 and no bundle layer sets it for any PowerPC machine. Every PowerPC row is a number no player has seen. Measured on mini-g4: 41.10 vsync off, 29.90 on. Both are "the mini-g4 result" and the file cannot tell them apart.
+1. **vsync is forced off and no column says so.** `bench.sh:301` hardcodes `+set gl_swapinterval 0`. The engine default is 1 and no bundle layer sets it for any PowerPC machine. Every PowerPC row is a number no player has seen. Measured on g4-radeon9200: 41.10 vsync off, 29.90 on. Both are "the g4-radeon9200 result" and the file cannot tell them apart.
 2. **Overridden cvars land in prose.** `EXTRA` is appended to `notes` (:243, :252), commas rewritten to semicolons, truncated at 240 chars (:254): captured, but not queryable and silently lossy.
 3. **The baseline is not recorded.** `bench.sh` does not pass `-noarchautoexec`, so the shipped overlay and the machine's archived `config.cfg` are both live under the cmdline `+set`. `commit` makes the overlay derivable; the archived config is derivable from nothing.
 
@@ -23,7 +23,7 @@ As a job these are recorded automatically instead of by a human remembering to s
     vsync,            0 or 1, explicit, never inferred
     cvar_overrides,   structured k=v, not prose, not truncated
     config_sha,       sha of the machine's config.cfg at run time
-    overlay,          which autoexec-<machine>.cfg was in effect
+    overlay,          which autoexec-<class>.cfg was in effect
     timeout_s, runs,
     run1_fps..runN_fps, median_fps, spread_fps,
     outcome,          OK | TIMEOUT | FAILED, never blank

@@ -56,8 +56,8 @@ Six slices built/fused successfully. Logs:
 /private/tmp/q2-lock-arm64.log, /private/tmp/q2-lock-fat.log,
 /private/tmp/q2-lock-tests.log.
 
-Newest build deployed and renderer hash verified on mini-g4 only.
-Quicksilver still has preceding sorting build 5119fb937c91.
+Newest build deployed and renderer hash verified on g4-radeon9200 only.
+g4-radeon9000 still has preceding sorting build 5119fb937c91.
 G3 still has original candidate 447739046bce (verified).
 Local /Applications/quake2 remains the earlier installed candidate, not
 automatically updated by this follow-up.
@@ -68,7 +68,7 @@ G3 stalled in state U after earlier screenshot/test activity. Stopped that
 test sequence, attempted TERM/KILL (process survived), requested normal reboot.
 SSH temporarily rejected authentication afterward, then recovered without
 any key/config change. Tiger is running; the user was asked asynchronously
-to check login, but this is now resolved. Use yosemite-tiger, not yosemite
+to check login, but this is now resolved. Use g3-rage128-tiger, not g3-rage128
 (the latter's host-key mismatch was NOT bypassed).
 
 Completed G3 isolation at 800x600, source447739046bce, bloom off:
@@ -88,8 +88,8 @@ exists in other old paths but wasn't necessarily active in this baseline.
 
 ## RUNNING at handoff
 
-Unified exec session 92563 is a mini-g4 lock-off/on test, holding that
-machine's lock. Poll with write_stdin; do not start another mini-g4 task
+Unified exec session 92563 is a g4-radeon9200 lock-off/on test, holding that
+machine's lock. Poll with write_stdin; do not start another g4-radeon9200 task
 until it finishes. It runs three timedemos per leg. Last observed output:
 lock-off run1 40.2 FPS; run2 starting. Do not draw conclusions yet: earlier
 combined run was 41.2; compare paired current legs, and verify effective
@@ -97,7 +97,7 @@ configuration if the discrepancy persists.
 
 Outputs: /private/tmp/q2-lock-ab/results.csv and /private/tmp/q2-lock-ab/raw/.
 Wrapper stages /private/tmp/q2-lock-off.cfg and q2-lock-on.cfg into
-mini-g4:quake2-play/baseq2, then runs bench.sh with EXTRA='+exec q2-lock-off.cfg'
+g4-radeon9200:quake2-play/baseq2, then runs bench.sh with EXTRA='+exec q2-lock-off.cfg'
 or on. Both configs set bloom0 world1 indexed0 cache1 sort0; only lock differs.
 Raw log must confirm config execution; inspect actual cvars if results differ
 from expectations. Six extra +set cvars exceed this engine's 50-argument cap,
@@ -108,19 +108,19 @@ G3 isolation session 24913 completed successfully; no G3 test is running.
 
 ## Next actions
 
-1. Finish current mini-g4 lock A/B. Copy CSV/raw evidence into this directory.
+1. Finish current g4-radeon9200 lock A/B. Copy CSV/raw evidence into this directory.
 2. Deploy newest fat to G3 under normal deploy lock and verify renderer MD5.
    Stage /private/tmp/q2-g3-lock-off.cfg and q2-g3-lock-on.cfg under a
    picker --run lock, then bench each via EXTRA='+exec <cfg>' at 800x600.
    These set world1 indexed1 cache0 sort1 bloom0; only locking differs.
    Use three runs, record warm average. If locking helps, test sorting
    separately (gl_worldsort 0) and the best combination against fresh all-off.
-3. Validate frames for any retained setting. mini-g4 has tests/frames refs.
+3. Validate frames for any retained setting. g4-radeon9200 has tests/frames refs.
    G3 screenshot.sh hardcodes 1024x768 and its native-mode path stalled;
    override via EXTRA='+set gl_customwidth 800 +set gl_customheight 600
    +set vid_desktopfullscreen 0 +exec <test.cfg>' (keep under arg cap).
    Do not blindly rerun its default video setup. Use explicit same 800x600
-   before/after frames to temporary SHOT_DIRs; no yosemite-tiger refs exist.
+   before/after frames to temporary SHOT_DIRs; no g3-rage128-tiger refs exist.
 4. Keep or revert experimental behavior based on measurements; no global
    defaults based on GPU/CPU assumptions. gl_worldsort is default1 and
    gl_mesh_lockarrays default0, so unproven experiments remain opt-in.

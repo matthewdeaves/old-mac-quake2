@@ -93,8 +93,8 @@ GLimp_ForceDesktopFullscreen(void)
 		if (sysctlbyname("hw.model", model, &len, NULL, 0) == 0)
 		{
 			/* iMac G5 family: PowerMac8,1 / 8,2 (ALS) / 12,1 (iSight).
-			 * PowerMac7,3: Power Mac G5 dual 2.7 tower (g5-desktop /
-			 * g5-panther / g5-tiger, one box, three partitions) — measured
+			 * PowerMac7,3: Power Mac G5 dual 2.7 tower (g5-tower-leopard /
+			 * g5-tower-panther / g5-tower-tiger, one box, three partitions) — measured
 			 * ATY,RV351, same R300 family as the iMac G5's Radeon 9600.
 			 * Issue #31. */
 			if (!strcmp(model, "PowerMac8,2") ||
@@ -379,7 +379,7 @@ GLimp_InitGraphics(qboolean fullscreen)
 	 * Quartz / OpenGL framework defaults to vsync ON after a fresh boot
 	 * on some Macs; the previous code only SET swap-control to 1 when
 	 * gl_swapinterval was non-zero, leaving the cvar=0 case to inherit
-	 * whatever the system happened to default to. On mini-g4 post-reboot
+	 * whatever the system happened to default to. On g4-radeon9200 post-reboot
 	 * that defaulted to ON, capping fps at 60 Hz (96 → 56 fps for demo1
 	 * 1024). Explicit 0 in the off case forces tearing instead of cap. */
 	SDL_GL_SetAttribute(SDL_GL_SWAP_CONTROL,

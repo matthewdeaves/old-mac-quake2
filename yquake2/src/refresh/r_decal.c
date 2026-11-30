@@ -8,10 +8,10 @@
  * state ownership inside the renderer where it belongs and avoids
  * adding multiple passthroughs to the refexport_t ABI.
  *
- * Fleet sizing: yosemite (R128 16 MB) is opted out via gl_decals 0
- * in autoexec-yosemite.cfg; sawtooth (GF2 MX, dlights already off)
- * limits to 8; mini-g4 / quicksilver / mini-intel run 32 by default;
- * imac-2019 (Polaris) goes up to 128.
+ * Fleet sizing: g3-rage128 (R128 16 MB) is opted out via gl_decals 0
+ * in autoexec-g3-rage128.cfg; g4-geforce2mx (GF2 MX, dlights already off)
+ * limits to 8; g4-radeon9200 / g4-radeon9000 / intel-gma950 run 32 by default;
+ * x86-radeon580x (Polaris) goes up to 128.
  */
 
 #include "header/local.h"
@@ -632,7 +632,7 @@ R_DrawDecals(void)
 	/* Fast path — skip all GL state changes when no decals are live.
 	 * Without this, every empty frame still paid R_EnableMultitexture
 	 * + 6 qglEnable/Disable calls, each flushing the pipeline on the
-	 * Tiger ATI driver (R9200). Mini-g4 measured this overhead as
+	 * Tiger ATI driver (R9200). g4-radeon9200 measured this overhead as
 	 * ~40 fps demo1 1024 regression (97.5 → 56.8). With the early
 	 * return when nothing's drawable, fps returns to baseline. */
 	any_in_use = 0;

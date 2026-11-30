@@ -2,7 +2,7 @@
 
 Task guides and reference documents for this repository.
 Start with the task map in `CLAUDE.md`; open a reference only when that task needs it.
-History lookup uses a ticket or date in the active ledger, then `docs/archive/`.
+History lookup uses a date in the active ledger, then `docs/archive/`.
 
 ## Root references
 
@@ -29,7 +29,6 @@ History lookup uses a ticket or date in the active ledger, then `docs/archive/`.
 - [STATUS.md](STATUS.md): Status
 - [SUPPORT.md](SUPPORT.md): Engine facts
 - [TESTS.md](TESTS.md): Test entry points
-- [TICKETS.md](TICKETS.md): Ticket references
 - [VM-TIGER.md](VM-TIGER.md): Tiger QEMU visual checks
 - [WATCHLINK.md](WATCHLINK.md): watchlink: live player-state UDP feed
 - [adr/0001-four-slices-graded-by-cpu-subtype.md](adr/0001-four-slices-graded-by-cpu-subtype.md): 1. Four slices: graded by CPU subtype, each stamped exactly
@@ -39,7 +38,7 @@ History lookup uses a ticket or date in the active ledger, then `docs/archive/`.
 - [adr/0005-cross-compile-on-lion-package-the-dmg-on-tiger.md](adr/0005-cross-compile-on-lion-package-the-dmg-on-tiger.md): 5. Cross-compile every slice on an Intel Lion mini: package the disk image on a Tiger G4
 - [adr/0006-never-trust-exit-zero-verify-the-bytes-that-ship.md](adr/0006-never-trust-exit-zero-verify-the-bytes-that-ship.md): 6. Never trust exit 0: verify the artifact, and verify the bytes that ship
 - [adr/0007-bundle-config-is-three-layers-applied-before-video-init.md](adr/0007-bundle-config-is-three-layers-applied-before-video-init.md): 7. Bundle config is three layers: applied before the renderer initialises
-- [adr/0008-on-the-imac-g5-fullscreen-is-a-capture-never-a-mode-switch.md](adr/0008-on-the-imac-g5-fullscreen-is-a-capture-never-a-mode-switch.md): 8. On the iMac G5: fullscreen is a same-mode capture, never a mode switch
+- [adr/0008-on-the-g5-radeon9600-imac-fullscreen-is-a-capture-never-a-mode-switch.md](adr/0008-on-the-g5-radeon9600-imac-fullscreen-is-a-capture-never-a-mode-switch.md): 8. On the iMac G5: fullscreen is a same-mode capture, never a mode switch
 - [adr/0009-a-smoke-test-is-a-demo-run-that-auto-exits.md](adr/0009-a-smoke-test-is-a-demo-run-that-auto-exits.md): 9. A smoke test is a demo run that auto-exits, and a benchmark states its conditions
 - [adr/0010-every-per-machine-visual-default-is-an-ab-on-that-machine.md](adr/0010-every-per-machine-visual-default-is-an-ab-on-that-machine.md): 10. Every per-machine visual default is an A/B on that machine
 - [adr/0011-the-linux-dedicated-server-ships-from-the-same-tree.md](adr/0011-the-linux-dedicated-server-ships-from-the-same-tree.md): 11. The Linux dedicated server ships from the same tree, and is firewalled by allowlist
@@ -61,4 +60,4 @@ History lookup uses a ticket or date in the active ledger, then `docs/archive/`.
 
 ## History archive
 
-Older and superseded accounts: [archive/](archive/). Search by ticket or date.
+Older and superseded accounts: [archive/](archive/). Search by date.

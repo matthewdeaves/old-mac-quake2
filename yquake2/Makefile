@@ -446,7 +446,7 @@ release/ref_gl.dll : CFLAGS += -DRETEXTURE
 # 2026-05: jpeg.c now uses stb_image (single-header) instead of libjpeg,
 # so no -ljpeg / -framework libjpeg is needed. Same applies to the .so
 # block below. Resolves the dependency that forced WITH_RETEXTURING=no
-# on the mini-intel build host.
+# on the Intel build host.
 endif
 else
 refresher:

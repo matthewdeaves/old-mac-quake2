@@ -9,14 +9,13 @@ Sections: Commands, Smoke test, Safety rails, Evidence bundles, Results.
 ```sh
 scripts/bench.sh <machine> <demo> <WxH> [runs]   # deterministic measurement
 scripts/smoke-dmg.sh <machine>                   # production-config artifact test
-scripts/parallel-bench.sh [--quick]              # fleet grid
-scripts/bench-and-commit.sh "<label>" --quick    # lands official rows on a clean tree
+scripts/parallel-bench.sh [--quick] <alias>...  # fleet grid; an rv351 leg needs its native size: <alias>:<WxH>
 scripts/screenshot.sh <machine> …                # visual A/B
 scripts/shared.sh bench-evidence.sh <machine> <round-label> [--requested k=v,...]  # one evidence bundle
 scripts/shared.sh bench-compare.sh --baseline B... --candidate C...                # verdict from bundles
 ```
 
-`pick-bench-host.sh` and `smoke-dmg.sh` are path-stable shims: call them exactly as shown. Machines: `yosemite`, `yosemite-tiger`, `sawtooth`, `quicksilver`, `mini-g4`, `imac-g5`, `mini-intel`, `imac-2019`.
+`pick-bench-host.sh` and `smoke-dmg.sh` are path-stable stubs onto the shared scripts: call them exactly as shown. Machines: whatever `scripts/shared.sh fleet-hosts.sh` lists (add `--cap`, `--role`, `--gpu rv351`).
 
 ## Smoke test
 
@@ -26,16 +25,16 @@ scripts/shared.sh bench-compare.sh --baseline B... --candidate C...             
 
 Enforced by the scripts:
 
-- **`imac-g5`**: `bench.sh` refuses fullscreen at any non-native resolution (`exit 3`) and defaults to a native same-mode capture. `G5_WINDOWED=1` gives safe windowed iteration. `parallel-bench.sh` benches the G5 leg at native 1440x900. **ADR 0008, never bypass this.**
-- **`yosemite` / `yosemite-tiger`** are one machine on one IP with two OS partitions, only one booted at a time. `parallel-bench.sh` refuses to run both legs. Switch with `ssh yosemite 'sudo bless --mount "/Volumes/<vol>" --setBoot'` then reboot with plain `sudo /sbin/reboot </dev/null`, **not** `sudo -n`, which Tiger's and Panther's sudo 1.6.x reject outright.
+- **`g5-radeon9600-imac`**: `bench.sh` refuses fullscreen at any non-native resolution (`exit 3`) and defaults to a native same-mode capture. `G5_WINDOWED=1` gives safe windowed iteration. `parallel-bench.sh` takes the R300 leg as `<alias>:1440x900` (native panel res). **ADR 0008, never bypass this.**
+- **Dual-boot machines** have one alias per OS partition on one IP, only one booted at a time. Pass `parallel-bench.sh` one alias per machine; the bench lock refuses a non-booted partition. Switch with `ssh <alias> 'sudo bless --mount "/Volumes/<vol>" --setBoot'` then reboot with plain `sudo /sbin/reboot </dev/null`, **not** `sudo -n`, which Tiger's and Panther's sudo 1.6.x reject outright.
 - Every run is TERM, sleep, KILL. Never a bare KILL.
 - A malformed resolution is rejected rather than benched.
 
 ## Evidence bundles
 
-`scripts/shared.sh bench-evidence.sh <machine> <round-label> [--requested k=v,...]` (build-host#104) drives ONE run through `scripts/bench-adapter.sh`, this port's own wrapper around `bench.sh`. It is passed via `BENCH_ADAPTER` because the fetched copy would otherwise look for it next to itself in the pin's read-only cache (the same gap alephone#43 found for `DMG_PORT_CONF`; the `deploy-dmg.sh`/`smoke-dmg.sh` shims work around their half internally). The bundle goes under `~/oldmac/evidence/quake2/<UTC-stamp>/` on the workstation: `meta.json`, `log.txt`, `stats.txt`/`stats.unit`, `effective.txt`, `requested.txt`, `verdict.txt` (`VALID` or `INVALID: <reasons>`). Exit 0 valid, 1 invalid, 2 usage/config. Full contract: `old-mac-build-host/docs/bench-evidence.md`.
+`scripts/shared.sh bench-evidence.sh <machine> <round-label> [--requested k=v,...]` (build-host#104) drives ONE run through `scripts/bench-adapter.sh`, this port's own wrapper around `bench.sh`. It is passed via `BENCH_ADAPTER` because the fetched copy would otherwise look for it next to itself in the pin's read-only cache (the same gap alephone#43 found for `DMG_PORT_CONF`; the `deploy-dmg.sh`/`smoke-dmg.sh` shims work around their half internally). The bundle goes under `~/oldmac/evidence/quake2/<UTC-stamp>/` on the controller: `meta.json`, `log.txt`, `stats.txt`/`stats.unit`, `effective.txt`, `requested.txt`, `verdict.txt` (`VALID` or `INVALID: <reasons>`). Exit 0 valid, 1 invalid, 2 usage/config. Full contract: `old-mac-build-host/docs/bench-evidence.md`.
 
-Required env: `BENCH_ADAPTER="$REPO_ROOT/scripts/bench-adapter.sh"`; `BENCH_ARTEFACT=<local binary matching what is installed on the target>` (hashed on the workstation and compared against the installed binary: mismatch is INVALID, not "not checked"; PPC builds are not byte-reproducible, so use the exact deployed bits, e.g. extracted from the promoted DMG, not a fresh local build); `BENCH_RES=<WxH>` (forwarded to `bench.sh` and its imac-g5 native-mode guard); optionally `BENCH_DEMO` (default `demo1`).
+Required env: `BENCH_ADAPTER="$REPO_ROOT/scripts/bench-adapter.sh"`; `BENCH_ARTEFACT=<local binary matching what is installed on the target>` (hashed on the controller and compared against the installed binary: mismatch is INVALID, not "not checked"; PPC builds are not byte-reproducible, so use the exact deployed bits, e.g. extracted from the promoted DMG, not a fresh local build); `BENCH_RES=<WxH>` (forwarded to `bench.sh` and its g5-radeon9600-imac native-mode guard); optionally `BENCH_DEMO` (default `demo1`).
 
 The adapter is synchronous (`bench.sh` blocks until done), so the bundle's frame-capture and liveness checks are always "not checked", never a false VALID/INVALID: expected, not a gap (build-host#109).
 

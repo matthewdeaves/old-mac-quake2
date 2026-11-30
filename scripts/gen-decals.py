@@ -11,7 +11,7 @@ Three decals:
   scorch.tga   — radial black scorch with feathered edge
 
 All at 64×64 — small enough that even a few dozen in flight is < 1 MB
-of VRAM. Yosemite's R128 (16 MB VRAM) tolerates ~30 simultaneous decals.
+of VRAM. g3-rage128's R128 (16 MB VRAM) tolerates ~30 simultaneous decals.
 
 Style: deliberately simple/iconic so they read at retro resolutions.
 The user can replace with prettier artwork later by dropping into

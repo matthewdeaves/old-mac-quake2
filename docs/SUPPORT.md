@@ -6,7 +6,7 @@
 - **Bundle config is three layers applied BEFORE `CL_Init`/`VID_Init`** (shared, per-arch, per-machine overlay by `hw.model`). Applying later triggers a refresh-DLL reload that hard-crashes the Rage 128 G3. Cfgs use `set CVAR VALUE`, comment-stripped. ADR 0007
 - **Every per-machine default is an A/B on that machine**, never inferred from GPU class. ADR 0010
 - **An `ERR_DROP` looks like a freeze**: the console redraws forever, CPU pegged, SIGTERM ignored, no crash log. Reproduce with `+set logfile 2`, windowed on hazardous machines. ADR 0009
-- **A finished timedemo also ignores SIGTERM** (mini-g4, qemu-tiger3d): `q2_stop` escalates TERM to KILL, except on G5 aliases. See `scripts/q2-launch.sh`.
+- **A finished timedemo also ignores SIGTERM** (g4-radeon9200, tiger-vm): `q2_stop` escalates TERM to KILL, except on G5 aliases. See `scripts/q2-launch.sh`.
 - **A floor is the raw bench number** (vsync off), not what a player sees. Settled, build-host#22. ADR 0009
 - **We ship code and generated art, never game content.** ADR 0012
 - **A frame regression can read as a fps win** (AltiVec `R_LerpVerts` warped models, +4.3%): look at `check-frames.sh`, not only the number. `grep -n LerpVerts MISTAKES.md docs/mistakes/*.md`

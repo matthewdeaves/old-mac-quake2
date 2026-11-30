@@ -7,7 +7,7 @@ claim or a new release. The preceding investigation is in `../2026-09-22-gpu-sta
 
 ## Measured performance
 
-mini-sl, Macmini3,1, Core 2 Duo 2.26 GHz, GeForce 9400, Snow Leopard 10.6.8.
+intel-gma950-sl, Macmini3,1, Core 2 Duo 2.26 GHz, GeForce 9400, Snow Leopard 10.6.8.
 Native 1920x1080 fullscreen, VSync off. Bloom, projected shadows, combined
 clears and two-sample scene antialiasing retained. Audio initialization disabled.
 Each leg has three runs; the warm result is the mean of runs 2 and 3, also

@@ -6,8 +6,7 @@
 # fails its signature, before anything reaches a Mac.
 preflight_local() {
 	local mnt="$1" archs
-	. "$REPO_ROOT/scripts/macho-archs.sh"
-	archs=$(macho_archs "$mnt/Quake2.app/Contents/MacOS/quake2")
+	archs=$("$REPO_ROOT/scripts/macho-archs.sh" "$mnt/Quake2.app/Contents/MacOS/quake2")
 	[ "$archs" = "ppc750 ppc7400 ppc970 x86_64 i386 arm64" ] || {
 		echo "quake2 preflight: slice mismatch: $archs" >&2; return 1; }
 	[ -f "$mnt/Quake2.app/Contents/MacOS/libSDL2-2.0.0.dylib" ] || {
@@ -16,13 +15,13 @@ preflight_local() {
 		echo "quake2 preflight: signature invalid" >&2; return 1; }
 }
 
-# Runs in the stage on the target. The workstation is the one Mac where a
+# Runs in the stage on the target. The controller is the one Mac where a
 # person hand-edits the bundled controls cfg (sound on); keep lines there
 # that the new build doesn't ship. Never on fleet hosts: it would bring back
 # a line a release deliberately dropped. (#85)
 # shellcheck disable=SC2034  # read by the sourcing deploy-dmg.sh
 REMOTE_POST_STAGE='
-if [ "$HOST" = workstation ]; then
+if [ "$HOST" = controller ]; then
 	C=Quake2.app/Contents/Resources/autoexec-controls.cfg
 	if [ -f "$DEST/$C" ] && [ -f "$C" ]; then
 		grep -vxF -f "$C" "$DEST/$C" > .q2-local-lines 2>/dev/null || true

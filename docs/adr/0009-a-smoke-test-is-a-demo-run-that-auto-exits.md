@@ -115,17 +115,17 @@ Nine rows recorded on **2026-06-06** carried `res=1`, a run count that landed in
 the resolution argument. They therefore rendered **1x1 pixels** and reported
 108–128 fps. Those rows are the evidence behind the v2.5.0 / v2.5.1 "stencil
 shadows cost ~15% and clear the floor" decisions on all three G4s. The real
-mini-g4 figure at 1024x768 is **38.8 fps**.
+g4-radeon9200 figure at 1024x768 is **38.8 fps**.
 
 `bench.sh` now rejects a malformed resolution instead of quietly benching
 nonsense. **Re-taking those stencil decisions was issue #7, closed 2026-08-23**:
-mini-g4's real-resolution figure is 41.1 fps, above the floor, kept ON. Treat
+g4-radeon9200's real-resolution figure is 41.1 fps, above the floor, kept ON. Treat
 any 2026-06-06 G4 stencil figure as unverified regardless (ADR 0010);
-sawtooth and quicksilver still owe the same re-take.
+g4-geforce2mx and g4-radeon9000 still owe the same re-take.
 
 ## Machine state can move between runs, and it is not always the code
 
-mini-g4 produced **97.50 fps** demo1 1024x768 early in a session and **56.8 fps**
+g4-radeon9200 produced **97.50 fps** demo1 1024x768 early in a session and **56.8 fps**
 later the same session, same binary, same config, and a clean reboot did not
 restore it. Checks: 0% idle CPU, display still 1024x768 @ 60 Hz, `GL_RENDERER`
 normal, demo1 ran 689 frames in 12.1 s (was 7.1 s). 56.8 is suspiciously close

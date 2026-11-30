@@ -22,11 +22,11 @@ overlay picked at boot by `sysctl hw.model`. A headless Linux dedicated server
 builds from the same tree (see [`server/`](server/README.md)).
 
 <p align="center">
-  <img src="docs/screenshots/yosemite.png" width="19%" alt="yosemite (G3 Panther)" />
-  <img src="docs/screenshots/sawtooth.png" width="19%" alt="sawtooth (G4 Tiger / GF2 MX)" />
-  <img src="docs/screenshots/quicksilver.png" width="19%" alt="quicksilver (G4 Tiger / R9000)" />
-  <img src="docs/screenshots/mini-g4.png" width="19%" alt="mini-g4 (G4 Tiger / R9200)" />
-  <img src="docs/screenshots/mini-intel.png" width="19%" alt="mini-intel (Lion / GMA 950)" />
+  <img src="docs/screenshots/g3-rage128.png" width="19%" alt="g3-rage128 (G3 Panther)" />
+  <img src="docs/screenshots/g4-geforce2mx.png" width="19%" alt="g4-geforce2mx (G4 Tiger / GF2 MX)" />
+  <img src="docs/screenshots/g4-radeon9000.png" width="19%" alt="g4-radeon9000 (G4 Tiger / R9000)" />
+  <img src="docs/screenshots/g4-radeon9200.png" width="19%" alt="g4-radeon9200 (G4 Tiger / R9200)" />
+  <img src="docs/screenshots/intel-gma950.png" width="19%" alt="intel-gma950 (Lion / GMA 950)" />
 </p>
 <p align="center"><sub>Same fat binary and demo on five GPUs, 1999 to 2007</sub></p>
 
@@ -34,16 +34,16 @@ builds from the same tree (see [`server/`](server/README.md)).
 
 | Mac | CPU / GPU | OS tested | Slice |
 |---|---|---|---|
-| **yosemite** PowerMac1,1 | 449 MHz G3 / Rage 128 | 10.3.9, 10.4.11 | `ppc750` |
-| **mini-g4** PowerMac10,1 | 1.25 GHz G4 / Radeon 9200 | 10.4.11 | `ppc7400` |
-| **sawtooth**, **quicksilver** | G4 / GeForce2 MX, Radeon 9000 | 10.4.11 (earlier releases) | `ppc7400` |
+| **g3-rage128** PowerMac1,1 | 449 MHz G3 / Rage 128 | 10.3.9, 10.4.11 | `ppc750` |
+| **g4-radeon9200** PowerMac10,1 | 1.25 GHz G4 / Radeon 9200 | 10.4.11 | `ppc7400` |
+| **g4-geforce2mx**, **g4-radeon9000** | G4 / GeForce2 MX, Radeon 9000 | 10.4.11 (earlier releases) | `ppc7400` |
 | **G5 tower** PowerMac7,3 | dual 2.7 GHz G5 / Radeon 9600 | 10.4.11; 10.3.9, 10.5.8 earlier releases | `ppc970` |
-| **imac-g5** PowerMac8,2 | 2.0 GHz G5 / Radeon 9600 | 10.5.8 (earlier releases) | `ppc970` |
-| **mini-sl** Macmini3,1 | Core 2 Duo / GeForce 9400M | 10.6.8 | `x86_64` |
-| **mini-intel**, **mini-intel2** Macmini2,1 | Core 2 Duo / GMA 950 | 10.7.5 | `x86_64` |
-| **imac-2019** iMac19,1 | i5-9600K / Radeon Pro 580X | 15.7 | `x86_64` |
+| **g5-radeon9600-imac** PowerMac8,2 | 2.0 GHz G5 / Radeon 9600 | 10.5.8 (earlier releases) | `ppc970` |
+| **intel-gma950-sl** Macmini3,1 | Core 2 Duo / GeForce 9400M | 10.6.8 | `x86_64` |
+| **intel-gma950**, **intel-gma950-b** Macmini2,1 | Core 2 Duo / GMA 950 | 10.7.5 | `x86_64` |
+| **x86-radeon580x** iMac19,1 | i5-9600K / Radeon Pro 580X | 15.7 | `x86_64` |
 | **Apple M5** MacBook Air | Apple M5 | 26 | `arm64` |
-| **qemu-tiger3d** [QemuMac](https://github.com/matthewdeaves/QemuMac) VM, PowerMac3,1 | emulated G4 / emulated Radeon 9700 PRO | 10.4.6 | `ppc7400` |
+| **tiger-vm** [QemuMac](https://github.com/matthewdeaves/QemuMac) VM, PowerMac3,1 | emulated G4 / emulated Radeon 9700 PRO | 10.4.6 | `ppc7400` |
 
 `dyld` picks a slice by CPU alone. Every PowerPC slice is built for 10.3.9, so
 G3, G4 and G5 all run Panther through Leopard; a G4 on Panther is untested.
@@ -69,8 +69,8 @@ numbers are in [`benchmarks/results.csv`](benchmarks/results.csv).
 
 The floors are 20 fps on a G3 and 25 fps on everything else (G4, G5,
 Intel-Lion, Apple Silicon). Above the floor, frame rate is won by optimising
-code, not by switching a feature off. Sawtooth, quicksilver, the iMac G5 and
-the quad G5 were off this cycle.
+code, not by switching a feature off. g4-geforce2mx, g4-radeon9000, the iMac G5 and
+the dual-dual-core G5 were off this cycle.
 
 ## How it's built and benchmarked
 

@@ -9,7 +9,7 @@ Sections: Commands, Hosts and mirror, Build targets and flags, Tiger and Panther
 ```sh
 scripts/shared.sh pick-build-host.sh --status    # which mini is free
 scripts/build.sh <g3|g4|g5|lion>                 # one slice, claims a host, flocks
-scripts/build-fat.sh                             # g3→g4→g5→lion + lipo; pinned host; imac-2019 lion leg opt-in (below)
+scripts/build-fat.sh                             # g3→g4→g5→lion + lipo; pinned host; x86-radeon580x lion leg opt-in (below)
 scripts/deploy.sh <machine>                      # ships build/q2-fat over ssh
 scripts/make-dmg.sh                              # → dist/Quake2-OldMac-<ver>.dmg, on a Tiger box
 scripts/deploy-dmg.sh <machine>                  # install from the mounted image, as a human does
@@ -17,13 +17,13 @@ scripts/smoke-dmg.sh <machine>                   # launch the installed copy wit
 scripts/bench.sh <machine> <demo> <WxH> [runs]   # see docs/BENCH.md
 ```
 
-`BUILD_HOST=<alias>` pins a mini. `DMG_HOST=<alias>` pins the packaging box (must be Tiger).
+`BUILD_HOST=<alias>` pins a mini. `DMG_HOST=<alias>` is required: the packaging box, a free Tiger G4 (`scripts/shared.sh fleet-hosts.sh --os <alias>` tells you what an alias boots).
 
 ## Hosts and mirror
 
 The remote source mirror is `~/oldmac/quake2/`. `rsync --delete` is scoped to that child only. The latest per-target compiler logs live in its `logs/` child, and `build-fat.sh` uses its `fat-stage/` child for lipo input and output.
 
-`build-fat.sh`'s g3/g4/g5/**and x86_64 (`lion`)** legs and the final lipo all stay on the one pinned `BUILD_HOST` by default. `imac-2019`'s Sequoia `ld64` emits `LC_MAIN` where real Lion's 2011 dyld needs `LC_UNIXTHREAD`, a linker-generation gap no compiler flag closes, so a `lion` leg built there segfaults instantly on real Lion (BUGFIXES #45, shipped in a v2.11.0 RC). Opt in with `QUAKE2_USE_IMAC2019_LION=1` only if you will `otool -l` the result and confirm `LC_UNIXTHREAD` before shipping. Issue #41.
+`build-fat.sh`'s g3/g4/g5/**and x86_64 (`lion`)** legs and the final lipo all stay on the one pinned `BUILD_HOST` by default. `x86-radeon580x`'s Sequoia `ld64` emits `LC_MAIN` where real Lion's 2011 dyld needs `LC_UNIXTHREAD`, a linker-generation gap no compiler flag closes, so a `lion` leg built there segfaults instantly on real Lion (BUGFIXES #45, shipped in a v2.11.0 RC). There is no opt-out: the x86_64 leg always builds on a real Lion host. Issue #41.
 
 **Never run two PPC builds on the same mini at once** (ADR 0005). Two builds on different minis are fine.
 
@@ -31,15 +31,15 @@ The remote source mirror is `~/oldmac/quake2/`. `rsync --delete` is scoped to th
 
 Chip family plus SDK, not machine identity. Full table with reasoning in ADR 0001.
 
-- `g3` → yosemite. `-arch ppc -isysroot /Developer/SDKs/MacOSX10.3.9.sdk
+- `g3` → g3-rage128. `-arch ppc -isysroot /Developer/SDKs/MacOSX10.3.9.sdk
   -mmacosx-version-min=10.3 -mcpu=750 -O3`
-- `g4` → sawtooth, quicksilver, mini-g4. Same SDK and min-OS, plus
+- `g4` → g4-geforce2mx, g4-radeon9000, g4-radeon9200. Same SDK and min-OS, plus
   `-mcpu=7400 -faltivec -maltivec -mabi=altivec -mtune=7450 -O3
   -isystem /usr/lib/gcc/powerpc-apple-darwin10/4.0.1/include`
-- `g5` → imac-g5. `-isysroot /Developer/SDKs/MacOSX10.5.sdk
+- `g5` → g5-radeon9600-imac. `-isysroot /Developer/SDKs/MacOSX10.5.sdk
   -mmacosx-version-min=10.5 -mcpu=970 -maltivec -mabi=altivec -O3
   -DQ2_ARCH_PPC970`
-- `lion` → mini-intel, imac-2019. `-arch x86_64 -mmacosx-version-min=10.6 -O3`
+- `lion` → intel-gma950, x86-radeon580x. `-arch x86_64 -mmacosx-version-min=10.6 -O3`
 
 All of these ride into the build through `OSX_ARCH=`, because yquake2's Makefile references rather than assigns it (`CFLAGS += $(OSX_ARCH)`, `LDFLAGS := $(OSX_ARCH) -lm`, and the `SDLMain.m` Objective-C rule), so `-isysroot`, `-mmacosx-version-min`, `-arch`, `-mcpu` and `-O3` all travel together. `-Wl,-w` suppresses the 10.3.9 SDK's crt1.o "-mlong-branch no longer needed" warnings.
 

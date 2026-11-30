@@ -403,7 +403,7 @@ Qcommon_Init(int argc, char **argv)
 	 *
 	 *   Layer 2 (per-machine overlay) — selected at RUNTIME by hw.model,
 	 *   layered AFTER the baseline so it wins on the known bench boxes.
-	 *   The fat universal's per-slice dispatch can't tell mini-intel
+	 *   The fat universal's per-slice dispatch can't tell intel-gma950
 	 *   (GMA 950) from iMac19,1 (Pro 580X) — both are x86_64; nor among
 	 *   the three G4s, nor a G5 from a G4 once both are running their
 	 *   own slice. hw.model sysctl disambiguates: each known machine
@@ -418,12 +418,12 @@ Qcommon_Init(int argc, char **argv)
 	{
 		/* Declarations first (C89, for the gcc-4.0 Panther/Tiger path). */
 		static const struct { const char *model; const char *cfg; } q2_machine_map[] = {
-			{ "PowerMac1,1",  "autoexec-yosemite"    },
-			{ "PowerMac3,1",  "autoexec-sawtooth"    },
-			{ "PowerMac3,5",  "autoexec-quicksilver" },
-			{ "PowerMac10,1", "autoexec-mini-g4"     },
-			{ "Macmini2,1",   "autoexec-mini-intel"  },
-			{ "iMac19,1",     "autoexec-imac-2019"   },
+			{ "PowerMac1,1",  "autoexec-g3-rage128"    },
+			{ "PowerMac3,1",  "autoexec-g4-geforce2mx"    },
+			{ "PowerMac3,5",  "autoexec-g4-radeon9000" },
+			{ "PowerMac10,1", "autoexec-g4-radeon9200"     },
+			{ "Macmini2,1",   "autoexec-intel-gma950"  },
+			{ "iMac19,1",     "autoexec-x86-radeon580x"   },
 			/*
 			 * iMac G5 family (ppc970). 8,2 is the bench unit (17" ALS,
 			 * Radeon 9600); 8,1 is the 2004 original and 12,1 the 2005
@@ -436,20 +436,20 @@ Qcommon_Init(int argc, char **argv)
 			 * whole family. (An NVIDIA-GPU G5 is not at risk but gets
 			 * native res here too, which is what it wants anyway.)
 			 */
-			{ "PowerMac8,1",  "autoexec-imac-g5"     },
-			{ "PowerMac8,2",  "autoexec-imac-g5"     },
-			{ "PowerMac12,1", "autoexec-imac-g5"     },
+			{ "PowerMac8,1",  "autoexec-g5-radeon9600-imac"     },
+			{ "PowerMac8,2",  "autoexec-g5-radeon9600-imac"     },
+			{ "PowerMac12,1", "autoexec-g5-radeon9600-imac"     },
 			/*
 			 * G5 Dual 2.7 tower (issue #54). One physical box, three OS
-			 * partitions sharing this one hw.model (g5-panther 10.3,
-			 * g5-tiger 10.4, g5-desktop 10.5) — same one-model-one-cfg
+			 * partitions sharing this one hw.model (g5-tower-panther 10.3,
+			 * g5-tower-tiger 10.4, g5-tower-leopard 10.5) — same one-model-one-cfg
 			 * limit as PowerMac1,1 below. Had no overlay at all before
 			 * #54, so it silently ran the generic ppc970 baseline's
-			 * gl_flashblend 1; benched on g5-tiger, disabling it is both
+			 * gl_flashblend 1; benched on g5-tower-tiger, disabling it is both
 			 * the visual fix and ~1.8% faster here (see the overlay's own
 			 * header for the numbers).
 			 */
-			{ "PowerMac7,3",  "autoexec-g5-dual"     },
+			{ "PowerMac7,3",  "autoexec-g5-radeon9600-tower"     },
 			/*
 			 * iMac G4 "sunflower" family (ppc7400). 4,2 = 15" Flat Panel
 			 * 2002; 6,1 / 6,3 = the USB 2.0 15"/17"/20" models. Every one
@@ -458,9 +458,9 @@ Qcommon_Init(int argc, char **argv)
 			 * the fleet; a wrong model id just falls back to the ppc7400
 			 * baseline, which is safe.
 			 */
-			{ "PowerMac4,2",  "autoexec-imac-g4"     },
-			{ "PowerMac6,1",  "autoexec-imac-g4"     },
-			{ "PowerMac6,3",  "autoexec-imac-g4"     },
+			{ "PowerMac4,2",  "autoexec-g4-imac"     },
+			{ "PowerMac6,1",  "autoexec-g4-imac"     },
+			{ "PowerMac6,3",  "autoexec-g4-imac"     },
 		};
 		char model[64];
 		size_t mlen = sizeof(model);

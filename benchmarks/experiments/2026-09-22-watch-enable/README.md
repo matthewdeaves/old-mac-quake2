@@ -15,7 +15,7 @@ launch on those machines ran Bonjour discovery for the companion.
   choice on every launch. To turn it on, put `set watch_enable 1` in
   `~/.yq2/baseq2/config.cfg`, or type it at the console.
 
-## Test, workstation (Apple M5, macOS 26.6.2, arm64)
+## Test, controller (Apple M5, macOS 26.6.2, arm64)
 
 Setup: a scratch copy of the installed v2.12.0 app under
 `~/oldmac/quake2/watch-test`, with game data symlinked and `/Applications`
@@ -26,8 +26,7 @@ game.so `59efc3748a4ef0d2b781feceff4a3c3f`). The old build was v2.12.0
 
 Each run: production bundle cfgs, windowed, `s_initsound 0`, `+map base1`,
 killed after 20 s. A UDP listener on `127.0.0.1:27999` ran for 24 s. The
-user's `config.cfg` was restored after each run (`cmp` identical). Script:
-`run.sh`.
+user's `config.cfg` was restored after each run (`cmp` identical). Driver script: `run.sh`, removed in council round 4 (git history).
 
 | Case | Build | Extra args | UDP packets | WatchLink log |
 | --- | --- | --- | --- | --- |

@@ -36,19 +36,19 @@ six declared slices (`ppc750`, `ppc7400`, `ppc970`, `i386`, `x86_64`, and
 - `baseq2/game.so`: `4489ef0afdd66dc831d4114ba8fdbc68ec6395a35b9b7c99de3a5366bd2c6598`
 - `q2ded`: `f64f9e9692ba896d78b3db824a78b9bb052c93522ed047b6a49466cc8ed26779`
 
-The app is installed as `bloom-fix-71dc862afcbd` on `yosemite-tiger`,
-`quicksilver`, `g5-panther`, and `imac-2019`. The Intel install matches the
+The app is installed as `bloom-fix-71dc862afcbd` on `g3-rage128-tiger`,
+`g4-radeon9000`, `g5-tower-panther`, and `x86-radeon580x`. The Intel install matches the
 SHA-256 values above. The three legacy installs match the build by BSD MD5
 (`shasum` is not present on Panther/Tiger): `2ed97fc58b43bca55ba6124f98ad440e`,
 `957beed3572e3db6ce34f5099c16169a`,
 `11413655de8d1c14a3b7bbc9ca000d05`, and
 `a912294eb83833b7add31e4f6540e64f`, in the same product order.
 
-The same exact DMG was the directly tested predecessor on `mini-g4`,
-`mini-intel2` and the Apple Silicon workstation. The successor rollout retained
+The same exact DMG was the directly tested predecessor on `g4-radeon9200`,
+`intel-gma950-b` and the Apple Silicon controller. The successor rollout retained
 the complete mini installs under their named rollback paths and retained the
-workstation copy at
-`/Applications/Quake2.rollback-bloom-fix-71dc862afcbd`. The earlier `mini-g4`
+controller copy at
+`/Applications/Quake2.rollback-bloom-fix-71dc862afcbd`. The earlier `g4-radeon9200`
 install copied its legacy `baseq2` without modifying the rollback tree, removed
 the stale loose autoexec, byte-verified the staged runtime and passed the
 Finder-equivalent smoke on the Radeon 9200.
@@ -99,7 +99,7 @@ backup retained under the fleet scratch area.
 | --- | --- | --- |
 | Apple Silicon, Apple M5, macOS 26.6.2 | Manual pass on the earlier candidate. The user played and reported that it looked really nice. The log reported zero GL errors for capture, downsample, darken, both blur passes and composite. The final rebuilt candidate still needs the user's manual pass. | `frames/apple-silicon-user-pass.png` |
 | G5, Radeon 9600, Panther 10.3.9 | Manual pass at native 1680x1050 on the earlier candidate. The user reported that it looked great and smooth. The final candidate's automated bloom-on frame is visible and textured, and its log reports GL error 0 for every bloom stage. | `frames/g5-user-pass.png`, `frames/g5-final-bloom-on.png` |
-| G4, Radeon 9000, Tiger 10.4.11 | The final candidate's automated bloom-on frame is visible and textured. On the Radeon 9200 mini-G4, the user reports that the exact successor looks and plays great; separate bloom-toggle, sound and quit checks were not reported. | `frames/g4-final-bloom-on.png` |
+| G4, Radeon 9000, Tiger 10.4.11 | The final candidate's automated bloom-on frame is visible and textured. On the Radeon 9200 g4-radeon9200, the user reports that the exact successor looks and plays great; separate bloom-toggle, sound and quit checks were not reported. | `frames/g4-final-bloom-on.png` |
 | G3, Rage 128, Tiger 10.4.11 | The earlier automated frame is visible and textured with bloom. The user said it looked lovely but was incredibly slow and directed that bloom not be enabled by default. A ten-frame final-candidate bloom capture was stopped because it was too slow to add useful evidence; the final shipped-profile benchmark below confirms bloom remains off. | `frames/g3-bloom-on.png` |
 | Intel, GMA 950, Lion 10.7.5 | Untested. The current mini has no display listed by `system_profiler`. Candidate bloom-on, candidate bloom-off and a prior-build bloom-on control all produced byte-identical corrupted engine screenshots in its 800x600 Quartz session. Their FPS values are invalid. | `frames/intel-headless-invalid.png` |
 | Intel, GeForce 9400, Snow Leopard 10.6.8 | The user played the exact successor through screen sharing with the normal bloom-off profile and reported that it looked great and played well. A temporary bloom-on launch stalled after OpenGL extension probing, before map startup or bloom diagnostics; its displayed frame was not reported. Bloom was restored off. | `snow-leopard-manual.txt` |
@@ -168,7 +168,7 @@ expected effective bundle values: bloom 1, darken 1, 4x MSAA, fullscreen
 desktop capture and vsync 1.
 
 The successor is installed at `/Applications/Quake2` on the Apple Silicon
-workstation. Its engine is MD5 `64e1bf9d72fea24b96d4416727a660b4`; the loose
+controller. Its engine is MD5 `64e1bf9d72fea24b96d4416727a660b4`; the loose
 renderer, game library and dedicated server match the mounted DMG byte for
 byte. The update copied the complete previous install to a same-volume stage,
 replaced only packaged runtime files, compared every retained `baseq2` file,
@@ -194,22 +194,22 @@ no-argument vsync-1 launch reaches the world, and the user's appearance/gameplay
 gate remains pending. Two black engine screenshots from a command-only autoexec
 were rejected because their log never reached a map or bloom pass; they captured
 the pre-render screen and are not evidence of a black bloom frame. Exact commands
-and output are in `workstation-vsync-discriminator.txt`.
+and output are in `controller-vsync-discriminator.txt`.
 
 ## Installation and release-gate matrix
 
 | Alias | Installed package | Automated state | User gate |
 | --- | --- | --- | --- |
-| `workstation` | successor `943c256a`; predecessor at `/Applications/Quake2.rollback-bloom-fix-71dc862afcbd` | User-requested normal launch reached `base2` and `base1`; every bloom stage reported GL error 0 and the engine shut down normally. Production timedemo smoke remains incomplete; vsync discriminator recorded above. | User reports it "looks great on this macbook air m5"; detailed input/sound checks were not reported. |
-| `quicksilver` | successor `943c256a` (PowerPC defaults unchanged); legacy data retained | Finder-equivalent smoke passed on Radeon 9000; bloom remains off. | Final gameplay pending. |
-| `mini-g4` | successor `943c256a`; predecessor at `/Applications/Quake2.rollback-20260912T211243Z-66b8a7b012cc` | Jenkins `smoke-quake2-mini-g4` #2 passed on Radeon 9200; bloom remains off. The canonical status check after the manual session found zero Quake II processes. | User reports that this exact successor "looks and plays GREAT"; separate bloom-toggle, sound and quit checks were not reported. |
-| `mini-intel2` | successor `943c256a`; predecessor at `/Applications/Quake2.rollback-20260912T211451Z-66b8a7b012cc` | Jenkins `smoke-quake2-mini-intel` #1 passed on GMA 950: bloom 0, 8x MSAA, desktop fullscreen, vsync 1, 797.5 fps. Headless visual capture remains invalid. | Display-backed Intel gameplay pending. |
-| `mini-sl` | successor `943c256a` freshly installed; complete predecessor retained at `~/quake2-play` | Native x86-64 process on Snow Leopard 10.6.8. Production smoke passed on GeForce 9400 at 56.8 fps: bloom 0, 2x MSAA, mode 5 (800x500), desktop fullscreen and vsync 1. A temporary bloom-on launch stalled after extension probing; TERM was followed by the KILL backstop, zero processes remained and bloom was restored off. | User played the exact normal-profile successor through screen sharing and reports that it looks great and plays well; sound was not separately reported. Bloom-on visual state remains untested. |
-| `yosemite-tiger` | successor `943c256a` freshly installed; complete predecessor retained at `~/quake2-play` | Jenkins `smoke-quake2-g3` #1 passed on Rage 128; bloom remains off. | User tested this exact install and reports it is playable; bloom/input/sound/quit details were not reported. |
-| `g5-panther` | successor `943c256a` freshly installed; complete predecessor retained at `~/quake2-play` | Jenkins `smoke-quake2-g5-panther` #1 passed on Radeon 9600; bloom remains on. | Final G5 gameplay pending. |
-| `imac-g5` | successor `943c256a` freshly installed; all four runtime hashes match the DMG | Jenkins smoke build 1 and native 1440x900 benchmark build 2 were unstable: no renderer, mode, map or FPS line. Explicit basedir and clean-home controls both indexed the valid 3,307-file PAK, then failed to load `pics/colormap.pcx`. See `imac-g5-filesystem-discriminator.txt`. | Blocked in #66; do not send the user to launch this cell. |
-| `imac-2019` | successor `943c256a` freshly installed; complete predecessor retained at `~/quake2-play` | Jenkins `smoke-quake2-mini-intel` #2 passed on Radeon Pro 580X: bloom 1, 8x MSAA, desktop fullscreen, vsync 1, 72.7 fps. A post-reboot manual launch reached `base2`, all bloom stages reported GL error 0, and the engine shut down normally without a fresh crash report. | User reports it "plays nice on imac 2019"; detailed input/sound checks were not reported. |
-| `yosemite` (Panther) | not installed in this rollout | Canonical boot remains approval-blocked; no workaround attempted. | Untested. |
+| `controller` | successor `943c256a`; predecessor at `/Applications/Quake2.rollback-bloom-fix-71dc862afcbd` | User-requested normal launch reached `base2` and `base1`; every bloom stage reported GL error 0 and the engine shut down normally. Production timedemo smoke remains incomplete; vsync discriminator recorded above. | User reports it "looks great on this macbook air m5"; detailed input/sound checks were not reported. |
+| `g4-radeon9000` | successor `943c256a` (PowerPC defaults unchanged); legacy data retained | Finder-equivalent smoke passed on Radeon 9000; bloom remains off. | Final gameplay pending. |
+| `g4-radeon9200` | successor `943c256a`; predecessor at `/Applications/Quake2.rollback-20260912T211243Z-66b8a7b012cc` | Jenkins `smoke-quake2-g4-radeon9200` #2 passed on Radeon 9200; bloom remains off. The canonical status check after the manual session found zero Quake II processes. | User reports that this exact successor "looks and plays GREAT"; separate bloom-toggle, sound and quit checks were not reported. |
+| `intel-gma950-b` | successor `943c256a`; predecessor at `/Applications/Quake2.rollback-20260912T211451Z-66b8a7b012cc` | Jenkins `smoke-quake2-intel-gma950` #1 passed on GMA 950: bloom 0, 8x MSAA, desktop fullscreen, vsync 1, 797.5 fps. Headless visual capture remains invalid. | Display-backed Intel gameplay pending. |
+| `intel-gma950-sl` | successor `943c256a` freshly installed; complete predecessor retained at `~/quake2-play` | Native x86-64 process on Snow Leopard 10.6.8. Production smoke passed on GeForce 9400 at 56.8 fps: bloom 0, 2x MSAA, mode 5 (800x500), desktop fullscreen and vsync 1. A temporary bloom-on launch stalled after extension probing; TERM was followed by the KILL backstop, zero processes remained and bloom was restored off. | User played the exact normal-profile successor through screen sharing and reports that it looks great and plays well; sound was not separately reported. Bloom-on visual state remains untested. |
+| `g3-rage128-tiger` | successor `943c256a` freshly installed; complete predecessor retained at `~/quake2-play` | Jenkins `smoke-quake2-g3` #1 passed on Rage 128; bloom remains off. | User tested this exact install and reports it is playable; bloom/input/sound/quit details were not reported. |
+| `g5-tower-panther` | successor `943c256a` freshly installed; complete predecessor retained at `~/quake2-play` | Jenkins `smoke-quake2-g5-tower-panther` #1 passed on Radeon 9600; bloom remains on. | Final G5 gameplay pending. |
+| `g5-radeon9600-imac` | successor `943c256a` freshly installed; all four runtime hashes match the DMG | Jenkins smoke build 1 and native 1440x900 benchmark build 2 were unstable: no renderer, mode, map or FPS line. Explicit basedir and clean-home controls both indexed the valid 3,307-file PAK, then failed to load `pics/colormap.pcx`. See `g5-radeon9600-imac-filesystem-discriminator.txt`. | Blocked in #66; do not send the user to launch this cell. |
+| `x86-radeon580x` | successor `943c256a` freshly installed; complete predecessor retained at `~/quake2-play` | Jenkins `smoke-quake2-intel-gma950` #2 passed on Radeon Pro 580X: bloom 1, 8x MSAA, desktop fullscreen, vsync 1, 72.7 fps. A post-reboot manual launch reached `base2`, all bloom stages reported GL error 0, and the engine shut down normally without a fresh crash report. | User reports it "plays nice on imac 2019"; detailed input/sound checks were not reported. |
+| `g3-rage128` (Panther) | not installed in this rollout | Canonical boot remains approval-blocked; no workaround attempted. | Untested. |
 
 No release or publication is authorized. The final candidate still needs the
 unreported parts of the human gameplay gate and coverage on the remaining G4,

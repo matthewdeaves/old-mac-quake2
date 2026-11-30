@@ -4,8 +4,8 @@ The one trigger #70 left untested: bloom starts off, then `gl_bloom 1` is set
 during play. That makes `R_Bloom()` create its textures lazily inside the
 render loop, instead of at cold `R_Init`.
 
-- Host: mini-sl, Macmini3,1, Mac OS X 10.6.8, NVIDIA GeForce 9400, under a
-  `pick-bench-host.sh --run mini-sl` claim, system output muted.
+- Host: intel-gma950-sl, Macmini3,1, Mac OS X 10.6.8, NVIDIA GeForce 9400, under a
+  `pick-bench-host.sh --run intel-gma950-sl` claim, system output muted.
 - Binary: the installed v2.12.0 release (engine `2f7874ddbd9f78498d35dce1b107aa38`,
   `ref_gl.so` `b048e080987ec664bb6ae23831ed4ee7`, x86_64 slice), production
   bundle cfgs, 1024x768.
@@ -14,7 +14,7 @@ render loop, instead of at cold `R_Init`.
   what a first attempt did by mistake. It was discarded as not exercising the
   toggle.
 - `timedemo demo1`, then from a cfg: 250 waits, screenshot, `set gl_bloom 1`,
-  120 waits, screenshot, quit. Script: `run-on-mini-sl.sh`.
+  120 waits, screenshot, quit. Script `run-on-intel-gma950-sl.sh` removed in council round 4 (git history).
 
 ## Result: PASS, no stall
 

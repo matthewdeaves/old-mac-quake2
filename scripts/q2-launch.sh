@@ -15,6 +15,8 @@
 # pid stays the engine's.
 _Q2L_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 Q2_PID=""
+# shellcheck source=scripts/ssh-opts.sh
+. "$_Q2L_DIR/ssh-opts.sh"
 
 q2_launch () {
   local host="$1" max="$2"; shift 2
@@ -34,18 +36,19 @@ q2_stop () {
   "$_Q2L_DIR/shared.sh" launch-game.sh --stop "$host" "$pid" >/dev/null 2>&1 && { Q2_PID=""; return 0; }
   # TERM did not end it. ADR 0009: a finished timedemo (or an ERR_DROP) leaves
   # the engine redrawing the console forever, and it ignores SIGTERM there
-  # (seen on mini-g4 and qemu-tiger3d, 2026-09-28). Our policy is TERM, grace,
-  # then KILL, except on the G5 tower/iMac aliases whose Radeon 9600/R300
-  # Leopard driver hangs the whole OS on a hard kill.
-  case "$host" in
-    imac-g5|g5-*|quad-*) echo "q2_stop: pid $pid ignored TERM on $host; NOT sending KILL (G5 driver hazard), quit it by hand" >&2; return 1 ;;
-  esac
+  # (seen 2026-09-28). Our policy is TERM, grace,
+  # then KILL, except on a 970 (hw.cpusubtype 100), whose Radeon
+  # driver can hang the whole OS on a hard kill.
+  if [ "$host" != controller ] &&
+     [ "$(ssh $SSH_OPTS "$host" 'sysctl -n hw.cpusubtype 2>/dev/null')" = 100 ]; then
+    echo "q2_stop: pid $pid ignored TERM on $host; NOT sending KILL (G5 driver hazard), quit it by hand" >&2; return 1
+  fi
   cmd="kill -KILL $pid 2>/dev/null; sleep 2; ! kill -0 $pid 2>/dev/null"
-  if [ "$host" = workstation ]; then /bin/sh -c "$cmd"; else ssh -o ConnectTimeout=8 "$host" "$cmd"; fi || return 1
+  if [ "$host" = controller ]; then /bin/sh -c "$cmd"; else ssh $SSH_OPTS "$host" "$cmd"; fi || return 1
   Q2_PID=""
 }
 
 q2_pretidy () {
   local host="$1" cmd='if killall -TERM quake2 2>/dev/null; then sleep 3; fi; true'
-  if [ "$host" = workstation ]; then /bin/sh -c "$cmd"; else ssh "$host" "$cmd"; fi
+  if [ "$host" = controller ]; then /bin/sh -c "$cmd"; else ssh $SSH_OPTS "$host" "$cmd"; fi
 }

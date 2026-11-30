@@ -105,14 +105,14 @@ not always harmless.
 
 | `hw.model` | Cfg |
 |---|---|
-| `PowerMac1,1` | `autoexec-yosemite` (G3 750, Rage 128, Panther) |
-| `PowerMac3,1` | `autoexec-sawtooth` (G4 7400, GeForce2 MX) |
-| `PowerMac3,5` | `autoexec-quicksilver` (G4 7450, Radeon 9000 Pro) |
-| `PowerMac10,1` | `autoexec-mini-g4` (G4 7447A, Radeon 9200) |
-| `PowerMac8,1` / `PowerMac8,2` / `PowerMac12,1` | `autoexec-imac-g5` |
-| `PowerMac4,2` / `PowerMac6,1` / `PowerMac6,3` | `autoexec-imac-g4` |
-| `Macmini2,1` | `autoexec-mini-intel` (Core 2 Duo, GMA 950, Lion) |
-| `iMac19,1` | `autoexec-imac-2019` (Radeon Pro 580X, Sequoia) |
+| `PowerMac1,1` | `autoexec-g3-rage128` (G3 750, Rage 128, Panther) |
+| `PowerMac3,1` | `autoexec-g4-geforce2mx` (G4 7400, GeForce2 MX) |
+| `PowerMac3,5` | `autoexec-g4-radeon9000` (G4 7450, Radeon 9000 Pro) |
+| `PowerMac10,1` | `autoexec-g4-radeon9200` (G4 7447A, Radeon 9200) |
+| `PowerMac8,1` / `PowerMac8,2` / `PowerMac12,1` | `autoexec-g5-radeon9600-imac` |
+| `PowerMac4,2` / `PowerMac6,1` / `PowerMac6,3` | `autoexec-g4-imac` |
+| `Macmini2,1` | `autoexec-intel-gma950` (Core 2 Duo, GMA 950, Lion) |
+| `iMac19,1` | `autoexec-x86-radeon580x` (Radeon Pro 580X, Sequoia) |
 
 - **The three iMac G5 entries are a SAFETY entry, not a tuning one.** The
   `ppc970` baseline asks for 1024x768, which on an R300 iMac is a fullscreen
@@ -121,10 +121,10 @@ not always harmless.
   capture. Only `8,2` is in the fleet; `8,1` and `12,1` are mapped so they
   cannot fall through to the hazardous default.
 - **The iMac G4 entries are untested**, there is no iMac G4 here. The profile
-  takes the sawtooth visual stack, the validated floor for the weakest member of
+  takes the g4-geforce2mx visual stack, the validated floor for the weakest member of
   that family (700 MHz + GeForce2 MX); faster ones leave framerate on the table,
   which is the right way round for a profile nobody has run.
-- **Deliberate divergence from QuakeSpasm:** that port's `imac-g4` overlay takes
+- **Deliberate divergence from QuakeSpasm:** that port's `g4-imac` overlay takes
   the panel's native resolution. This one pins 1024x768. The 17"/20" sunflower
   panels are 1440x900 / 1680x1050, and a GeForce4 MX filling those with this
   visual stack would fall well short of the G4 floor, whereas 1024x768 is what

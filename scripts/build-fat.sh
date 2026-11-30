@@ -29,19 +29,18 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck source=scripts/source-stamp.sh
-. "$(dirname "$0")/source-stamp.sh"
+# shellcheck source=scripts/ssh-opts.sh
+. "$(dirname "$0")/ssh-opts.sh"
+# shellcheck source=/dev/null
+. "$("$(dirname "$0")/shared.sh" --resolve source-stamp.sh)"
 # The exclude list is a PARAMETER of the shared file, supplied per repo.
 # shellcheck source=scripts/source-stamp-excludes.sh
 . "$(dirname "$0")/source-stamp-excludes.sh"
-# shellcheck source=scripts/macho-archs.sh
-. "$(dirname "$0")/macho-archs.sh"
 cd "$REPO_ROOT"
 
 # Track every host WE personally claimed so ONE trap releases them all,
 # however this script exits. `trap ... EXIT` overwrites rather than appends,
-# so this stays the only EXIT trap in the file -- the optional imac-2019
-# lion-leg claim below appends here instead of installing a second trap.
+# so this stays the only EXIT trap in the file.
 # Absolute path: the trap must still resolve if anything ever cd's away.
 CLAIMED_HOSTS=""
 release_claimed_hosts() {
@@ -75,44 +74,9 @@ else
   echo "[build-fat] using caller-supplied build host: $BUILD_HOST"
 fi
 
-# --- x86_64 (lion) leg: NEVER imac-2019 by default -- issue #45 -----------
-# imac-2019 (6-core native clang, Sequoia toolchain) is faster than the Lion
-# minis for this one leg, and build.sh's `lion` case is already host-agnostic
-# clang -- unlike g3/g4/g5, it needs none of imac-2019's GCC14/SDK path
-# workarounds (see build.sh's PPC_CC block). That used to make it the default
-# opportunistic choice (issue #41). It shipped a broken v2.11.0 release
-# candidate: Sequoia's ld64 emits LC_MAIN, and real 2011 Lion's dyld only
-# understands LC_UNIXTHREAD, so the binary segfaults on launch (exit 139,
-# zero stdout) before a single line of our code runs -- no -mmacosx-version-min
-# value changes that, it's a linker-generation difference, not a deployment
-# target. Confirmed via otool -l (LC_MAIN vs LC_UNIXTHREAD) and a direct exec
-# on real Lion hardware. So the default is now the pinned BUILD_HOST, which
-# always has the real Xcode 4.6.x ld. Opt into the imac-2019 speedup only if
-# you will otool -l the result and confirm LC_UNIXTHREAD before shipping it:
-# QUAKE2_USE_IMAC2019_LION=1.
-#
-# Candidate fix if you want the speedup back for real: `-Wl,-ld_classic`
-# makes imac-2019's ld64 emit LC_UNIXTHREAD again. Two independent pieces of
-# evidence, both real: quake3 confirmed it via otool -l against a real build
-# of their own source (not hardware-tested); old-mac-build-host#44/#45
-# separately hardware-launch-verified the flag itself on real mini-intel
-# (Lion 10.7.5) AND mini-sl (Snow Leopard 10.6.8) -- but with a minimal
-# `hi.c`, not a real engine build. Nobody has yet run OUR ACTUAL quake2
-# binary (this project's real SDL/framework linking, not a hello-world)
-# through this flag on real Lion hardware -- that's the one link still
-# missing before I'd trust it here. Logged centrally at
-# old-mac-build-host#59, not this repo's issue tracker, so it doesn't drift
-# out of sync per-port.
+# --- x86_64 (lion) leg: always on the pinned BUILD_HOST (real Xcode 4.6.x ld;
+# a Sequoia ld64 emits LC_MAIN and segfaults on real Lion, BUGFIXES #45) ------
 LION_HOST="$BUILD_HOST"
-if [ "$BUILD_HOST" != "imac-2019" ] && [ -n "${QUAKE2_USE_IMAC2019_LION:-}" ]; then
-  if IMAC_CLAIM="$("$REPO_ROOT/scripts/shared.sh" pick-build-host.sh --acquire-host imac-2019 "quake2 build-fat lion leg" 2>/dev/null)"; then
-    LION_HOST="$IMAC_CLAIM"
-    CLAIMED_HOSTS="$CLAIMED_HOSTS $LION_HOST"
-    echo "[build-fat] lion leg: claimed imac-2019 separately (QUAKE2_USE_IMAC2019_LION=1 -- verify LC_UNIXTHREAD before shipping)"
-  else
-    echo "[build-fat] lion leg: imac-2019 busy/unreachable, building on $BUILD_HOST instead"
-  fi
-fi
 
 # Sequential, not parallel — build.sh's flock already serialises, but
 # even with the flock the sub-builds would only ever run one at a time.
@@ -178,12 +142,12 @@ else
 fi
 
 # lipo lives on macOS, not Ubuntu. Send the three per-target slices to
-# mini-intel, fuse there, scp the fat artifacts back. (Keeps the
+# BUILD_HOST, fuse there, scp the fat artifacts back. (Keeps the
 # toolchain assumption uniform with build.sh and avoids needing
-# llvm-lipo locally on the Ubuntu workstation.)
+# llvm-lipo locally on the Ubuntu controller.)
 # BUILD_HOST was pinned (and claimed) at the top of this script, so the lipo runs
 # on the SAME mini that built the slices. Assert rather than re-defaulting: a second
-# "${BUILD_HOST:-mini-intel}" here could silently fuse on a different box than the
+# "${BUILD_HOST:-...}" here could silently fuse on a different box than the
 # one the slices were staged to.
 # ---- refuse to fuse slices built from different source ----------------
 #
@@ -229,15 +193,15 @@ case "$REMOTE_FAT_STAGE" in
   oldmac/quake2/fat-stage) ;;
   *) echo "[build-fat] unsafe remote fat stage: $REMOTE_FAT_STAGE" >&2; exit 3 ;;
 esac
-ssh "$BUILD_HOST" "mkdir -p '$REMOTE_FAT_STAGE' && find '$REMOTE_FAT_STAGE' -mindepth 1 -maxdepth 1 -exec rm -rf {} +"
+ssh $SSH_OPTS "$BUILD_HOST" "mkdir -p '$REMOTE_FAT_STAGE' && find '$REMOTE_FAT_STAGE' -mindepth 1 -maxdepth 1 -exec rm -rf {} +"
 for arch in $ARCHES; do
-  rsync -aq build/q2-$arch/ "$BUILD_HOST:$REMOTE_FAT_STAGE/$arch/"
+  rsync -aq -e "ssh $SSH_OPTS" build/q2-$arch/ "$BUILD_HOST:$REMOTE_FAT_STAGE/$arch/"
 done
 
 # Lion's lipo WRITES an arm64 member correctly but cannot NAME it, so a six-way
 # fuse prints "cputype (16777228)" for that member in the [lipo] lines below.
 # Cosmetic. The naming check that matters runs back on this box, after the fetch.
-ssh "$BUILD_HOST" "set -e
+ssh $SSH_OPTS "$BUILD_HOST" "set -e
   cd $REMOTE_FAT_STAGE
   mkdir -p fat/baseq2
   for art in quake2 q2ded ref_gl.so; do
@@ -249,8 +213,9 @@ ssh "$BUILD_HOST" "set -e
 
 mkdir -p "$REPO_ROOT/build/q2-fat/baseq2"
 echo "[build-fat] fetch → build/q2-fat/"
-rsync -aq "$BUILD_HOST:$REMOTE_FAT_STAGE/fat/" "$REPO_ROOT/build/q2-fat/"
-ssh "$BUILD_HOST" "find '$REMOTE_FAT_STAGE' -mindepth 1 -maxdepth 1 -exec rm -rf {} +" 2>/dev/null || true
+rsync -aq -e "ssh $SSH_OPTS" "$BUILD_HOST:$REMOTE_FAT_STAGE/fat/" "$REPO_ROOT/build/q2-fat/"
+ssh $SSH_OPTS "$BUILD_HOST" "find '$REMOTE_FAT_STAGE' -mindepth 1 -maxdepth 1 -exec rm -rf {} +" ||
+  echo "[build-fat] warning: could not clean $REMOTE_FAT_STAGE on $BUILD_HOST" >&2
 
 if [ "$HAVE_ARM64" = 1 ]; then
   cp "$ARM64_DIR/libSDL2-2.0.0.dylib" "$REPO_ROOT/build/q2-fat/libSDL2-2.0.0.dylib" 2>/dev/null || true
@@ -263,21 +228,19 @@ file "$REPO_ROOT/build/q2-fat"/* "$REPO_ROOT/build/q2-fat/baseq2"/* 2>/dev/null 
 # than as an ordered string: lipo lists members in the order they were fused,
 # not in any canonical order, so an ordered compare asserts the argument order
 # of the lipo call rather than the contents of the file.
-if command -v otool >/dev/null 2>&1; then
-  WANT_SET=$(for a in $ARCHES; do
-      case $a in g3) echo ppc750;; g4) echo ppc7400;; g5) echo ppc970;;
-                 lion) echo x86_64;; *) echo "$a";; esac
-    done | LC_ALL=C sort | tr '\n' ' ')
-  for art in quake2 q2ded ref_gl.so baseq2/game.so; do
-    GOT_SET=$(macho_archs "$REPO_ROOT/build/q2-fat/$art" | tr ' ' '\n' | grep . | LC_ALL=C sort | tr '\n' ' ')
-    [ "$GOT_SET" = "$WANT_SET" ] || {
-      echo "[build-fat] $art has members '$GOT_SET', want '$WANT_SET'" >&2; exit 1; }
-    case " $GOT_SET " in
-      *" ppc "*) echo "[build-fat] $art has a generic ppc member, which every PowerPC host would match" >&2; exit 1;;
-    esac
-  done
-  echo "[build-fat] all four products carry: $WANT_SET"
-fi
+WANT_SET=$(for a in $ARCHES; do
+    case $a in g3) echo ppc750;; g4) echo ppc7400;; g5) echo ppc970;;
+               lion) echo x86_64;; *) echo "$a";; esac
+  done | LC_ALL=C sort | tr '\n' ' ')
+for art in quake2 q2ded ref_gl.so baseq2/game.so; do
+  GOT_SET=$("$REPO_ROOT/scripts/macho-archs.sh" "$REPO_ROOT/build/q2-fat/$art" | tr ' ' '\n' | grep . | LC_ALL=C sort | tr '\n' ' ')
+  [ "$GOT_SET" = "$WANT_SET" ] || {
+    echo "[build-fat] $art has members '$GOT_SET', want '$WANT_SET'" >&2; exit 1; }
+  case " $GOT_SET " in
+    *" ppc "*) echo "[build-fat] $art has a generic ppc member, which every PowerPC host would match" >&2; exit 1;;
+  esac
+done
+echo "[build-fat] all four products carry: $WANT_SET"
 # Carry the agreed stamp into the fused output. Up to here it lived only in the
 # per-slice staging dirs, so once build/q2-fat existed nothing in it said what it
 # came from and make-dmg.sh had to take the build on trust. The value written is

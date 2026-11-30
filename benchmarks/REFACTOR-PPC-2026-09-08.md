@@ -13,20 +13,20 @@ Three runs per leg; reported FPS is mean of runs 2 and 3, discarding warm-up.
 
 | Machine | Resolution | Before runs | After runs | Before FPS | After FPS | Change |
 | --- | --- | --- | --- | ---: | ---: | ---: |
-| G3 Yosemite, Tiger, Rage 128 | 800x600 | 38.0 / 39.3 / 39.3 | 36.7 / 36.7 / 36.8 | 39.30 | 36.75 | -6.5% |
+| G3 g3-rage128, Tiger, Rage 128 | 800x600 | 38.0 / 39.3 / 39.3 | 36.7 / 36.7 / 36.8 | 39.30 | 36.75 | -6.5% |
 | G4 mini, Tiger, Radeon 9200 | 1024x768 | 40.4 / 40.1 / 40.8 | 40.3 / 40.2 / 40.3 | 40.45 | 40.25 | -0.5% |
-| G4 Quicksilver, Tiger, Radeon 9000 | 1024x768 | 57.9 / 58.0 / 57.9 | 62.0 / 58.9 / 61.8 | 57.95 | 60.35 | +4.1% |
+| G4 g4-radeon9000, Tiger, Radeon 9000 | 1024x768 | 57.9 / 58.0 / 57.9 | 62.0 / 58.9 / 61.8 | 57.95 | 60.35 | +4.1% |
 
 Raw evidence for this session: `/private/tmp/q2-ppc-ab/results.csv` and
 `/private/tmp/q2-ppc-ab/raw/`. These temporary paths are not durable archives.
 CSV commit identifies the base commit; notes identify the uncommitted source stamp.
-Quicksilver passes all ten reference-frame comparisons (maximum normalized
+g4-radeon9000 passes all ten reference-frame comparisons (maximum normalized
 RMSE 0.00763729, threshold 0.04). G4 mini passed the earlier candidate frame
 comparison in this conversation. G3 frame validation remains incomplete:
 the screenshot helper produced no frames; a retry stalled at video initialization.
-Sawtooth is unreachable. G3 was tested on Tiger, not Panther.
+g4-geforce2mx is unreachable. G3 was tested on Tiger, not Panther.
 
-The Quicksilver after runs vary materially; repeat before changing defaults.
+The g4-radeon9000 after runs vary materially; repeat before changing defaults.
 The G4 mini difference is small relative to observed run variation.
 Do not enable all three on the G3 based on these results.
 

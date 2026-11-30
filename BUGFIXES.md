@@ -4,6 +4,10 @@ Search by ticket or date; entries are newest first.
 Archive: `docs/archive/`.
 Dates added to undated accounts identify their recorded evidence or first Git record, not a newly inferred incident date.
 
+## 2026-11-30 Client ignored SIGTERM and SIGINT; only SIGHUP's default kill ended it
+On the G5 Dual (Radeon 9600, Leopard) a fullscreen quake2 v2.15.1 ignored several SIGTERM and SIGINT over about four minutes, plus osascript quit attempts, and died only on SIGHUP, whose default action ends the process with no cleanup: as abrupt as a KILL for a process holding a fullscreen GL context, which can wedge these GPU drivers. The machine hard-hung minutes later (a separate signal storm from another game was the trigger; this death was a contributing hazard). The client `signalhandler.c` registered only crash handlers; the server copy already had upstream's deferred-quit `terminate`, and SDL_QUIT (the SDL 1.2 parachute's message) was never handled by `IN_GetEvent`.
+Fix: SIGTERM, SIGINT and SIGHUP set `volatile sig_atomic_t quitnextframe` (misc.c) and nothing else; the unix main loop calls `Com_Quit()` before each `Qcommon_Frame`, so it fires in every state (finished timedemo, ERR_DROP console redraw), restores the display and writes the config; `SDL_QUIT` sets the same flag. Crash handlers unchanged. Test: `tests/test-sigterm-quit.sh`. Needs a real-hardware check and a new release.
+
 ## 2026-11-30 build.sh needed otool, so no Linux controller could build a PowerPC slice
 The cpusubtype stamp check called `otool -h`, which only a Mac has; the Linux build container died with `otool: command not found` after the first slice compiled. It now reads the 12 header bytes (magic feedface, cputype 18, subtype) with dd and od, the same bytes macho-archs.sh reads. Found building the v2.16.0 candidate from the Linux controller.
 

@@ -29,6 +29,7 @@
 #include <locale.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <signal.h>
 #include <unistd.h>
 
 #include "../../common/header/common.h"
@@ -136,6 +137,8 @@ OSX_ChdirToBundleParent(void)
 }
 #endif /* __APPLE__ && arm64 */
 
+extern volatile sig_atomic_t quitnextframe;
+
 int
 main(int argc, char **argv)
 {
@@ -240,6 +243,15 @@ main(int argc, char **argv)
 	/* The legendary Quake II mainloop */
 	while (1)
 	{
+		/* A SIGTERM, SIGINT, SIGHUP or SDL_QUIT asked for a quit. Checked
+		   here, not in Qcommon_Frame, so it fires in every state (finished
+		   timedemo, console redraw after ERR_DROP). Com_Quit exits, so a
+		   repeated signal while quitting only sets the flag again. */
+		if (quitnextframe)
+		{
+			Com_Quit();
+		}
+
 		/* find time spent rendering last frame */
 		do
 		{

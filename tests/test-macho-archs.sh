@@ -77,7 +77,7 @@ check "missing file is rejected" "exit 1" "$F/nonexistent"
 
 # Callers: dmg-hooks.sh preflight_local compares the six-slice set exactly.
 mkdir -p "$TMP/bin" "$F/mnt/Quake2.app/Contents/MacOS"
-printf '#!/bin/sh\nexit 0\n' > "$TMP/bin/codesign"; chmod +x "$TMP/bin/codesign"
+for t in codesign hdiutil; do printf '#!/bin/sh\nexit 0\n' > "$TMP/bin/$t"; chmod +x "$TMP/bin/$t"; done  # preflight_local exists only where both tools do
 : > "$F/mnt/Quake2.app/Contents/MacOS/libSDL2-2.0.0.dylib"
 pre () ( REPO_ROOT="$SB" PATH="$TMP/bin:$PATH"; . "$SB/scripts/dmg-hooks.sh"; preflight_local "$F/mnt" )
 cp "$F/six" "$F/mnt/Quake2.app/Contents/MacOS/quake2"

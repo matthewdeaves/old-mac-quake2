@@ -11,6 +11,7 @@ yquake2 5.11 supplies the Mac client; `yquake2-server/` supplies the newer Linux
 - Never run two PPC builds on one mini; never trust exit 0: `lipo -archs`, md5 the shipped bytes (docs/adr/0006-never-trust-exit-zero-verify-the-bytes-that-ship.md).
 - `source-stamp.sh` is canonical in build-host (via `shared.sh --resolve`); edit `scripts/source-stamp-excludes.sh` only.
 - Issues: do not file or track GitHub issues or tickets. Fix obvious work in a commit or PR; record a fixed bug in BUGFIXES.md and a failed experiment in MISTAKES.md; anything that needs Matt (a decision, a device check, a real-hardware test) goes in the session's final report.
+- Each agent works in its own git worktree (`git worktree add`); never run tests or commit in a checkout another agent is using, because they would run over, or commit, that agent's unfinished changes.
 
 ## Where to look
 - Docs → `docs/README.md`

@@ -25,6 +25,8 @@
  * =======================================================================
  */
  
+#include <signal.h>
+
 #include "../../refresh/header/local.h"
 #include "../../client/header/keyboard.h"
 #include "../generic/header/input.h"
@@ -36,6 +38,8 @@
 #else
 #include <SDL.h>
 #endif
+
+extern volatile sig_atomic_t quitnextframe;
 
 #define MOUSE_MAX 3000
 #define MOUSE_MIN 40
@@ -321,6 +325,12 @@ IN_GetEvent(SDL_Event *event)
 
 	switch (event->type)
 	{
+		/* Window close or the SDL 1.2 SIGINT / SIGTERM
+		   parachute: ask the main loop for a normal quit */
+		case SDL_QUIT:
+			quitnextframe = 1;
+			break;
+
 		/* The mouse wheel */
 		case SDL_MOUSEBUTTONDOWN:
 

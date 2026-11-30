@@ -26,6 +26,7 @@
  */
 
 #include <signal.h>
+#include <stddef.h>
 
 #ifdef __linux__
 #include <execinfo.h>
@@ -117,6 +118,22 @@ signalhandler(int sig)
 	raise(sig);
 }
 
+/*
+ * SIGTERM, SIGINT and SIGHUP only set a flag; the main loop
+ * (unix/main.c) runs Com_Quit() at the next iteration, which
+ * restores the display and writes the config. Doing nothing
+ * else here keeps the handler async-signal-safe. A hard death
+ * of a fullscreen GL client can wedge the GPU driver.
+ */
+extern volatile sig_atomic_t quitnextframe;
+
+static void
+terminate(int sig)
+{
+	(void)sig;
+	quitnextframe = 1;
+}
+
 void
 registerHandler(void)
 {
@@ -124,4 +141,9 @@ registerHandler(void)
 	signal(SIGILL, signalhandler);
 	signal(SIGFPE, signalhandler);
 	signal(SIGABRT, signalhandler);
+
+	/* User abort and hangup: quit cleanly at the next frame */
+	signal(SIGINT, terminate);
+	signal(SIGTERM, terminate);
+	signal(SIGHUP, terminate);
 }

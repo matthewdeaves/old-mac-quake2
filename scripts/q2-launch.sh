@@ -35,8 +35,11 @@ q2_stop () {
   [ -n "$pid" ] || return 0
   "$_Q2L_DIR/shared.sh" launch-game.sh --stop "$host" "$pid" >/dev/null 2>&1 && { Q2_PID=""; return 0; }
   # TERM did not end it. ADR 0009: a finished timedemo (or an ERR_DROP) leaves
-  # the engine redrawing the console forever, and it ignores SIGTERM there
-  # (seen 2026-09-28). Our policy is TERM, grace,
+  # the engine redrawing the console forever, and it ignored SIGTERM there
+  # (seen 2026-09-28, and 2026-11-30 on the G5 Dual: only SIGHUP's default
+  # kill ended it). Builds after the fix/client-sigterm-quit change handle
+  # TERM, INT and HUP by quitting cleanly from the main loop in every state;
+  # older builds still need the escalation below. Our policy is TERM, grace,
   # then KILL, except on a 970 (hw.cpusubtype 100), whose Radeon
   # driver can hang the whole OS on a hard kill.
   if [ "$host" != workstation ] &&

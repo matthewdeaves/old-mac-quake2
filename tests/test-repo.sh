@@ -249,6 +249,23 @@ else
 fi
 rm -rf "$keep_tmp"
 
+# Public repo: no fleet host name or LAN address anywhere in the tracked tree
+# (paths or contents). Machines are named by hardware role (g4-mini-tiger,
+# g5-imac, ...); the real alias lives in old-mac-build-host's private fleet
+# tables. The old names are already public in history, so listing them leaks
+# nothing new. Needs GNU grep -P.
+fleet_re='(?<![A-Za-z])(mini-g4|g4-mini(?!-tiger)|imac-g5|quicksilver|(?<!g4-)sawtooth|yosemite(-tiger)?|mini-sl|mini-intel2?|(?<!intel-)imac-2019|g5-(desktop|panther|tiger)|(?<!g5-)quad-(tiger|leopard)|qemu-tiger3d|lion-build[12]|snow-build1|sequoia-build|macs-Computer|Hayleys-[A-Za-z-]*Air)(?![A-Za-z])|\b(10\.188|192\.168)\.[0-9]+\.[0-9]+\b|[A-Za-z0-9-]+\.lan\b'
+if ! grep -qP "$fleet_re" <<<$'ssh mini-g4\n192.168.1.5\nbox.lan' \
+   || grep -qP "$fleet_re" <<<'g4-mini-tiger g4-sawtooth-tower g3-bw-panther g5-tower-tiger intel-imac-2019 g5-quad-tiger Yosemite'; then
+	FLEET_SELF_BAD=1
+fi
+FLEET_EXCL='^tests/test-repo\.sh$'
+fleet_hits=$( { git ls-files | grep -P "$fleet_re"
+	git ls-files -z | grep -zvE "$FLEET_EXCL" | xargs -0 grep -IlP "$fleet_re" 2>/dev/null; } | sort -u | head -20 ) || true
+if [ -n "${FLEET_SELF_BAD:-}" ]; then fail "fleet-name detector self-test failed"
+elif [ -n "$fleet_hits" ]; then fail "fleet host names or LAN addresses in the tracked tree: $(echo $fleet_hits)"
+else pass "no fleet host name or LAN address in the tracked tree"; fi
+
 echo
 [ "$FAILED" = 0 ] && echo "all repo invariants hold" || echo "repo invariants FAILED"
 exit "$FAILED"

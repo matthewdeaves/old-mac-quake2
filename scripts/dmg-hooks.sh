@@ -3,7 +3,12 @@
 # (old-mac-build-host#96). Ours, never synced. Sourced by both scripts.
 
 # Refuse an image that is short a slice, lacks the arm64 SDL2 companion, or
-# fails its signature, before anything reaches a Mac.
+# fails its signature, before anything reaches a Mac. It needs a Mac controller (hdiutil
+# mounts the image, codesign checks it), so it exists only there. Elsewhere (the Linux
+# Jenkins container) deploy-dmg.sh checks the same slices on the target through
+# EXPECT_ARCHS and the companion through VERIFY (dmg-port.conf); the signature is the one
+# check that stays Mac-only.
+if command -v hdiutil >/dev/null 2>&1 && command -v codesign >/dev/null 2>&1; then
 preflight_local() {
 	local mnt="$1" archs
 	archs=$("$REPO_ROOT/scripts/macho-archs.sh" "$mnt/Quake2.app/Contents/MacOS/quake2")
@@ -14,6 +19,7 @@ preflight_local() {
 	codesign --verify --deep --strict "$mnt/Quake2.app" || {
 		echo "quake2 preflight: signature invalid" >&2; return 1; }
 }
+fi
 
 # Runs in the stage on the target. The controller is the one Mac where a
 # person hand-edits the bundled controls cfg (sound on); keep lines there

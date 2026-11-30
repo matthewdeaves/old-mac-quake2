@@ -116,13 +116,31 @@ case "$(ssh $SSH_OPTS "$DMG_HOST" 'rsync --version 2>/dev/null | head -1')" in
 esac
 
 # The binaries whose bytes are asserted end to end; the staged copies are the source.
-VERIFY_FILES="Quake2.app/Contents/MacOS/quake2 ref_gl.so baseq2/game.so"
+VERIFY_FILES="Quake2/Quake2.app/Contents/MacOS/quake2 Quake2/ref_gl.so Quake2/baseq2/game.so"
 # Ad-hoc code-sign the staged bundle before SRC_SUMS, so the byte verification
 # hashes what ships (and not on DMG_HOST: a Tiger G4 has no codesign).
 # SIGN_CMD names another signer when this controller has no codesign: a Linux one
 # signs through the leased Apple Silicon VM (scripts/arm64-lease.sh sign).
 read -r -a SIGN_WORDS <<<"${SIGN_CMD:-$REPO_ROOT/scripts/sign-bundle.sh}"
 "${SIGN_WORDS[@]}" "$IMG"
+
+# ---- one folder to drag, plus the README, in the image window -------------
+# Everything is already signed above; this only moves files and adds text, all
+# outside Quake2.app. Window shows: Quake2/ (the whole game) and README.txt.
+PKG="$STAGE/pkg"
+mkdir -p "$PKG/Quake2"
+( cd "$IMG" && for f in *; do mv "$f" "$PKG/Quake2/"; done )
+cp "$REPO_ROOT/docs/CONTROLS.md" "$PKG/Quake2/CONTROLS.txt"
+cat > "$PKG/Quake2/baseq2/PUT YOUR QUAKE II FILES HERE.txt" <<'NOTE'
+Put your own Quake II files in this folder (baseq2):
+  pak0.pak   (required; from your retail copy: Steam, GOG or the CD)
+  pak1.pak, pak2.pak   (the 3.20 patch, if you have it)
+  players/   (the whole players folder from your retail baseq2, for player models)
+  video/     (optional, cinematics)
+Names are lowercase as shown.
+NOTE
+cp "$PKG/Quake2/README.txt" "$PKG/README.txt"
+IMG="$PKG"
 
 SRC_SUMS=$(cd "$IMG" && for f in $VERIFY_FILES; do \
              printf '%s  %s\n' "$(md5_of "$f")" "$f"; done)
@@ -151,7 +169,7 @@ OUT=$(hdiutil attach -nobrowse -readonly "$REM/out.dmg" 2>/dev/null) || exit 7
 DEV=$(echo "$OUT" | awk 'NR==1 {print $1}')
 MP=$(echo "$OUT" | sed -n 's|^.*[[:space:]]\(/Volumes/.*\)$|\1|p' | tail -n 1)
 [ -n "$DEV" ] && [ -n "$MP" ] || exit 7
-for f in Quake2.app/Contents/MacOS/quake2 ref_gl.so baseq2/game.so; do
+for f in Quake2/Quake2.app/Contents/MacOS/quake2 Quake2/ref_gl.so Quake2/baseq2/game.so; do
   printf '%s  %s\n' "$(md5 "$MP/$f" 2>/dev/null | awk '{print $NF}')" "$f"
 done
 hdiutil detach "$DEV" >/dev/null 2>&1 || hdiutil detach -force "$DEV" >/dev/null 2>&1 || true

@@ -121,7 +121,7 @@ fi
 rsync -av --partial --checksum --delete $RSYNC_EXTRA \
   -e "ssh $SSH_OPTS" \
   "$STAGE/Quake2.app/" "$HOST:$REMOTE_STAGE/Quake2.app/" | tail -8
-for rel in ref_gl.so baseq2/game.so q2ded; do
+for rel in ref_gl.so baseq2/game.so q2ded; do   # legacy loose copies; stage_bundle puts them in the app now
   [ -f "$STAGE/$rel" ] || continue
   rsync -a --partial --checksum $RSYNC_EXTRA \
     -e "ssh $SSH_OPTS" \
@@ -168,8 +168,8 @@ verify_staged_files() {
     }
   done
 }
-verify_staged_files Quake2.app/Contents/MacOS/quake2 ref_gl.so baseq2/game.so
-[ ! -f "$STAGE/q2ded" ] || verify_staged_files q2ded
+verify_staged_files Quake2.app/Contents/MacOS/quake2 Quake2.app/Contents/MacOS/ref_gl.so Quake2.app/Contents/MacOS/game.so
+[ ! -f "$STAGE/Quake2.app/Contents/MacOS/q2ded" ] || verify_staged_files Quake2.app/Contents/MacOS/q2ded
 echo "[deploy] staged runtime binaries match the local build byte-for-byte"
 
 # clear-launch-quarantine.sh runs on the host, so it needs a real local file to copy.

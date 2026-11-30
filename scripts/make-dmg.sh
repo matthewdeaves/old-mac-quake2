@@ -13,7 +13,8 @@
 #               needs codesign); e.g. "scripts/arm64-lease.sh sign" on a Linux controller.
 #      Q2_BUILD_DIR  Verified fat-runtime directory to package instead of
 #               build/q2-fat (a documented config-only package); it must
-#               contain quake2, ref_gl.so, baseq2/game.so and q2ded.
+#               contain quake2, ref_gl.so, baseq2/game.so and q2ded (all four end up
+#               inside Quake2.app, Contents/MacOS).
 #
 # pre:   build/q2-fat present (scripts/build-fat.sh; built here if missing)
 # post:  dist/Quake2-OldMac-<version>.dmg
@@ -116,7 +117,7 @@ case "$(ssh $SSH_OPTS "$DMG_HOST" 'rsync --version 2>/dev/null | head -1')" in
 esac
 
 # The binaries whose bytes are asserted end to end; the staged copies are the source.
-VERIFY_FILES="Quake2/Quake2.app/Contents/MacOS/quake2 Quake2/ref_gl.so Quake2/baseq2/game.so"
+VERIFY_FILES="Quake2/Quake2.app/Contents/MacOS/quake2 Quake2/Quake2.app/Contents/MacOS/ref_gl.so Quake2/Quake2.app/Contents/MacOS/game.so Quake2/Quake2.app/Contents/MacOS/q2ded"
 # Ad-hoc code-sign the staged bundle before SRC_SUMS, so the byte verification
 # hashes what ships (and not on DMG_HOST: a Tiger G4 has no codesign).
 # SIGN_CMD names another signer when this controller has no codesign: a Linux one
@@ -131,6 +132,16 @@ PKG="$STAGE/pkg"
 mkdir -p "$PKG/Quake2"
 ( cd "$IMG" && for f in *; do mv "$f" "$PKG/Quake2/"; done )
 cp "$REPO_ROOT/docs/CONTROLS.md" "$PKG/Quake2/CONTROLS.txt"
+# No loose Mach-O outside the signed app: a quarantined one gets its own Gatekeeper
+# check when dlopen()ed ("Apple could not verify ref_gl.so is free of malware").
+while IFS= read -r -d '' f; do
+  magic=$(od -An -tx1 -N4 "$f" | tr -d ' \n')
+  case "$magic" in
+    cafebabe|feedface|feedfacf|cefaedfe|cffaedfe|bebafeca)
+      echo "[make-dmg] FATAL: loose Mach-O outside Quake2.app: ${f#"$PKG"/}" >&2; exit 1 ;;
+  esac
+done < <(find "$PKG" -type f -not -path "$PKG/Quake2/Quake2.app/*" -print0)
+echo "[make-dmg] no loose Mach-O outside Quake2.app"
 cat > "$PKG/Quake2/baseq2/PUT YOUR QUAKE II FILES HERE.txt" <<'NOTE'
 Put your own Quake II files in this folder (baseq2):
   pak0.pak   (required; from your retail copy: Steam, GOG or the CD)
@@ -169,7 +180,7 @@ OUT=$(hdiutil attach -nobrowse -readonly "$REM/out.dmg" 2>/dev/null) || exit 7
 DEV=$(echo "$OUT" | awk 'NR==1 {print $1}')
 MP=$(echo "$OUT" | sed -n 's|^.*[[:space:]]\(/Volumes/.*\)$|\1|p' | tail -n 1)
 [ -n "$DEV" ] && [ -n "$MP" ] || exit 7
-for f in Quake2/Quake2.app/Contents/MacOS/quake2 Quake2/ref_gl.so Quake2/baseq2/game.so; do
+for f in Quake2/Quake2.app/Contents/MacOS/quake2 Quake2/Quake2.app/Contents/MacOS/ref_gl.so Quake2/Quake2.app/Contents/MacOS/game.so Quake2/Quake2.app/Contents/MacOS/q2ded; do
   printf '%s  %s\n' "$(md5 "$MP/$f" 2>/dev/null | awk '{print $NF}')" "$f"
 done
 hdiutil detach "$DEV" >/dev/null 2>&1 || hdiutil detach -force "$DEV" >/dev/null 2>&1 || true
@@ -189,7 +200,7 @@ done
   echo "           The build host may have a failing disk/RAM. Try a different DMG_HOST." >&2
   exit 1
 }
-echo "[make-dmg] verified: quake2 / ref_gl.so / game.so inside the DMG match source byte-for-byte"
+echo "[make-dmg] verified: quake2 / ref_gl.so / game.so / q2ded inside the DMG match source byte-for-byte"
 
 # Fetch, then verify scp didn't corrupt the container either.
 scp $SSH_OPTS -q "$DMG_HOST:$REMOTE/out.dmg" "$OUT"

@@ -20,6 +20,12 @@
 #                           (Apple lipo cannot read the PowerPC members; fuse it
 #                           later with a PowerPC-capable lipo if the sdl12-compat tag moved)
 #
+#   Q2_ARM64_PREBUILT=<dir> engine-only: skip building cmake/SDL2/sdl12-compat and take
+#                           libSDL2-2.0.0.dylib and .sdl12-arm64.dylib (both already
+#                           final, from an earlier run at the same pins) from <dir>.
+#                           Only quake2, q2ded, ref_gl.so and game.so are compiled; this
+#                           links the committed SDL.framework (implies Q2_ARM64_SKIP_FUSE=1).
+#
 # Produces all FOUR shipped Mach-O products, the same set build.sh produces for
 # every other slice: quake2, q2ded, ref_gl.so and baseq2/game.so.
 #
@@ -64,6 +70,13 @@ sha256_ok() { echo "$1  $2" | shasum -a 256 -c - >/dev/null 2>&1; }
 
 mkdir -p "$OUT" "$PREFIX"
 
+if [ -n "${Q2_ARM64_PREBUILT:-}" ]; then
+  test -f "$Q2_ARM64_PREBUILT/libSDL2-2.0.0.dylib" && test -f "$Q2_ARM64_PREBUILT/.sdl12-arm64.dylib" || {
+    echo "build-arm64.sh: $Q2_ARM64_PREBUILT lacks libSDL2-2.0.0.dylib or .sdl12-arm64.dylib" >&2; exit 1; }
+  echo "==> [0-2/4] engine-only: SDL2 and the sdl12 shim come prebuilt from $Q2_ARM64_PREBUILT"
+  SDL2_DYLIB="$Q2_ARM64_PREBUILT/libSDL2-2.0.0.dylib"
+  cp "$Q2_ARM64_PREBUILT/.sdl12-arm64.dylib" "$OUT/.sdl12-arm64.dylib"
+else
 # --- cmake: the system one, else the vendored official macOS build ---------
 if ! command -v cmake >/dev/null 2>&1; then
   CM_TGZ="$VENDOR/cmake-$CMAKE_VER-macos-universal.tar.gz"
@@ -183,6 +196,7 @@ fi
 echo "    SDL.framework members: $("$REPO_ROOT/scripts/macho-archs.sh" "$FW")  (was: $OTHERS + shim)"
 rm -f "$OUT/.sdl-noarm.dylib"
 fi
+fi  # Q2_ARM64_PREBUILT
 
 # --- 3) the engine, all four products ----------------------------------------
 # WITH_CDA / WITH_OGG / WITH_OPENAL are :=-assigned at the top of the Makefile,

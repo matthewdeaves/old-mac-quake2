@@ -88,11 +88,11 @@ echo "sign-bundle"
 IMG="$TMP/img"
 mkdir -p "$IMG/Quake2.app/Contents/MacOS/SDL.framework/Versions/A" "$IMG/baseq2"
 : > "$IMG/Quake2.app/Contents/MacOS/SDL.framework/stray.txt"
-: > "$IMG/Quake2.app/Contents/MacOS/libSDL2.dylib"; : > "$IMG/ref_gl.so"; : > "$IMG/baseq2/game.so"
+: > "$IMG/Quake2.app/Contents/MacOS/libSDL2.dylib"; : > "$IMG/Quake2.app/Contents/MacOS/ref_gl.so"; : > "$IMG/Quake2.app/Contents/MacOS/game.so"; : > "$IMG/Quake2.app/Contents/MacOS/q2ded"
 run 0 "signatures verified" "signs everything when codesign succeeds" "$REPO_ROOT/scripts/sign-bundle.sh" "$IMG"
 [ -f "$IMG/Quake2.app/Contents/MacOS/SDL.framework/Versions/A/Resources/stray.txt" ] && pass "framework root stray is moved under Versions" || fail "stray not moved"
 FAKE_CODESIGN_FAIL_ON="libSDL2.dylib" run 1 "codesign failed on" "a dylib that will not sign is fatal" "$REPO_ROOT/scripts/sign-bundle.sh" "$IMG"
-FAKE_CODESIGN_FAIL_ON="ref_gl.so" run 1 "codesign failed on" "a loose payload that will not sign is fatal" "$REPO_ROOT/scripts/sign-bundle.sh" "$IMG"
+FAKE_CODESIGN_FAIL_ON="ref_gl.so" run 1 "codesign failed on" "a bundled renderer that will not sign is fatal" "$REPO_ROOT/scripts/sign-bundle.sh" "$IMG"
 FAKE_CODESIGN_FAIL_ON="Quake2.app" run 1 "codesign failed on" "an app that will not sign is fatal" "$REPO_ROOT/scripts/sign-bundle.sh" "$IMG"
 
 echo "targets come from the fleet table"
@@ -115,8 +115,9 @@ echo "stage-common / make-dmg"
 BUILD="$TMP/build"; mkdir -p "$BUILD/baseq2"
 : > "$BUILD/quake2"; : > "$BUILD/ref_gl.so"; : > "$BUILD/baseq2/game.so"; : > "$BUILD/q2ded"
 stage_bundle "$BUILD" "$TMP/staged" v9.9 >/dev/null
-[ -f "$TMP/staged/Quake2.app/Contents/Resources/autoexec-ppc750.cfg" ] && [ -f "$TMP/staged/q2ded" ] && [ -f "$TMP/staged/baseq2/game.so" ] \
-	&& pass "stage_bundle lays out the app and the runtime beside it" || fail "stage_bundle layout"
+[ -f "$TMP/staged/Quake2.app/Contents/Resources/autoexec-ppc750.cfg" ] && [ -f "$TMP/staged/Quake2.app/Contents/MacOS/q2ded" ] && [ -f "$TMP/staged/Quake2.app/Contents/MacOS/game.so" ] && [ -f "$TMP/staged/Quake2.app/Contents/MacOS/ref_gl.so" ] \
+	&& [ ! -e "$TMP/staged/ref_gl.so" ] && [ ! -e "$TMP/staged/q2ded" ] && [ ! -e "$TMP/staged/baseq2/game.so" ] \
+	&& pass "stage_bundle puts the renderer, game and server inside the app, nothing loose" || fail "stage_bundle layout"
 grep -q 'oldmac-v9.9' "$TMP/staged/Quake2.app/Contents/Info.plist" && grep -q 'CFBundleVersion' "$TMP/staged/Quake2.app/Contents/Info.plist" \
 	&& pass "stage_bundle stamps the version without PlistBuddy" || fail "version stamp"
 ! grep -q '//' "$TMP/staged/Quake2.app/Contents/Resources/autoexec-ppc750.cfg" && pass "shipped cfgs are comment-stripped" || fail "cfg not stripped"

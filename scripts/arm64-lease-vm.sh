@@ -9,6 +9,8 @@ Q2_ARM64_PREFIX="$HERE/prefix"
 Q2_SOURCE_STAMP_SH="$HERE/vendor/source-stamp.sh"
 Q2_ARM64_SKIP_FUSE=1
 export Q2_ARM64_VENDOR Q2_ARM64_PREFIX Q2_SOURCE_STAMP_SH Q2_ARM64_SKIP_FUSE
+# A bundle made with ARM64_PREBUILT carries the finished SDL2 and shim: build the engine only.
+if [ -d "$Q2_ARM64_VENDOR/prebuilt" ]; then Q2_ARM64_PREBUILT="$Q2_ARM64_VENDOR/prebuilt"; export Q2_ARM64_PREBUILT; fi
 
 [ "$(uname -m)" = arm64 ] || { echo "vm-build: not an Apple Silicon Mac ($(uname -m))" >&2; exit 1; }
 cd "$HERE/src"

@@ -165,6 +165,9 @@ main(int argc, char **argv)
 	 */
 	setvbuf(stdout, NULL, _IOLBF, 0);
 
+	/* Fix the executable's directory before anything can chdir. */
+	(void)Sys_ExeDir();
+
 #if defined(__APPLE__) && (defined(__aarch64__) || defined(__arm64__) || \
                            defined(__x86_64__) || defined(__i386__))
 	OSX_ChdirToBundleParent();

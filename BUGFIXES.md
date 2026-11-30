@@ -4,6 +4,10 @@ Search by ticket or date; entries are newest first.
 Archive: `docs/archive/`.
 Dates added to undated accounts identify their recorded evidence or first Git record, not a newly inferred incident date.
 
+## 2026-11-30 `smoke-quake2-mini-intel` red: the host has no display, so exit 3 (NOT TESTED) read as a failure
+Builds #7-#9 (September) were green because that job then ran the smoke on another Mac; #11 is the first real smoke of the Lion mini. The mini has no monitor: `Desktop is 800x600`, the production config asks for fullscreen 1024x768, SDL says `No video mode large enough`, the game exits within a second, and the shared smoke prints `VERDICT FAIL ... (process seen: no)`. `smoke_verdict` correctly turns that into exit 3 (NOT TESTED; the fanout counts it as SMOKE-SKIP). The single-host Jenkins job only maps exit 1 to UNSTABLE, so 3 shows red. Same log on the host since 2026-09-23.
+Not a Quake2 regression and nothing in this repo to change but a test cell (`tests/test-scripts.sh`, smoke_verdict: 3 / 0 / 1 / 4). The fix is in old-mac-build-host `jenkins/rebuild.sh` (smoke job command): map exit 3 and 9 to exit 1 (UNSTABLE), or give the job `<unstableReturn>` for them. A display dummy plug on the mini would make it testable.
+
 ## #40 #53 #56 #57 #62 GCC14 -mcpu=970 -O2/-O3 register-allocation bug in five files
 Real Tiger G5 crashes (EXC_BAD_ACCESS) in SDLMain.m (r27 reused as a zero literal: SIGBUS in main, #40), filesystem.c (FS_CreatePath strchr with r3 == 1, #53), clientserver.c (Com_Printf: `li r3,0` hoisted above Con_Print(msg), #56), files/pcx.c (LoadPCX drops the filename reload before FS_LoadFile, #57), common/cvar.c (Cvar_SetValue drops `mr r4,r29` before Cvar_Set, #62). `-S` diffs of -mcpu=970 against -mcpu=7400 show the missing register copy in each; the 7400 build is correct; -O0 removes it.
 Fix: `scripts/ppc-cc-wrapper-gcc14.sh` compiles those five files at -O0 (init or print-bound, never benched); SDLMain.m also goes to the ObjC-capable compiler with the Apple runtime flags.

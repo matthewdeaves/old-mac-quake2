@@ -149,6 +149,24 @@ run 1 "DMG_HOST" "make-dmg.sh requires DMG_HOST" env -u DMG_HOST "$REPO_ROOT/scr
 run 2 "usage" "parallel-bench.sh needs legs" "$REPO_ROOT/scripts/parallel-bench.sh"
 run 2 "no reachable legs" "parallel-bench.sh drops unreachable legs" "$REPO_ROOT/scripts/parallel-bench.sh" alpha:1440x900
 
+echo "smoke_verdict (dmg-hooks.sh)"
+# shellcheck source=scripts/dmg-hooks.sh
+. "$REPO_ROOT/scripts/dmg-hooks.sh"
+HOST=nodeA
+printf 'Desktop is 800x600.\nSDL SetVideoMode failed: No video mode large enough for 800x600\n' > "$TMP/novideo.log"
+rc=0; smoke_verdict "$TMP/novideo.log" 1 "" >/dev/null || rc=$?
+[ "$rc" = 3 ] && pass "a host with no fullscreen mode is exit 3 (NOT TESTED, the fanout's SMOKE-SKIP), not a fail" || fail "no-video-mode log gave rc=$rc, want 3"
+for cv in gl_bloom gl_msaa_samples gl_mode gl_customwidth gl_customheight vid_fullscreen vid_desktopfullscreen gl_swapinterval; do
+	printf '"%s" is "1"\n' "$cv"
+done > "$TMP/ok.log"
+rc=0; smoke_verdict "$TMP/ok.log" 0 "" >/dev/null || rc=$?
+[ "$rc" = 0 ] && pass "all eight cvars read back passes" || fail "full read-back gave rc=$rc, want 0"
+rc=0; smoke_verdict "$TMP/ok.log" 1 "" >/dev/null || rc=$?
+[ "$rc" = 1 ] && pass "a shared-smoke failure stays a failure" || fail "rc 1 in gave rc=$rc out"
+grep -v gl_bloom "$TMP/ok.log" > "$TMP/missing.log"
+rc=0; smoke_verdict "$TMP/missing.log" 0 "" >/dev/null || rc=$?
+[ "$rc" = 4 ] && pass "a missing cvar read-back is exit 4" || fail "missing cvar gave rc=$rc, want 4"
+
 echo
 [ "$FAILED" = 0 ] && { echo "all passed"; exit 0; }
 echo "FAILED"; exit 1

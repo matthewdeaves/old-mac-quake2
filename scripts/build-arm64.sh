@@ -2,9 +2,23 @@
 #
 # build-arm64.sh - build the Quake II arm64 (Apple Silicon) slice.
 #
-# RUNS HERE, on the orchestration Mac, NOT on a build mini. This is the one
+# RUNS HERE, on an Apple Silicon Mac (the orchestration Mac, or a leased macOS
+# VM: scripts/arm64-lease.sh), NOT on a build mini. This is the one
 # slice a mini cannot produce: their Xcode 4.6 toolchain predates arm64 by
 # seven years. The other five targets cross-compile on Lion via scripts/build.sh.
+#
+# Offline / leased-VM mode (all optional; scripts/arm64-lease.sh sets them):
+#   Q2_ARM64_VENDOR=<dir>   pre-fetched, sha256-checked SDL2-<ver>.tar.gz,
+#                           sdl12-compat-<tag>.tar.gz and cmake-*-macos-universal.tar.gz;
+#                           nothing is downloaded or cloned when they are there
+#   Q2_ARM64_PREFIX=<dir>   where SDL2/sdl12-compat/cmake are built (default
+#                           ~/.cache/oldmac-q2-arm64; a lease uses /tmp)
+#   Q2_SOURCE_STAMP_SH=<f>  a copy of the pinned source-stamp.sh, for a tree with no
+#                           build-host checkout beside it (no scripts/shared.sh use)
+#   Q2_ARM64_SKIP_FUSE=1    skip step 2: link against the committed SDL.framework's
+#                           arm64 member and leave the fresh shim beside the products
+#                           (Apple lipo cannot read the PowerPC members; fuse it
+#                           later with a PowerPC-capable lipo if the sdl12-compat tag moved)
 #
 # Produces all FOUR shipped Mach-O products, the same set build.sh produces for
 # every other slice: quake2, q2ded, ref_gl.so and baseq2/game.so.
@@ -30,7 +44,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # shellcheck source=/dev/null
-. "$("$(dirname "$0")/shared.sh" --resolve source-stamp.sh)"
+. "${Q2_SOURCE_STAMP_SH:-$("$(dirname "$0")/shared.sh" --resolve source-stamp.sh)}"
 # The exclude list is a PARAMETER of the shared file, supplied per repo.
 # shellcheck source=scripts/source-stamp-excludes.sh
 . "$(dirname "$0")/source-stamp-excludes.sh"
@@ -38,19 +52,30 @@ OUT="$REPO_ROOT/build/arm64"
 VMIN="${Q2_ARM64_MIN:-11.0}"
 PREFIX="${Q2_ARM64_PREFIX:-$HOME/.cache/oldmac-q2-arm64}"
 
-SDL2_VER="${Q2_ARM64_SDL2_VER:-2.32.4}"
-# sha256 of the signed libsdl.org tarball; it equals matthewdeaves/SDL tag
-# retro/arm64-base (upstream release-2.32.4). Bumping SDL2_VER needs this too.
-# SDL#6.
-SDL2_SHA256="${Q2_ARM64_SDL2_SHA256:-f15b478253e1ff6dac62257ded225ff4e7d0c5230204ac3450f1144ee806f934}"
-SDL12_URL="https://github.com/libsdl-org/sdl12-compat.git"
-SDL12_TAG="${Q2_ARM64_SDL12_TAG:-release-1.2.76}"
+# shellcheck source=scripts/arm64-pins.sh
+. "$(dirname "$0")/arm64-pins.sh"
+VENDOR="${Q2_ARM64_VENDOR:-}"
 
-command -v cmake >/dev/null 2>&1 || { echo "build-arm64.sh: needs cmake" >&2; exit 1; }
+# sha256_ok <sha256> <file>: macOS has shasum, not sha256sum.
+sha256_ok() { echo "$1  $2" | shasum -a 256 -c - >/dev/null 2>&1; }
+
 [ "$(uname -m)" = "arm64" ] || {
   echo "build-arm64.sh: needs an Apple Silicon Mac (uname -m says $(uname -m))" >&2; exit 1; }
 
 mkdir -p "$OUT" "$PREFIX"
+
+# --- cmake: the system one, else the vendored official macOS build ---------
+if ! command -v cmake >/dev/null 2>&1; then
+  CM_TGZ="$VENDOR/cmake-$CMAKE_VER-macos-universal.tar.gz"
+  [ -f "$CM_TGZ" ] || { echo "build-arm64.sh: needs cmake (none on PATH, no $CM_TGZ)" >&2; exit 1; }
+  sha256_ok "$CMAKE_SHA256" "$CM_TGZ" || { echo "build-arm64.sh: $CM_TGZ is not sha256 $CMAKE_SHA256" >&2; exit 1; }
+  if [ ! -x "$PREFIX/cmake/CMake.app/Contents/bin/cmake" ]; then
+    rm -rf "$PREFIX/cmake" && mkdir -p "$PREFIX/cmake"
+    tar xzf "$CM_TGZ" -C "$PREFIX/cmake" --strip-components=1
+  fi
+  PATH="$PREFIX/cmake/CMake.app/Contents/bin:$PATH"
+  export PATH
+fi
 
 # --- 0) a real SDL2, from source ---------------------------------------------
 SDL2_WANT="SDL2 $SDL2_VER arm64 $VMIN"
@@ -61,8 +86,12 @@ if [ "$(cat "$PREFIX/.sdl2-built-from" 2>/dev/null)" != "$SDL2_WANT" ]; then
   if [ ! -d "$SRC" ]; then
     mkdir -p "$PREFIX/src"
     TGZ="$PREFIX/src/SDL2-$SDL2_VER.tar.gz"
-    curl -fsSL -o "$TGZ" "https://www.libsdl.org/release/SDL2-$SDL2_VER.tar.gz"
-    echo "$SDL2_SHA256  $TGZ" | shasum -a 256 -c - >/dev/null || {
+    if [ -n "$VENDOR" ] && [ -f "$VENDOR/SDL2-$SDL2_VER.tar.gz" ]; then
+      cp "$VENDOR/SDL2-$SDL2_VER.tar.gz" "$TGZ"
+    else
+      curl -fsSL -o "$TGZ" "$SDL2_URL"
+    fi
+    sha256_ok "$SDL2_SHA256" "$TGZ" || {
       echo "build-arm64.sh: $TGZ is not sha256 $SDL2_SHA256" >&2; rm -f "$TGZ"; exit 1; }
     tar xzf "$TGZ" -C "$PREFIX/src" && rm -f "$TGZ"
   fi
@@ -85,8 +114,15 @@ SDL12_WANT="sdl12-compat $SDL12_TAG arm64 $VMIN"
 if [ "$(cat "$PREFIX/.sdl12-built-from" 2>/dev/null)" != "$SDL12_WANT" ]; then
   echo "==> [1/4] building sdl12-compat $SDL12_TAG (arm64, macOS $VMIN)"
   SRC12="$PREFIX/src/sdl12-compat"
-  [ -d "$SRC12/.git" ] || git clone -q "$SDL12_URL" "$SRC12"
-  ( cd "$SRC12" && git fetch -q --tags && git checkout -q "$SDL12_TAG" )
+  if [ -n "$VENDOR" ] && [ -f "$VENDOR/sdl12-compat-$SDL12_TAG.tar.gz" ]; then
+    sha256_ok "$SDL12_SHA256" "$VENDOR/sdl12-compat-$SDL12_TAG.tar.gz" || {
+      echo "build-arm64.sh: sdl12-compat-$SDL12_TAG.tar.gz is not sha256 $SDL12_SHA256" >&2; exit 1; }
+    rm -rf "$SRC12" && mkdir -p "$SRC12"
+    tar xzf "$VENDOR/sdl12-compat-$SDL12_TAG.tar.gz" -C "$SRC12" --strip-components=1
+  else
+    [ -d "$SRC12/.git" ] || git clone -q "$SDL12_URL" "$SRC12"
+    ( cd "$SRC12" && git fetch -q --tags && git checkout -q "$SDL12_TAG" )
+  fi
   rm -rf "$SRC12/build-arm64"
   cmake -S "$SRC12" -B "$SRC12/build-arm64" \
     -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET="$VMIN" \
@@ -110,7 +146,6 @@ fi
 # already carry an arm64 member. The committed one does; this re-fuses it from
 # the shim just built, so a bumped SDL12_TAG actually takes effect rather than
 # silently linking whatever was committed.
-echo "==> [2/4] staging SDL.framework with a fresh arm64 member"
 FW="$REPO_ROOT/MacOSX/SDL.framework/Versions/A/SDL"
 test -f "$FW" || { echo "build-arm64.sh: no $FW" >&2; exit 1; }
 TMPSHIM="$OUT/.sdl12-arm64.dylib"
@@ -122,6 +157,12 @@ strip -x "$TMPSHIM"
 # cannot codesign arm64, and an unsigned arm64 Mach-O is SIGKILLed on load with
 # no diagnostic. lipo preserves each member's bytes, signature included.
 codesign --force --sign - "$TMPSHIM"
+if [ "${Q2_ARM64_SKIP_FUSE:-0}" = 1 ]; then
+  # The tree stays byte-identical to the commit (the stamp below covers it), and
+  # the engine links against the committed framework's existing arm64 member.
+  echo "==> [2/4] SDL.framework left as committed (Q2_ARM64_SKIP_FUSE=1); fresh shim kept as $TMPSHIM"
+else
+echo "==> [2/4] staging SDL.framework with a fresh arm64 member"
 OTHERS=$("$REPO_ROOT/scripts/macho-archs.sh" "$FW" | tr ' ' '\n' | grep -v '^arm64$' | tr '\n' ' ')
 # Apple's current lipo rejects PPC members. LLVM still preserves their numeric
 # headers while fusing, although it prints their names as unknown(18,subtype).
@@ -141,6 +182,7 @@ fi
 "$LIPO" -create "$OUT/.sdl-noarm.dylib" "$TMPSHIM" -output "$FW"
 echo "    SDL.framework members: $("$REPO_ROOT/scripts/macho-archs.sh" "$FW")  (was: $OTHERS + shim)"
 rm -f "$OUT/.sdl-noarm.dylib"
+fi
 
 # --- 3) the engine, all four products ----------------------------------------
 # WITH_CDA / WITH_OGG / WITH_OPENAL are :=-assigned at the top of the Makefile,

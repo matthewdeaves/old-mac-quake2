@@ -14,6 +14,9 @@ chk $sh_c 'signal\(SIGSEGV, signalhandler\)' "crash handlers unchanged"
 chk yquake2/src/common/misc.c 'volatile sig_atomic_t quitnextframe' "flag is volatile sig_atomic_t"
 chk yquake2/src/backends/unix/main.c 'if \(quitnextframe\)' "unix main loop checks the flag"
 chk yquake2/src/backends/sdl/input.c 'case SDL_QUIT:' "SDL_QUIT is a quit request"
+chk yquake2/src/backends/sdl/input.c 'Cmd_ExecuteText\(EXEC_APPEND, "quit' "SDL_QUIT queues quit through the refresher import table"
+# input.c is linked into ref_gl.so: it must not name the executable's flag (Darwin link error)
+if grep -q quitnextframe "$repo_root/yquake2/src/backends/sdl/input.c"; then echo "  FAIL  ref_gl's input.c references quitnextframe (undefined in ref_gl.so)"; fail=1; else echo "  ok    ref_gl's input.c does not reference the executable's flag"; fi
 # the check must sit inside the while loop, before Qcommon_Frame (runs in every client state)
 if awk '/while \(1\)/{w=1} w&&/quitnextframe/{q=1} w&&/Qcommon_Frame\(/{print (q?"ok":"bad"); exit}' \
   "$repo_root/yquake2/src/backends/unix/main.c" | grep -q ok; then echo "  ok    flag checked before Qcommon_Frame each iteration"; else echo "  FAIL  flag check not ahead of Qcommon_Frame"; fail=1; fi

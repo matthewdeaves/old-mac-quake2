@@ -27,6 +27,12 @@
 #include "header/common.h"
 #include "header/zone.h"
 #include <setjmp.h>
+#include <signal.h>
+
+/* Set by the SIGTERM / SIGINT / SIGHUP handlers (unix signalhandler.c)
+   and by SDL_QUIT. The unix main loop turns it into a normal Com_Quit
+   on the main thread; nothing else is safe to do in a signal handler. */
+volatile sig_atomic_t quitnextframe = 0;
 
 #if defined(__APPLE__) && !defined(DEDICATED_ONLY)
 /*

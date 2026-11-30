@@ -38,7 +38,7 @@ direct `+map base2` looked like it loaded fine.
 
 `ERR_DROP` longjmps back and drops to a full console, which the engine then
 redraws forever (`SCR_UpdateScreen → Con_DrawConsole → CGLFlushDrawable`). The
-process stays alive with pegged CPU and ignores SIGTERM, and there is no crash
+process stays alive with pegged CPU and (before the client SIGTERM fix) ignores SIGTERM, and there is no crash
 log. **Read the flushed log first.** The production launch uses `logfile 1`
 (buffered), so the error never reaches disk; reproduce with `+set logfile 2`
 and, on hazardous machines, `+set vid_fullscreen 0`.

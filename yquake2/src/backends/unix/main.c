@@ -61,6 +61,107 @@
 #include <mach-o/dyld.h>
 #include <limits.h>
 #include <libgen.h>
+#ifndef DEDICATED_ONLY	/* q2ded links no CoreFoundation and is never a Finder-launched app */
+#define OSX_UNTRANSLOCATE 1
+#include <dlfcn.h>
+#include <CoreFoundation/CoreFoundation.h>
+
+/*
+ * Gatekeeper App Translocation (macOS 10.12+): a quarantined .app that Finder
+ * has not moved on its own is run from a random read-only mount,
+ * /private/var/folders/.../AppTranslocation/<uuid>/d/Quake2.app, holding the
+ * .app and nothing else. The DMG ships a Quake2 FOLDER (app + ref_gl.so +
+ * baseq2/), so until the quarantine flag is cleared the chdir below lands in
+ * that mount and neither the renderer nor the paks are found.
+ *
+ * SecTranslocateIsTranslocatedURL / SecTranslocateCreateOriginalPathForURL
+ * (Security.framework, 10.12+) map the mount back to the real location. They
+ * are looked up with dlsym, never linked, so the Lion/i386 slices still build
+ * on SDKs that predate them; on an OS without them dlsym returns NULL, which
+ * is fine because nothing is translocated there. CFErrorRef is spelled void*.
+ *
+ * Writes the original path of `app` into `out` and returns 1 only when `app`
+ * was translocated and resolved.
+ */
+static int
+OSX_Untranslocate(const char *app, char *out, size_t outsz)
+{
+	typedef Boolean (*is_t)(CFURLRef, Boolean *, void *);
+	typedef CFURLRef (*orig_t)(CFURLRef, void *);
+	void *sec;
+	is_t is_translocated;
+	orig_t create_original;
+	CFURLRef url, original;
+	Boolean translocated = false;
+	int ok = 0;
+
+	sec = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_LAZY);
+	if (sec == NULL)
+	{
+		return 0;
+	}
+
+	is_translocated = (is_t)dlsym(sec, "SecTranslocateIsTranslocatedURL");
+	create_original = (orig_t)dlsym(sec, "SecTranslocateCreateOriginalPathForURL");
+	url = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)app, strlen(app), true);
+
+	if (url && is_translocated && create_original &&
+	    is_translocated(url, &translocated, NULL) && translocated)
+	{
+		original = create_original(url, NULL);
+		if (original)
+		{
+			ok = CFURLGetFileSystemRepresentation(original, true, (UInt8 *)out, outsz) ? 1 : 0;
+			CFRelease(original);
+		}
+	}
+
+	if (url)
+	{
+		CFRelease(url);
+	}
+	dlclose(sec);
+	return ok;
+}
+
+/*
+ * Translocated and unresolved: try the other two places a player may keep
+ * the game, else say plainly what to do (a CoreFoundation notice works
+ * before SDL has a window). Returns the directory to use, or NULL.
+ */
+static const char *
+OSX_TranslocationFallback(void)
+{
+	static char cand[PATH_MAX];
+	char probe[PATH_MAX];
+	const char *home = getenv("HOME");
+	struct stat st;
+
+	snprintf(cand, sizeof(cand), "%s/Library/Application Support/Quake2", home ? home : "");
+	snprintf(probe, sizeof(probe), "%s/ref_gl.so", cand);
+	if (stat(probe, &st) == 0)
+	{
+		return cand;
+	}
+
+	snprintf(cand, sizeof(cand), "/Applications/Quake2");
+	snprintf(probe, sizeof(probe), "%s/ref_gl.so", cand);
+	if (stat(probe, &st) == 0)
+	{
+		return cand;
+	}
+
+	printf("Quake II: macOS is running Quake2.app from a temporary copy (App Translocation)\n");
+	CFUserNotificationDisplayNotice(0, kCFUserNotificationStopAlertLevel, NULL, NULL, NULL,
+		CFSTR("Quake II cannot find its game folder"),
+		CFSTR("macOS is running Quake2.app from a temporary read-only copy, so it cannot see "
+		      "ref_gl.so and baseq2 next to it.\n\nDouble-click \"Fix and Install.command\" in "
+		      "the Quake2 folder once, or move the whole Quake2 folder to /Applications with "
+		      "the Finder, then open Quake2.app again."),
+		NULL);
+	return NULL;
+}
+#endif /* !DEDICATED_ONLY */
 
 /*
  * Put the process in the directory that holds the .app bundle.
@@ -126,6 +227,34 @@ OSX_ChdirToBundleParent(void)
 		/* Only move if we really came out of a bundle. */
 		if (strstr(p, ".app") != NULL || strstr(exe, ".app/Contents/MacOS/") != NULL)
 		{
+			/* Translocated: dir is the throwaway mount. Resolve the .app
+			 * (the unit macOS translocates) and use its real parent. The
+			 * loop above overwrote each '/' with '\0', so the component
+			 * right after dir's terminator is the "Quake2.app" name. */
+#ifdef OSX_UNTRANSLOCATE
+			char real[PATH_MAX];
+
+			if (strstr(dir, "/AppTranslocation/") != NULL)
+			{
+				char app[PATH_MAX];
+				const char *fallback;
+
+				snprintf(app, sizeof(app), "%s/%s", dir, dir + strlen(dir) + 1);
+				if (OSX_Untranslocate(app, real, sizeof(real)) && strrchr(real, '/') != NULL)
+				{
+					printf("Quake II: App Translocation, resolved %s\n", real);
+					*strrchr(real, '/') = '\0';
+					dir = real;
+				}
+				else if ((fallback = OSX_TranslocationFallback()) != NULL)
+				{
+					printf("Quake II: App Translocation, using %s\n", fallback);
+					snprintf(real, sizeof(real), "%s", fallback);
+					dir = real;
+				}
+			}
+#endif
+
 			if (chdir(dir) != 0)
 			{
 				printf("Quake II: could not chdir to %s\n", dir);

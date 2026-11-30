@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Ad-hoc code-sign a staged Quake2 image directory: sign-bundle.sh <image-dir>
-# (the dir holding Quake2.app, ref_gl.so, q2ded, baseq2/game.so).
+# (the dir holding Quake2.app; ref_gl.so, game.so and q2ded are inside it).
 set -euo pipefail
 IMG="${1:?usage: $0 <image-dir>}"
 
@@ -21,7 +21,9 @@ if command -v codesign >/dev/null 2>&1; then
 		codesign --force --sign - "$1" >/dev/null || { echo "[sign-bundle] FATAL: codesign failed on $1" >&2; exit 1; }
 	}
 	while IFS= read -r -d '' f; do sign_one "$f"; done \
-	  < <(find "$SAPP" -type f -name '*.dylib' -not -path '*.framework/*' -print0)
+	  < <(find "$SAPP" -type f \( -name '*.dylib' -o -name '*.so' \) -not -path '*.framework/*' -print0)
+	# q2ded is a Mach-O executable inside the bundle: sign it before the app seals it.
+	if [ -f "$SAPP/Contents/MacOS/q2ded" ]; then sign_one "$SAPP/Contents/MacOS/q2ded"; fi
 	for fw in "$SAPP"/Contents/MacOS/*.framework; do
 		[ -d "$fw" ] || continue
 		# Only symlinks and Versions/ may live at a framework root, or codesign
@@ -36,10 +38,6 @@ if command -v codesign >/dev/null 2>&1; then
 		sign_one "$fw"
 	done
 	sign_one "$SAPP"
-	# The loose payload beside the .app is dlopen'd, so it needs signing too.
-	for loose in "$IMG"/ref_gl.so "$IMG"/q2ded "$IMG"/baseq2/game.so; do
-		if [ -f "$loose" ]; then sign_one "$loose"; fi
-	done
 	codesign -v "$SAPP" >/dev/null || {
 		echo "[sign-bundle] FATAL: the .app bundle signature does not validate" >&2; exit 1; }
 	echo "[sign-bundle] signatures verified on the bundle"

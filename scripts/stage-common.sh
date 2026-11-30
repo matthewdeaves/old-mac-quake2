@@ -8,8 +8,11 @@ md5_of() {
 	if command -v md5sum >/dev/null 2>&1; then md5sum "$1" | awk '{print $1}'; else md5 -q "$1"; fi
 }
 
-# stage_bundle BUILD_DIR ROOT VERSION: build ROOT/Quake2.app, ROOT/ref_gl.so,
-# ROOT/q2ded (if built) and ROOT/baseq2/game.so from the fat build in BUILD_DIR.
+# stage_bundle BUILD_DIR ROOT VERSION: build ROOT/Quake2.app from the fat build
+# in BUILD_DIR. ref_gl.so, game.so and q2ded (if built) go INSIDE it, in
+# Contents/MacOS beside the executable, so the app's one signature covers every
+# Mach-O we ship: a loose, quarantined Mach-O outside the app gets its own
+# Gatekeeper check when it is dlopen()ed. ROOT/baseq2/ is left empty, for data.
 stage_bundle() {
 	local build="$1" root="$2" version="$3" app res cfg
 	local bundle="$_STAGE_SCRIPTS/bundle" top="$_STAGE_SCRIPTS/.."
@@ -42,8 +45,8 @@ stage_bundle() {
 		mkdir -p "$res/hd-pak/decals"
 		cp "$top/yquake2/baseq2-extra/decals/"*.tga "$res/hd-pak/decals/"
 	fi
-	# ref_gl.so and baseq2/game.so ship outside the bundle: basedir is the app's parent.
-	cp "$build/ref_gl.so" "$root/"
-	cp "$build/baseq2/game.so" "$root/baseq2/"
-	if [ -f "$build/q2ded" ]; then cp "$build/q2ded" "$root/"; chmod +x "$root/q2ded"; fi
+	# The engine looks for these beside its own executable first (Sys_ExeDir).
+	cp "$build/ref_gl.so" "$app/Contents/MacOS/ref_gl.so"
+	cp "$build/baseq2/game.so" "$app/Contents/MacOS/game.so"
+	if [ -f "$build/q2ded" ]; then cp "$build/q2ded" "$app/Contents/MacOS/q2ded"; chmod +x "$app/Contents/MacOS/q2ded"; fi
 }

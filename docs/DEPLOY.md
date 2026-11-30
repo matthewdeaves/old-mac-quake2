@@ -12,9 +12,7 @@ Target install layout, `/Applications/Quake2/`:
 
 ```
 Quake2.app/                 everything, incl. Contents/Resources/autoexec-*.cfg
-ref_gl.so                   OUTSIDE the bundle, Q2 resolves these via basedir=.
-q2ded
-baseq2/game.so
+Quake2.app/Contents/MacOS/{ref_gl.so,game.so,q2ded}   INSIDE the signed bundle; the engine looks beside its own executable first (Sys_ExeDir)
 baseq2/pak*.pak             the user's own data
 ```
 
@@ -30,7 +28,7 @@ baseq2/pak*.pak             the user's own data
 
 ## DMG install
 
-`deploy-dmg.sh` checks the DMG signature, SDL2 companion and all six slices first, then replaces only the runtime (`Quake2.app`, `ref_gl.so`, `q2ded`, `baseq2/game.so`) and md5-verifies it. The rest of `baseq2/` (paks, `players/`, a user `autoexec.cfg`) is never touched. No rollback copy is kept (fix forward, 2026-09-23); a bad release is replaced by a fixed one. `deploy.sh` updates a dev install the same way.
+`deploy-dmg.sh` checks the DMG signature, SDL2 companion and all six slices first, then replaces only the runtime (`Quake2.app`; an older release's loose `ref_gl.so`, `q2ded` and `baseq2/game.so` are removed) and md5-verifies it. The rest of `baseq2/` (paks, `players/`, a user `autoexec.cfg`) is never touched. No rollback copy is kept (fix forward, 2026-09-23); a bad release is replaced by a fixed one. `deploy.sh` updates a dev install the same way.
 
 `rsync --delete` is scoped to the staged `Quake2.app` bundle. It never sweeps the install root or `baseq2/`, avoiding the historical deletion of player-model directories (crakhor, cyborg, female, male). The canonical cache for those files is `.game-data/baseq2/players/`.
 

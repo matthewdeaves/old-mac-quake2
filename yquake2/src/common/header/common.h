@@ -792,6 +792,7 @@ void SCR_DebugGraph(float value, int color);
 void Sys_Init(void);
 void Sys_UnloadGame(void);
 void *Sys_GetGameAPI(void *parms);
+const char *Sys_ExeDir(void);
 
 char *Sys_ConsoleInput(void);
 void Sys_ConsoleOutput(char *string);

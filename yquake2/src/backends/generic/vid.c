@@ -37,6 +37,7 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <unistd.h>
 
 #include "../../client/header/client.h"
 #include "header/input.h"
@@ -232,10 +233,28 @@ VID_LoadRefresh(char *name)
 
 	Com_Printf("----- refresher initialization -----\n");
 
-	path = Cvar_Get("basedir", ".", CVAR_NOSET)->string;
-	snprintf(fn, MAX_OSPATH, "%s/%s", path, name);
+	/* The renderer ships inside the signed app bundle, beside the executable
+	   (a loose one next to the .app draws its own Gatekeeper prompt). Try that
+	   first, then the old place under basedir. */
+	reflib_library = NULL;
 
-	Sys_LoadLibrary(fn, NULL, &reflib_library);
+	if (Sys_ExeDir() != NULL)
+	{
+		snprintf(fn, MAX_OSPATH, "%s/%s", Sys_ExeDir(), name);
+
+		if (access(fn, R_OK) == 0)
+		{
+			Sys_LoadLibrary(fn, NULL, &reflib_library);
+		}
+	}
+
+	if (reflib_library == NULL)
+	{
+		path = Cvar_Get("basedir", ".", CVAR_NOSET)->string;
+		snprintf(fn, MAX_OSPATH, "%s/%s", path, name);
+
+		Sys_LoadLibrary(fn, NULL, &reflib_library);
+	}
 
 	if (reflib_library == 0)
 	{

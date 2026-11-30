@@ -28,9 +28,9 @@ INSTALL_BIN='/Applications/Quake2/Quake2.app/Contents/MacOS/quake2'
 
 BENCH_DEMO="${BENCH_DEMO:-demo1}"
 
-# ref_gl.so ships OUTSIDE the app bundle, next to the quake2 binary in the
-# same build/DMG-extract directory as BENCH_ARTEFACT (build.sh, make-dmg.sh:
-# both always place them side by side). Declaring it here closes
+# ref_gl.so ships INSIDE the app bundle, next to the quake2 binary in Contents/MacOS
+# (and in the same build/DMG-extract directory as BENCH_ARTEFACT in a build tree:
+# build.sh and make-dmg.sh both place them side by side). Declaring it here closes
 # old-mac-build-host#131: a test-swapped renderer used to read fully VALID
 # because only INSTALL_BIN was ever hashed (qemu#15/QemuMac#19 confounded a
 # re-bench this way). BENCH_ARTEFACT is exported by whoever calls
@@ -42,7 +42,7 @@ if [ -n "${BENCH_ARTEFACT:-}" ]; then
 	# shellcheck disable=SC2034  # read by bench-evidence.sh after sourcing
 	EXTRA_ARTEFACT_LOCAL=("$(dirname "$BENCH_ARTEFACT")/ref_gl.so")
 	# shellcheck disable=SC2034  # read by bench-evidence.sh after sourcing
-	EXTRA_ARTEFACT_REMOTE=('/Applications/Quake2/ref_gl.so')
+	EXTRA_ARTEFACT_REMOTE=('/Applications/Quake2/Quake2.app/Contents/MacOS/ref_gl.so')
 fi
 
 # Resolution is never guessed here, for the same reason as quake3's adapter

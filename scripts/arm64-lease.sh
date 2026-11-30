@@ -26,6 +26,8 @@
 #   ARM64_LEASE_DIR  work dir (default <repo>/build/arm64-lease); big, keep it off /home
 #   ARM64_VM_SSH     ssh words for the VM (default "-p 2222 admin@127.0.0.1": the
 #                    tunnel a lease opens; there is no VM at all outside a lease)
+#   ARM64_PREBUILT   dir with libSDL2-2.0.0.dylib and .sdl12-arm64.dylib from an earlier run at the
+#                    same pins: the lease then compiles the engine only (minutes, not 45+)
 #   ARM64_REF        git ref to export (default HEAD); it must be the commit the
 #                    other five slices were built from, or build-fat.sh refuses to fuse
 #
@@ -73,6 +75,13 @@ cmd_bundle() {
 	fetch_pinned "$SDL12_ARCHIVE_URL" "$SDL12_SHA256" "$cache/sdl12-compat-$SDL12_TAG.tar.gz"
 	fetch_pinned "$CMAKE_URL" "$CMAKE_SHA256" "$cache/cmake-$CMAKE_VER-macos-universal.tar.gz"
 	cp "$cache"/*.tar.gz "$BUNDLE/vendor/"
+	# ARM64_PREBUILT=<dir holding libSDL2-2.0.0.dylib and .sdl12-arm64.dylib>: an engine-only build.
+	if [ -n "${ARM64_PREBUILT:-}" ]; then
+		[ -f "$ARM64_PREBUILT/libSDL2-2.0.0.dylib" ] && [ -f "$ARM64_PREBUILT/.sdl12-arm64.dylib" ] ||
+			die "ARM64_PREBUILT=$ARM64_PREBUILT lacks libSDL2-2.0.0.dylib or .sdl12-arm64.dylib"
+		mkdir -p "$BUNDLE/vendor/prebuilt"
+		cp "$ARM64_PREBUILT/libSDL2-2.0.0.dylib" "$ARM64_PREBUILT/.sdl12-arm64.dylib" "$BUNDLE/vendor/prebuilt/"
+	fi
 	cp "$("$REPO_ROOT/scripts/shared.sh" --resolve source-stamp.sh)" "$BUNDLE/vendor/source-stamp.sh"
 
 	# Leave out exactly what the stamp leaves out, so the stamp of the export is the

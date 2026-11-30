@@ -38,6 +38,10 @@
 #include <sys/shm.h>
 #include <sys/stat.h>
 #include <string.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#include <sys/param.h>
+#endif
 #include <ctype.h>
 #include <sys/wait.h>
 #include <sys/mman.h>
@@ -376,6 +380,62 @@ Sys_UnloadGame(void)
 	game_library = NULL;
 }
 
+#ifdef __APPLE__
+/* PowerPC's 10.3/10.4 SDKs declare the size argument as unsigned long *. */
+#if defined(__ppc__) || defined(__ppc64__)
+typedef unsigned long exesize_t;
+#else
+typedef uint32_t exesize_t;
+#endif
+
+/*
+ * The directory holding the running executable, or NULL when it cannot be
+ * told. Inside Quake2.app this is Contents/MacOS, where ref_gl.so and game.so
+ * live: a Mach-O that sits loose beside the app gets its own Gatekeeper check
+ * when it is dlopen()ed, while one inside the signed bundle is covered by the
+ * bundle's signature. Resolved once, on first use (main() calls it before
+ * anything can change the working directory).
+ */
+const char *
+Sys_ExeDir(void)
+{
+	static char dir[MAXPATHLEN];
+	static int done;
+	char exe[MAXPATHLEN], real[MAXPATHLEN];
+	exesize_t size = sizeof(exe);
+	char *slash;
+
+	if (done)
+	{
+		return dir[0] ? dir : NULL;
+	}
+
+	done = 1;
+
+	if (_NSGetExecutablePath(exe, &size) != 0 || realpath(exe, real) == NULL)
+	{
+		return NULL;
+	}
+
+	slash = strrchr(real, '/');
+
+	if (slash == NULL || slash == real)
+	{
+		return NULL;
+	}
+
+	*slash = '\0';
+	Q_strlcpy(dir, real, sizeof(dir));
+	return dir;
+}
+#else
+const char *
+Sys_ExeDir(void)
+{
+	return NULL;
+}
+#endif
+
 /*
  * Loads the game dll
  */
@@ -413,6 +473,28 @@ Sys_GetGameAPI(void *parms)
 		}
 
 		snprintf(name, MAX_OSPATH, "%s/%s", path, gamename);
+
+		/* The stock game ships inside the signed app bundle, beside the
+		   executable. Prefer it over a loose baseq2/game.so; any other game
+		   directory (a mod the user dropped in) keeps its own game.so. */
+		{
+			const char *exedir = Sys_ExeDir();
+			const char *leaf = strrchr(path, '/');
+
+			leaf = leaf ? leaf + 1 : path;
+
+			if (exedir != NULL && strcmp(leaf, BASEDIRNAME) == 0)
+			{
+				char bundled[MAX_OSPATH];
+
+				snprintf(bundled, MAX_OSPATH, "%s/%s", exedir, gamename);
+
+				if (access(bundled, R_OK) == 0)
+				{
+					Q_strlcpy(name, bundled, MAX_OSPATH);
+				}
+			}
+		}
 
 		/* skip it if it just doesn't exist */
 		fp = fopen(name, "rb");

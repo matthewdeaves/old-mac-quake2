@@ -36,10 +36,8 @@ INSTALL
    backup (or move it to the Trash). Do not merge a new build into it.
 2. Drag the "Quake2" folder from this window onto your Applications folder, so
    you get /Applications/Quake2 with these inside:
-       Quake2.app
-       ref_gl.so
-       q2ded
-       baseq2/        (contains game.so)
+       Quake2.app     (the game: the renderer and game code are inside it)
+       baseq2/        (put your game data here)
        Fix Launch Problems.command
        README.txt, CONTROLS.txt
 3. Add your Quake II data — copy your retail pak files and player models:
@@ -63,11 +61,17 @@ INSTALL
 
 The final layout:
    /Applications/Quake2/Quake2.app
-   /Applications/Quake2/ref_gl.so
-   /Applications/Quake2/q2ded
    /Applications/Quake2/Fix Launch Problems.command
-   /Applications/Quake2/baseq2/game.so
    /Applications/Quake2/baseq2/pak0.pak (+ pak1, pak2, players/, video/)
+
+Nothing else is loose: the renderer (ref_gl.so), the game code (game.so) and the
+dedicated server (q2ded) are all inside Quake2.app, under Contents/MacOS, so the
+app's one signature covers them. Only a mod you add yourself (a folder beside
+baseq2 with its own game.so) is loaded from outside the app.
+
+q2ded is the dedicated server, for hosting a game without playing; you do not
+need it to play. To run it, open Terminal, cd to /Applications/Quake2, and run
+Quake2.app/Contents/MacOS/q2ded +set dedicated 1 +map q2dm1
 
 APPLE SILICON AND MODERN macOS
 ------------------------------
@@ -113,7 +117,7 @@ TROUBLESHOOTING: the game won't open, or can't find its data
 Only possible on macOS 10.12 Sierra or later. It means the files still carry the
 quarantine flag from being downloaded, and macOS either ran Quake2.app from a
 temporary sandboxed copy, so it can't see baseq2/ next to it, or refused
-ref_gl.so or baseq2/game.so. Fix: open the "Quake2" folder, right-click "Fix
+to load part of the game. Fix: open the "Quake2" folder, right-click "Fix
 Launch Problems.command", choose Open once, then try Quake2.app again. Or from
 Terminal, inside that same folder:
     xattr -dr com.apple.quarantine .

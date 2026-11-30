@@ -117,8 +117,8 @@ Download the latest disk image from
 (`Quake2-OldMac-<version>.dmg`), one image runs on Mac OS X 10.3.9 Panther,
 Tiger, Leopard, Lion and modern macOS.
 
-1. Mount the `.dmg` and copy `Quake2.app`, `ref_gl.so`, `q2ded` and the `baseq2/`
-   folder into `/Applications/Quake2/`.
+1. Mount the `.dmg` and copy the `Quake2` folder to `/Applications/` (so you get
+   `/Applications/Quake2/Quake2.app`; the renderer, game code and `q2ded` are inside the app).
 2. **Add your retail data**, drop your own `pak0.pak`, `pak1.pak`, `pak2.pak`
    into `baseq2/`, and copy the whole `players/` folder from your retail
    `baseq2/` (models/skins, without it multiplayer models render invisible).

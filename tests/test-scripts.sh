@@ -152,6 +152,7 @@ run 2 "no reachable legs" "parallel-bench.sh drops unreachable legs" "$REPO_ROOT
 echo "smoke_verdict (dmg-hooks.sh)"
 # shellcheck source=scripts/dmg-hooks.sh
 . "$REPO_ROOT/scripts/dmg-hooks.sh"
+# shellcheck disable=SC2034 # smoke_verdict (sourced above) reads HOST for its messages
 HOST=nodeA
 printf 'Desktop is 800x600.\nSDL SetVideoMode failed: No video mode large enough for 800x600\n' > "$TMP/novideo.log"
 rc=0; smoke_verdict "$TMP/novideo.log" 1 "" >/dev/null || rc=$?

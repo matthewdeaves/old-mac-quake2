@@ -25,8 +25,6 @@
  * =======================================================================
  */
  
-#include <signal.h>
-
 #include "../../refresh/header/local.h"
 #include "../../client/header/keyboard.h"
 #include "../generic/header/input.h"
@@ -38,8 +36,6 @@
 #else
 #include <SDL.h>
 #endif
-
-extern volatile sig_atomic_t quitnextframe;
 
 #define MOUSE_MAX 3000
 #define MOUSE_MIN 40
@@ -326,9 +322,13 @@ IN_GetEvent(SDL_Event *event)
 	switch (event->type)
 	{
 		/* Window close or the SDL 1.2 SIGINT / SIGTERM
-		   parachute: ask the main loop for a normal quit */
+		   parachute: queue a normal quit for the next command
+		   buffer run. This file is linked into ref_gl.so, which
+		   cannot see the executable's quit flag (Darwin's
+		   two-level namespace: an undefined symbol), so it
+		   goes through the engine's import table instead. */
 		case SDL_QUIT:
-			quitnextframe = 1;
+			ri.Cmd_ExecuteText(EXEC_APPEND, "quit\n");
 			break;
 
 		/* The mouse wheel */

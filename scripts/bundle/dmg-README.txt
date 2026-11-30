@@ -33,14 +33,16 @@ Rosetta 2.
 INSTALL
 -------
 1. If /Applications/Quake2 already exists, rename that whole folder as a dated
-   backup. Do not merge a new build into it.
-2. Make a fresh /Applications/Quake2 folder.
-3. Copy EVERYTHING from this disk image into that folder:
+   backup (or move it to the Trash). Do not merge a new build into it.
+2. Drag the "Quake2" folder from this window onto your Applications folder, so
+   you get /Applications/Quake2 with these inside:
        Quake2.app
        ref_gl.so
        q2ded
        baseq2/        (contains game.so)
-4. Add your Quake II data — copy your retail pak files and player models:
+       Fix Launch Problems.command
+       README.txt, CONTROLS.txt
+3. Add your Quake II data — copy your retail pak files and player models:
        /Applications/Quake2/baseq2/pak0.pak           (required — main game data)
        /Applications/Quake2/baseq2/pak1.pak pak2.pak (3.20 point release)
        /Applications/Quake2/baseq2/players/           (REQUIRED for player models
@@ -52,7 +54,7 @@ INSTALL
        /Applications/Quake2/baseq2/video/             (cinematics — optional)
    Retail Quake II is on Steam and GOG. The players/ folder is inside your
    retail baseq2/ directory alongside the pak files.
-5. First launch on macOS 10.12 or later (including Apple Silicon): right-click
+4. First launch on macOS 10.12 or later (including Apple Silicon): right-click
    "Fix Launch Problems.command" inside /Applications/Quake2 and choose Open,
    once (see GATEKEEPER below). It clears the "downloaded from the internet"
    flag on everything in the folder, then you double-click Quake2.app.

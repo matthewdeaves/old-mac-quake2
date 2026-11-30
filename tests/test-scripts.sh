@@ -28,6 +28,7 @@ else
 	cp "$REPO_ROOT/tests/fixtures/macho-archs.sh" "$TMP/shared/macho-archs.sh"
 	cp -R "$REPO_ROOT/scripts/." "$TMP/repo/scripts/"
 	cp -R "$REPO_ROOT/MacOSX" "$REPO_ROOT/shared-scripts.pin" "$TMP/repo/"
+	mkdir -p "$TMP/repo/docs"; cp "$REPO_ROOT/docs/CONTROLS.md" "$TMP/repo/docs/"
 	REPO_ROOT="$TMP/repo"
 	# parallel-bench.sh stamps the commit it runs
 	git -C "$REPO_ROOT" init -q && git -C "$REPO_ROOT" add -A >/dev/null

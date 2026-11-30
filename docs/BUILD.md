@@ -23,7 +23,7 @@ scripts/bench.sh <machine> <demo> <WxH> [runs]   # see docs/BENCH.md
 
 The remote source mirror is `~/oldmac/quake2/`. `rsync --delete` is scoped to that child only. The latest per-target compiler logs live in its `logs/` child, and `build-fat.sh` uses its `fat-stage/` child for lipo input and output.
 
-`build-fat.sh`'s g3/g4/g5/**and x86_64 (`lion`)** legs and the final lipo all stay on the one pinned `BUILD_HOST` by default. `x86-radeon580x`'s Sequoia `ld64` emits `LC_MAIN` where real Lion's 2011 dyld needs `LC_UNIXTHREAD`, a linker-generation gap no compiler flag closes, so a `lion` leg built there segfaults instantly on real Lion (BUGFIXES #45, shipped in a v2.11.0 RC). There is no opt-out: the x86_64 leg always builds on a real Lion host. Issue #41.
+`build-fat.sh`'s g3/g4/g5/**and x86_64 (`lion`)** legs and the final lipo all stay on the one pinned `BUILD_HOST` by default. `x86-radeon580x`'s Sequoia `ld64` emits `LC_MAIN` where real Lion's 2011 dyld needs `LC_UNIXTHREAD`, a linker-generation gap no compiler flag closes, so a `lion` leg built there segfaults instantly on real Lion (BUGFIXES #45, shipped in a v2.11.0 RC). There is no opt-out: the x86_64 leg always builds on a real Lion host.
 
 **Never run two PPC builds on the same mini at once** (ADR 0005). Two builds on different minis are fine.
 
@@ -79,4 +79,4 @@ Do not duplicate: SSH config with legacy crypto and `~/.ssh/id_rsa_tiger`; the c
 
 ## Source stamps
 
-`scripts/source-stamp.sh` is canonical in buildhost. Port-specific exclusions belong in `scripts/source-stamp-excludes.sh`; the shared helper takes that list as an argument. See issue #20.
+`scripts/source-stamp.sh` is canonical in buildhost. Port-specific exclusions belong in `scripts/source-stamp-excludes.sh`; the shared helper takes that list as an argument. 

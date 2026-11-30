@@ -37,7 +37,7 @@
 # silently covers build/ and fires on every bench run.
 # Read by the four call sites listed above, in files shellcheck parses
 # separately, so it cannot see the use. Not an export: the shared file takes
-# the list as an argument. Issue #22.
+# the list as an argument.
 # shellcheck disable=SC2034
 SOURCE_STAMP_EXCLUDES='.git
 *.o

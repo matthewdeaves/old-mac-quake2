@@ -28,7 +28,7 @@
 #                error and prints no warning: the engine starts, the demo
 #                runs, a plausible number comes out, and both legs of the A/B
 #                have silently measured the shipped config. That is how the
-#                2026-06-06 stencil rows came to be believed. See issue #7.
+#                2026-06-06 stencil rows came to be believed.
 #
 #                +set works because Qcommon_Init applies the command-line
 #                early commands a SECOND time, at misc.c:500
@@ -116,7 +116,7 @@ TARGET="${1:?usage: $0 <target> <demo> <WxH> [runs]}"
 # RETRO_BENCH_LOCK names the machine claimed further up the chain, which is what
 # stops the re-exec below recursing. Compare it against the target rather than
 # testing whether it is set: a step that targets a DIFFERENT machine still has
-# to claim that one, and the emptiness test skipped it silently. Issue #19.
+# to claim that one, and the emptiness test skipped it silently.
 # BENCH_NO_LOCK=1 skips the lock, for when the picker itself is what you are
 # debugging. It is not a way to get past a machine someone else is using.
 _PICK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pick-bench-host.sh"

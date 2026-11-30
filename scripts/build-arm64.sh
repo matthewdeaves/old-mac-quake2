@@ -157,7 +157,7 @@ echo "==> [3/4] building quake2, q2ded, ref_gl.so, game.so (arm64, macOS $VMIN)"
 # rest, so the arm64 stamp could never equal the other five and build-fat.sh
 # refused every six-slice build. Measured 2026-08-22: tree at rest 8e643192b2b9,
 # tree with the sed applied 9896723a7cbd, and 9896723a7cbd is exactly what this
-# line recorded. See issue #17.
+# line recorded.
 SRC_STAMP="$(source_stamp_compute "$REPO_ROOT" "$SOURCE_STAMP_EXCLUDES")"
 
 MK="$REPO_ROOT/yquake2/Makefile"
@@ -207,7 +207,7 @@ otool -L "$OUT/release/quake2" | grep -q '@executable_path/SDL.framework/Version
 # transferred file set to hash. It stamps the same local tree the Lion slices
 # stamp, which is why the stamp is defined over the source and not over the
 # transfer. arm64 is the only slice a fat build never rebuilds, so this stamp is
-# the one that actually matters. See issue #17.
+# the one that actually matters.
 # SRC_STAMP was computed before the Makefile sed, not here. Recomputing at this
 # point would hash the reverted-later Makefile and the arm64 binaries this build
 # just wrote into yquake2/release/.

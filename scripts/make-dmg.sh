@@ -30,7 +30,7 @@ VERSION="${1:-$(git rev-parse --short HEAD)}"
 DMG_HOST="${DMG_HOST:?set DMG_HOST to a free Tiger G4 alias (scripts/shared.sh fleet-hosts.sh --os <alias>; scripts/pick-bench-host.sh --status <alias>)}"
 
 # Claim it for the whole packaging run: the same re-exec as bench.sh, compared
-# against the target (issue #19).
+# against the target.
 _PICK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pick-bench-host.sh"
 if [ "${RETRO_BENCH_LOCK:-}" != "$DMG_HOST" ] && [ "${BENCH_NO_LOCK:-0}" != 1 ] && [ -x "$_PICK" ]; then
 	export RETRO_BENCH_LOCK="$DMG_HOST" DMG_HOST
@@ -74,7 +74,7 @@ esac
 
 # ---- stage the disk-image contents (same layout as deploy.sh) ------------
 STAGE=$(mktemp -d -t q2-dmg.XXXXXX)
-# Expanded now so a later reassignment cannot redirect the rm (issue #22).
+# Expanded now so a later reassignment cannot redirect the rm.
 # shellcheck disable=SC2064
 trap "rm -rf '$STAGE'" EXIT
 IMG="$STAGE/img"                       # becomes the .dmg root
@@ -138,18 +138,20 @@ while [ "$attempt" -lt 3 ]; do
       -ov -format UDZO '$REMOTE/out.dmg' && \
     hdiutil verify '$REMOTE/out.dmg' >/dev/null"
 
-  # Mount at a private mountpoint, not /Volumes, so a stale same-name mount
-  # cannot interfere. The file list is hardcoded in the remote script: ssh args
+  # Attach without -mountpoint (Tiger's hdiutil lacks it); the mount point and the
+  # device are read from the attach output and detach goes by device.
+  # The file list is hardcoded in the remote script: ssh args
   # are word-split by the remote shell. Keep it in step with $VERIFY_FILES.
   if ! DMG_SUMS=$(ssh $SSH_OPTS "$DMG_HOST" bash -s "$REMOTE" <<'REMOTE_EOF'
-REM="$1"; MP="$REM/mnt"
-mkdir -p "$MP"
-hdiutil detach "$MP" >/dev/null 2>&1 || true
-hdiutil attach -nobrowse -readonly -mountpoint "$MP" "$REM/out.dmg" >/dev/null 2>&1 || exit 7
+REM="$1"
+OUT=$(hdiutil attach -nobrowse -readonly "$REM/out.dmg" 2>/dev/null) || exit 7
+DEV=$(echo "$OUT" | awk 'NR==1 {print $1}')
+MP=$(echo "$OUT" | sed -n 's|^.*[[:space:]]\(/Volumes/.*\)$|\1|p' | tail -n 1)
+[ -n "$DEV" ] && [ -n "$MP" ] || exit 7
 for f in Quake2.app/Contents/MacOS/quake2 ref_gl.so baseq2/game.so; do
   printf '%s  %s\n' "$(md5 "$MP/$f" 2>/dev/null | awk '{print $NF}')" "$f"
 done
-hdiutil detach "$MP" >/dev/null 2>&1 || hdiutil detach -force "$MP" >/dev/null 2>&1 || true
+hdiutil detach "$DEV" >/dev/null 2>&1 || hdiutil detach -force "$DEV" >/dev/null 2>&1 || true
 REMOTE_EOF
 ); then
     echo "[make-dmg] WARNING: could not mount or hash the image on $DMG_HOST (attempt $attempt)" >&2

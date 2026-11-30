@@ -13,7 +13,7 @@ TARGET="${1:?usage: $0 <alias>}"
 
 # Claim the machine for the whole run by re-exec under the picker (see
 # bench.sh for why a trap here would not do). RETRO_BENCH_LOCK is compared
-# against the target, not tested for emptiness (issue #19); BENCH_NO_LOCK=1
+# against the target, not tested for emptiness; BENCH_NO_LOCK=1
 # skips the claim when debugging the picker itself.
 _PICK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pick-bench-host.sh"
 if [ "${RETRO_BENCH_LOCK:-}" != "$TARGET" ] && [ "${BENCH_NO_LOCK:-0}" != 1 ] && [ -x "$_PICK" ]; then

@@ -27,7 +27,7 @@ fi
 # a line a release deliberately dropped. (#85)
 # shellcheck disable=SC2034  # read by the sourcing deploy-dmg.sh
 REMOTE_POST_STAGE='
-if [ "$HOST" = controller ]; then
+if [ "$HOST" = workstation ]; then
 	C=Quake2.app/Contents/Resources/autoexec-controls.cfg
 	if [ -f "$DEST/$C" ] && [ -f "$C" ]; then
 		grep -vxF -f "$C" "$DEST/$C" > .q2-local-lines 2>/dev/null || true

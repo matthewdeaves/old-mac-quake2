@@ -79,7 +79,7 @@ fi
 # includes <sys/types.h> (found via quakespasm#37; g4/g5 only, since g3
 # doesn't need the extra compiler-header -isystem this works around
 # either — see the g4/g5 blocks below). -nostdinc plus an explicit
-# -isystem list routes around it. Issue #40.
+# -isystem list routes around it.
 # PPC_CC is a wrapper, not the raw compiler: ~/gcc14-ppc has no Objective-C
 # frontend, and SDLMain.m — the client's one .m file — needs the SEPARATE
 # ~/gcc14-ppc-objc toolchain instead. scripts/ppc-cc-wrapper-gcc14.sh
@@ -129,7 +129,7 @@ case "$TARGET" in
     OSX_ARCH="-arch ppc -isysroot $SDK -mmacosx-version-min=$VMIN -mcpu=750 -O3 -fcommon -F../MacOSX -Wl,-w"
     ;;
   g4)
-    # Built against the 10.3.9 SDK at min-10.3, NOT 10.4u/min-10.4 (issue #1).
+    # Built against the 10.3.9 SDK at min-10.3, NOT 10.4u/min-10.4.
     # dyld grades slices by CPU subtype alone — the OS floor plays no part —
     # so a G4 booted on Panther is handed this ppc7400 slice regardless, with
     # no fallback to the min-10.3 ppc750 one. Building it at 10.3 is what makes
@@ -188,7 +188,7 @@ case "$TARGET" in
     #
     # SDK/floor: was pinned to the 10.5 SDK / min-10.5 (ADR 0001, "not a
     # testing gap"). Re-investigated 2026-08-29 at the user's direction
-    # (issue #42) and that pin does not hold up: built clean against the
+    # and that pin does not hold up: built clean against the
     # SAME 10.3.9 SDK the g3/g4 slices already use, with the identical
     # -faltivec / -isystem <gcc-4.0 include> fix g4 needs for r_mesh.c's
     # AltiVec `vector` keyword (see the g4 case above — -faltivec has the
@@ -197,7 +197,7 @@ case "$TARGET" in
     # end on real G5 Tiger hardware (10.4.11): the engine cleared the dyld
     # refusal that blocked every below-10.5 G5 before, ran past cfg loading
     # into sound init — further than this port had ever gotten on a G5
-    # under Tiger. See issue #42 for the one remaining piece: the vendored
+    # under Tiger. BUGFIXES.md has the one remaining piece: the vendored
     # SDL.framework's own ppc970 slice (ADR 0004) still needs its
     # Leopard-only Carbon symbol dealt with before this actually ships.
     CC="$PPC_CC"
@@ -216,7 +216,7 @@ case "$TARGET" in
     # Native x86_64 on Lion. Use clang for modern C support. No -isysroot
     # — let clang use its default (Lion's Xcode 4.6.x SDK).
     #
-    # min-10.6, not 10.7 (issue #5). Same slice-grading argument as the G4
+    # min-10.6, not 10.7. Same slice-grading argument as the G4
     # above: a 64-bit Intel Mac left on Snow Leopard grades to this x86_64
     # slice and has nowhere else to go, so the floor may as well be the
     # oldest the toolchain can emit. Lowering the deployment target only
@@ -278,7 +278,7 @@ echo "[build] sync sources Ubuntu → $BUILD_HOST:$REMOTE_PATH/"
 # The exclude list lives in scripts/source-stamp-excludes.sh and is passed in, not
 # repeated here. The source stamp hashes exactly the set this rsync sends, so the
 # two must not drift: a file this excludes cannot affect the build, and a file it
-# sends must change the stamp. See issue #17.
+# sends must change the stamp.
 ssh $SSH_OPTS "$BUILD_HOST" "mkdir -p '$REMOTE_PATH'"
 # The minis are also install targets: the shared deploy-dmg.sh
 # (old-mac-build-host#96) keeps all its state in ~/oldmac/quake2/deploy/.
@@ -405,4 +405,6 @@ if [ -n "$WANT_SUBTYPE" ]; then
 fi
 
 echo "[build] artifacts:"
-command -v file >/dev/null 2>&1 && file "$REPO_ROOT/build/q2-$TARGET"/* "$REPO_ROOT/build/q2-$TARGET/baseq2"/* 2>/dev/null | sed 's|'"$REPO_ROOT/"'||'  # informational only
+if command -v file >/dev/null 2>&1; then  # informational only
+  file "$REPO_ROOT/build/q2-$TARGET"/* "$REPO_ROOT/build/q2-$TARGET/baseq2"/* 2>/dev/null | sed 's|'"$REPO_ROOT/"'||' || true
+fi

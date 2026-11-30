@@ -15,7 +15,7 @@
 # AltiVec R_LerpVerts rendered monster and viewmodel geometry warped on a Tiger G4
 # and the bench read +4.3% fps, because the broken vertex maths was cheaper than
 # the correct maths. A human caught it by looking. The instrumentation scored it
-# as a win. Issue #26.
+# as a win.
 #
 # WHY A SEPARATE REFERENCE SET, NOT docs/screenshots/
 # ---------------------------------------------------

@@ -117,7 +117,7 @@ echo "[parallel-bench] mode=$LABEL  legs=${ACTIVE_LEGS[*]}  demos=$DEMOS  reses=
 # TERM-grace-KILL on quake2. It ran before anything was claimed, so it did not
 # merely share a busy machine, it terminated the timedemo of whoever held the
 # lock. They got back a short or missing fps line rather than an error, which is
-# the hardest kind of result to notice is wrong. See issue #18.
+# the hardest kind of result to notice is wrong.
 #
 # Deleting it costs nothing. bench.sh:275-277 already runs the same
 # TERM-grace-KILL immediately before every single run, and does it while holding

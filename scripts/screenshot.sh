@@ -59,7 +59,7 @@ TARGET="${1:?usage: $0 <target>}"
 # RETRO_BENCH_LOCK names the machine claimed further up the chain, which is what
 # stops the re-exec below recursing. Compare it against the target rather than
 # testing whether it is set: a step that targets a DIFFERENT machine still has
-# to claim that one, and the emptiness test skipped it silently. Issue #19.
+# to claim that one, and the emptiness test skipped it silently.
 # BENCH_NO_LOCK=1 skips the lock, for when the picker itself is what you are
 # debugging. It is not a way to get past a machine someone else is using.
 _PICK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pick-bench-host.sh"
@@ -90,7 +90,7 @@ HOST="$TARGET"
 
 # Video mode for the capture session. A non-native fullscreen mode SWITCH
 # hard-hangs the whole OS (physical power button only) on an ATI R300-family
-# GPU under Tiger/Leopard (issue #31). So the SAFE path — native same-mode CAPTURE
+# GPU under Tiger/Leopard. So the SAFE path — native same-mode CAPTURE
 # (vid_desktopfullscreen 1), width/height ignored, shots at the panel's
 # native res — is the DEFAULT, and the 1024x768 mode-switch is opt-in, only
 # for machines with a confirmed non-R300 GPU (SS_MODE_SWITCH=1). See ADR 0008 and .
@@ -150,7 +150,7 @@ TMPD=$(mktemp -d)
 # Expanded NOW, not at signal time. The variable is assigned on the line above
 # and never reassigned, so both spellings behave identically here, and baking
 # the literal path in means an rm -rf trap cannot be redirected by a later
-# reassignment. Issue #22.
+# reassignment.
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/q2-launch.sh"
 # shellcheck disable=SC2064
 trap "q2_stop '$HOST' >/dev/null 2>&1 || true; rm -rf '$STAGE_CFG' '$TMPD'" EXIT

@@ -171,8 +171,9 @@ rc=0; smoke_verdict "$TMP/missing.log" 0 "" >/dev/null || rc=$?
 # The Linux Jenkins container has no hdiutil or codesign: the Mac-only preflight must not exist
 # there (it would fail every fan-out deploy with "image would not mount locally"), and the
 # slice check moves to EXPECT_ARCHS in the config.
-mkdir -p "$TMP/nomac"
-rc=0; env -i PATH="$TMP/nomac:/usr/bin:/bin" bash -c "command -v hdiutil >/dev/null && exit 9; . '$REPO_ROOT/scripts/dmg-hooks.sh'; declare -F preflight_local" >/dev/null 2>&1 || rc=$?
+mkdir -p "$TMP/nomac"   # PATH holds only bash, so a Mac's /usr/bin/hdiutil cannot leak in
+ln -sf "$(command -v bash)" "$TMP/nomac/bash"
+rc=0; env -i PATH="$TMP/nomac" "$TMP/nomac/bash" -c "command -v hdiutil >/dev/null && exit 9; . '$REPO_ROOT/scripts/dmg-hooks.sh'; declare -F preflight_local" >/dev/null 2>&1 || rc=$?
 [ "$rc" = 1 ] && pass "without hdiutil the Mac-only preflight_local is not defined" || fail "preflight_local defined without hdiutil/codesign (rc=$rc; 9 = this machine has hdiutil)"
 slices="$(bash -c ". '$REPO_ROOT/scripts/dmg-port.conf'; echo \"\${EXPECT_ARCHS[*]}|\$ARCH_BIN\"")"
 [ "$slices" = "ppc750 ppc7400 ppc970 x86_64 i386 arm64|Quake2.app/Contents/MacOS/quake2" ] && pass "dmg-port.conf names the six slices and the binary for the target-side check" || fail "EXPECT_ARCHS/ARCH_BIN: $slices"

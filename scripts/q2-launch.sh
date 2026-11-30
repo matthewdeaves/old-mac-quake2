@@ -39,16 +39,16 @@ q2_stop () {
   # (seen 2026-09-28). Our policy is TERM, grace,
   # then KILL, except on a 970 (hw.cpusubtype 100), whose Radeon
   # driver can hang the whole OS on a hard kill.
-  if [ "$host" != controller ] &&
+  if [ "$host" != workstation ] &&
      [ "$(ssh $SSH_OPTS "$host" 'sysctl -n hw.cpusubtype 2>/dev/null')" = 100 ]; then
     echo "q2_stop: pid $pid ignored TERM on $host; NOT sending KILL (G5 driver hazard), quit it by hand" >&2; return 1
   fi
   cmd="kill -KILL $pid 2>/dev/null; sleep 2; ! kill -0 $pid 2>/dev/null"
-  if [ "$host" = controller ]; then /bin/sh -c "$cmd"; else ssh $SSH_OPTS "$host" "$cmd"; fi || return 1
+  if [ "$host" = workstation ]; then /bin/sh -c "$cmd"; else ssh $SSH_OPTS "$host" "$cmd"; fi || return 1
   Q2_PID=""
 }
 
 q2_pretidy () {
   local host="$1" cmd='if killall -TERM quake2 2>/dev/null; then sleep 3; fi; true'
-  if [ "$host" = controller ]; then /bin/sh -c "$cmd"; else ssh $SSH_OPTS "$host" "$cmd"; fi
+  if [ "$host" = workstation ]; then /bin/sh -c "$cmd"; else ssh $SSH_OPTS "$host" "$cmd"; fi
 }

@@ -8,6 +8,8 @@
 #
 #   scripts/arm64-lease.sh bundle   # any time, no VM needed: stage the bundle
 #   scripts/arm64-lease.sh run      # during a lease: ship, build, fetch, wipe
+#   scripts/arm64-lease.sh sign DIR # during a lease: ad-hoc sign a staged image dir on the VM
+#                                   # (make-dmg.sh SIGN_CMD="scripts/arm64-lease.sh sign": Linux has no codesign)
 #
 # bundle  exports the committed tree (the source-stamp's own exclude list left out),
 #         pre-fetches the pinned SDL2, sdl12-compat and cmake tarballs
@@ -27,7 +29,7 @@
 #   ARM64_REF        git ref to export (default HEAD); it must be the commit the
 #                    other five slices were built from, or build-fat.sh refuses to fuse
 #
-# Expected: about 10 minutes on a lease (SDL2 and the engine dominate), well
+# Expected: about 10 minutes for run, about 1 for sign on a lease (SDL2 and the engine dominate), well
 # under the 15-minute budget; a failed step still wipes the VM.
 set -euo pipefail
 
@@ -36,6 +38,7 @@ LEASE_DIR="${ARM64_LEASE_DIR:-$REPO_ROOT/build/arm64-lease}"
 BUNDLE="$LEASE_DIR/arm64-bundle"
 RESULT="$LEASE_DIR/arm64"
 VM_DIR=/tmp/q2-arm64-lease
+VM_SIGN_DIR=/tmp/q2-sign-lease
 read -r -a VM_SSH <<<"${ARM64_VM_SSH:--p 2222 admin@127.0.0.1}"
 # The VM is rebuilt from a golden image per lease, so its host key never repeats.
 SSH_VM=(ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15
@@ -106,6 +109,20 @@ cmd_run() {
 	cmd_verify
 }
 
+# Sign a staged image directory (Quake2.app, ref_gl.so, q2ded, baseq2/game.so) in place.
+cmd_sign() {
+	local dir="${1:?usage: $0 sign <image-dir>}"
+	[ -d "$dir/Quake2.app" ] || die "no Quake2.app in $dir"
+	"${SSH_VM[@]}" true 2>/dev/null || die "the VM does not answer (${VM_SSH[*]}): there is no lease right now"
+	trap '"${SSH_VM[@]}" "rm -rf $VM_SIGN_DIR" 2>/dev/null || echo "arm64-lease: WARNING: could not wipe $VM_SIGN_DIR on the VM" >&2' EXIT
+	"${SSH_VM[@]}" "rm -rf $VM_SIGN_DIR && mkdir -p $VM_SIGN_DIR/img"
+	tar -C "$dir" -cf - . | "${SSH_VM[@]}" "tar -xf - -C $VM_SIGN_DIR/img"
+	"${SSH_VM[@]}" "cat > $VM_SIGN_DIR/sign-bundle.sh" < "$REPO_ROOT/scripts/sign-bundle.sh"
+	"${SSH_VM[@]}" "cd $VM_SIGN_DIR && bash sign-bundle.sh img"
+	"${SSH_VM[@]}" "tar -C $VM_SIGN_DIR/img -cf - ." | tar -xf - -C "$dir"
+	echo "arm64-lease: signed $dir on the VM"
+}
+
 # What came back must be arm64 only, in all four products, from the bundle's source.
 cmd_verify() {
 	local f archs
@@ -123,5 +140,6 @@ case "${1:-}" in
 bundle) cmd_bundle ;;
 run) cmd_run ;;
 verify) cmd_verify ;;
-*) sed -n '3,33p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
+sign) shift; cmd_sign "$@" ;;
+*) sed -n '3,36p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

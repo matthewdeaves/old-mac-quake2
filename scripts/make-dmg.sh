@@ -9,6 +9,8 @@
 # env: DMG_HOST  REQUIRED. The Mac that runs hdiutil: a free Tiger 10.4 G4,
 #               never Lion (its UDIF will not mount on Panther) nor the G3
 #               (flaky hardware flipped a byte once); docs/adr/0005.
+#      SIGN_CMD  Signer for the staged image dir (default scripts/sign-bundle.sh, which
+#               needs codesign); e.g. "scripts/arm64-lease.sh sign" on a Linux controller.
 #      Q2_BUILD_DIR  Verified fat-runtime directory to package instead of
 #               build/q2-fat (a documented config-only package); it must
 #               contain quake2, ref_gl.so, baseq2/game.so and q2ded.
@@ -119,7 +121,10 @@ esac
 VERIFY_FILES="Quake2.app/Contents/MacOS/quake2 ref_gl.so baseq2/game.so"
 # Ad-hoc code-sign the staged bundle before SRC_SUMS, so the byte verification
 # hashes what ships (and not on DMG_HOST: a Tiger G4 has no codesign).
-"$REPO_ROOT/scripts/sign-bundle.sh" "$IMG"
+# SIGN_CMD names another signer when this controller has no codesign: a Linux one
+# signs through the leased Apple Silicon VM (scripts/arm64-lease.sh sign).
+read -r -a SIGN_WORDS <<<"${SIGN_CMD:-$REPO_ROOT/scripts/sign-bundle.sh}"
+"${SIGN_WORDS[@]}" "$IMG"
 
 SRC_SUMS=$(cd "$IMG" && for f in $VERIFY_FILES; do \
              printf '%s  %s\n' "$(md5_of "$f")" "$f"; done)

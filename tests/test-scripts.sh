@@ -185,6 +185,8 @@ rc=0; out="$(ARM64_LEASE_DIR="$TMP/lease" ARM64_VM_SSH="-p 1 nobody@127.0.0.1" "
 case "$out" in *"no lease right now"*) [ "$rc" = 1 ] && pass "arm64-lease run with no lease stops with exit 1 and says so" || fail "arm64-lease run rc=$rc";; *) fail "arm64-lease run did not report 'no lease': $out";; esac
 rc=0; out="$(ARM64_LEASE_DIR="$TMP/none" "$REPO_ROOT/scripts/arm64-lease.sh" run 2>&1)" || rc=$?
 case "$out" in *"no bundle"*) pass "arm64-lease run without a bundle says to run bundle first";; *) fail "arm64-lease run without bundle: $out";; esac
+rc=0; out="$(ARM64_LEASE_DIR="$TMP/none" "$REPO_ROOT/scripts/arm64-lease.sh" sign "$TMP/none" 2>&1)" || rc=$?
+case "$out" in *"no Quake2.app"*) pass "arm64-lease sign refuses a directory with no Quake2.app";; *) fail "arm64-lease sign without app: $out";; esac
 
 echo
 [ "$FAILED" = 0 ] && { echo "all passed"; exit 0; }

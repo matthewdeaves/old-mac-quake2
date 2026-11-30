@@ -85,7 +85,10 @@ The arm64 slice builds only on an Apple Silicon Mac with Xcode, a leased macOS V
 scripts/arm64-lease.sh bundle   # any time: source export + pinned SDL2, sdl12-compat, cmake tarballs + manifest
 scripts/arm64-lease.sh run      # during a lease only: ship, build offline, fetch the slice, wipe the VM (about 10 min)
 cp -R "$ARM64_LEASE_DIR/arm64/release" build/arm64/ && Q2_FUSE_ONLY=1 scripts/build-fat.sh
+SIGN_CMD="scripts/arm64-lease.sh sign" DMG_HOST=<a free Tiger G4> scripts/make-dmg.sh <version>   # still inside the lease: Linux has no codesign
 ```
+
+Check the pickers for the build mini and the Tiger G4 before the lease opens: both steps after `run` happen inside the 60-minute window. `make-dmg.sh` can take `Q2_BUILD_DIR` (a verified fat directory) to package slices built from an earlier commit than the scripts running it, as long as `scripts/bundle/` and the engine are unchanged.
 
 `ARM64_LEASE_DIR` is the work directory (default `build/arm64-lease`); `ARM64_VM_SSH` overrides the ssh words (default the lease tunnel on the loopback, port 2222). The VM build leaves `MacOSX/SDL.framework` as committed (`Q2_ARM64_SKIP_FUSE=1`): Apple's `lipo` cannot read the PowerPC members, so refresh the framework's arm64 member with a PowerPC-capable `lipo` only when the sdl12-compat tag in `scripts/arm64-pins.sh` moves.
 

@@ -14,7 +14,7 @@
 # dyld picks the right slice per host CPU subtype, so the same Quake2.app
 # bundle runs on G3 Panther, G4 Tiger, G5 Leopard, Intel and Apple Silicon.
 #
-# usage: scripts/build-fat.sh
+# usage: scripts/build-fat.sh   (Q2_FUSE_ONLY=1: skip the five sub-builds, fuse what exists)
 # pre:   an Intel mini reachable; SDKs installed (10.3.9 + 10.4u + 10.5 + Lion default)
 # post:  build/q2-{g3,g4,g5,lion,i386,fat} all present; fat is the deliverable
 #
@@ -82,6 +82,12 @@ LION_HOST="$BUILD_HOST"
 # even with the flock the sub-builds would only ever run one at a time.
 # Running them as separate scripts.sh g3/g4/lion calls keeps the output
 # log straightforward and lets a failure surface immediately.
+# Q2_FUSE_ONLY=1 reuses the five build/q2-<arch> trees already built (a release
+# whose arm64 slice came later from scripts/arm64-lease.sh); the stamp gate below
+# still refuses any tree not built from this exact source.
+if [ "${Q2_FUSE_ONLY:-0}" = 1 ]; then
+  echo "[build-fat] Q2_FUSE_ONLY=1: reusing the existing build/q2-<arch> trees"
+else
 echo "[build-fat] sub-build 1/5: g3"
 scripts/build.sh g3
 echo "[build-fat] sub-build 2/5: g4"
@@ -92,6 +98,7 @@ echo "[build-fat] sub-build 4/5: lion (on $LION_HOST)"
 BUILD_HOST="$LION_HOST" scripts/build.sh lion
 echo "[build-fat] sub-build 5/5: i386"
 scripts/build.sh i386
+fi
 
 # All five cross-built slices present?
 for arch in g3 g4 g5 lion i386; do

@@ -77,6 +77,18 @@ See `docs/DEPLOY.md`.
 
 Do not duplicate: SSH config with legacy crypto and `~/.ssh/id_rsa_tiger`; the cross-build toolchain on the minis; the vendored prerequisites in `~/quakespasm/prereqs/` (Xcode 3.2.6, Xcode 2.5, SDL 1.2.15 sources, ~5 GB); `host-bin/qsreboot.sh`, already on every bench Mac and the reboot-recovery path for Q2 crashes too.
 
+## Apple Silicon lease
+
+The arm64 slice builds only on an Apple Silicon Mac with Xcode, a leased macOS VM that is wiped afterwards, builds only under `/tmp`, and may have no internet. From the Linux controller, with the five other slices already built from the same commit (the source stamp is content-addressed, so any non-excluded file changed since, docs included, forces them to rebuild):
+
+```sh
+scripts/arm64-lease.sh bundle   # any time: source export + pinned SDL2, sdl12-compat, cmake tarballs + manifest
+scripts/arm64-lease.sh run      # during a lease only: ship, build offline, fetch the slice, wipe the VM (about 10 min)
+cp -R "$ARM64_LEASE_DIR/arm64/release" build/arm64/ && Q2_FUSE_ONLY=1 scripts/build-fat.sh
+```
+
+`ARM64_LEASE_DIR` is the work directory (default `build/arm64-lease`); `ARM64_VM_SSH` overrides the ssh words (default the lease tunnel on the loopback, port 2222). The VM build leaves `MacOSX/SDL.framework` as committed (`Q2_ARM64_SKIP_FUSE=1`): Apple's `lipo` cannot read the PowerPC members, so refresh the framework's arm64 member with a PowerPC-capable `lipo` only when the sdl12-compat tag in `scripts/arm64-pins.sh` moves.
+
 ## Source stamps
 
 `scripts/source-stamp.sh` is canonical in buildhost. Port-specific exclusions belong in `scripts/source-stamp-excludes.sh`; the shared helper takes that list as an argument. 

@@ -7,7 +7,7 @@ the way they do: `docs/adr/`.
 |---|---|
 | `shared.sh <name>.sh` / `pick-bench-host.sh` | run the pinned shared script (`pick-build-host.sh` etc.) from old-mac-build-host; `pick-bench-host.sh` is a path-stable stub |
 | `build.sh <g3\|g4\|g5\|lion>` | one slice. Wipes its output dir, `make clean`s remotely, then **asserts and re-stamps the cpusubtype**. ADR 0001, ADR 0006 |
-| `build-fat.sh` | g3→g4→g5→lion sequentially on ONE pinned host, then `lipo`. The only supported way to produce `build/q2-fat` |
+| `build-fat.sh` | g3→g4→g5→lion sequentially on ONE pinned host, then `lipo`. The only supported way to produce `build/q2-fat` (`Q2_FUSE_ONLY=1` reuses the five built trees to fuse a late arm64 slice) |
 | `deploy.sh <machine>` | dev install: ships the fat `Quake2.app` plus the loose `ref_gl.so` / `q2ded` / `baseq2/game.so`; md5-verifies what landed. Releases go through the DMG scripts below |
 | `stage-common.sh`, `ssh-opts.sh` | sourced by those and the other scripts: the one staging layout (`deploy.sh` and `make-dmg.sh` share it) and the one ssh option list |
 | `make-dmg.sh` | stages the image, runs `hdiutil create -format UDZO` on a **Tiger** box, then mounts the result and md5s every binary inside it against source. ADR 0005, ADR 0006 |
@@ -16,6 +16,8 @@ the way they do: `docs/adr/`.
 | `bench.sh <machine> <demo> <WxH> [runs]` | timedemo harness. Rejects a malformed resolution; refuses a non-native fullscreen on an rv351 host; TERM-sleep-KILL always |
 | `parallel-bench.sh` | fleet grid over the aliases you pass (one per machine) |
 | `join-smoke.sh <machine> <addr:port> [name]` | joins a live server from the installed client and holds the connection |
+| `build-arm64.sh` | the arm64 slice, on an Apple Silicon Mac only (needs Xcode). Offline mode via `Q2_ARM64_VENDOR`, versions and hashes in `arm64-pins.sh` |
+| `arm64-lease.sh bundle\|run` | arm64 on a leased macOS VM from the Linux controller: `bundle` stages source plus pinned tarballs, `run` ships it, builds under `/tmp`, fetches the slice, wipes the VM. `arm64-lease-vm.sh` is the half that runs there. `docs/BUILD.md`, Apple Silicon lease |
 | `macho-archs.sh FILE` | path-stable shim onto the pinned shared `macho-archs.sh`: prints the Mach-O slice names from the header bytes (`ppc750 ppc7400 ... arm64`), no `otool` needed; unknown slices print `cpuN/M`. Callers run it as a command, never `source` it |
 | `bench-adapter.sh` | port adapter for the shared bench-evidence contract; wraps `bench.sh` |
 | `q2-launch.sh` | start/stop engines under supervision; never a bare `&` |

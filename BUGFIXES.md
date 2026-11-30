@@ -4,6 +4,9 @@ Search by ticket or date; entries are newest first.
 Archive: `docs/archive/`.
 Dates added to undated accounts identify their recorded evidence or first Git record, not a newly inferred incident date.
 
+## 2026-11-30 build.sh needed otool, so no Linux controller could build a PowerPC slice
+The cpusubtype stamp check called `otool -h`, which only a Mac has; the Linux build container died with `otool: command not found` after the first slice compiled. It now reads the 12 header bytes (magic feedface, cputype 18, subtype) with dd and od, the same bytes macho-archs.sh reads. Found building the v2.16.0 candidate from the Linux controller.
+
 ## 2026-11-30 informational file(1) summaries guarded
 build.sh and build-fat.sh printed `file` output under `set -euo pipefail`; a host without file(1) aborted the build after it had succeeded. Both calls run only when `command -v file` finds it (the slice check is lipo/macho-archs, not file).
 

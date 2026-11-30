@@ -379,11 +379,16 @@ case "$TARGET" in
   *)    WANT_SUBTYPE=""                     ;;   # x86_64 needs no coaxing
 esac
 if [ -n "$WANT_SUBTYPE" ]; then
-  # Current Apple lipo no longer recognizes thin big-endian Mach-O files.
-  # otool still decodes their header; require an actual thin PPC header before
-  # writing offset 8, and compare numeric subtypes rather than display names.
+  # Current Apple lipo no longer recognizes thin big-endian Mach-O files, and
+  # a Linux controller has no otool. Read the 12 header bytes directly: require
+  # an actual thin PPC header (magic feedface, cputype 18) before writing
+  # offset 8, and compare numeric subtypes rather than display names.
   ppc_subtype() {
-    otool -h "$1" | awk '$1 == "0xfeedface" && $2 == 18 { print $3 }'
+    local h
+    h=$(dd if="$1" bs=1 count=12 2>/dev/null | od -An -tx1 | tr -d ' \n')
+    case "$h" in
+      feedface00000012????????) echo $((16#${h#feedface00000012})) ;;
+    esac
   }
   for art in quake2 q2ded ref_gl.so baseq2/game.so; do
     BIN="$REPO_ROOT/build/q2-$TARGET/$art"

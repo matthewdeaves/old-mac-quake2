@@ -20,6 +20,9 @@
 # tree moved depending on whether an arm64 build had run. Build output must never
 # be part of "what the source is".
 #
+# dist/ is make-dmg.sh's OUTPUT directory (gitignored, tracked by nothing): a packaged DMG
+# landing there must not move the stamp of the source it was built from.
+#
 # .claude/ is Claude Code session state, not source: commands and skills under
 # it ARE git-tracked, but scheduled_tasks.lock and settings.local.json are
 # gitignored (.gitignore) and live inside $REPO_ROOT, so source_stamp_compute
@@ -43,6 +46,7 @@ SOURCE_STAMP_EXCLUDES='.git
 *.o
 *.d
 build/
+dist/
 benchmarks/
 prereqs/
 logs/

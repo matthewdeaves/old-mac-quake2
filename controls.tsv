@@ -1,0 +1,23 @@
+# Required default controls for Quake II, checked on every release DMG by
+# scripts/check-controls.sh (old-mac-build-host docs/controls-gate.md).
+# The bundle's layer is Resources/autoexec-controls.cfg (WASD, arrows, jump,
+# crouch, CTRL fire, wheel, mouse look), applied on top of the base layer
+# that comes from the player's own pak0.pak default.cfg (MOUSE1 fire, ESC menu,
+# TAB inventory, T chat, 1-0 weapons). The gate checks what the bundle itself
+# guarantees; docs/CONTROLS.md is the full human record.
+@engine	quake2
+@dir	Resources
+@order	autoexec-controls.cfg autoexec-*.cfg
+# type	action	keys	commands/constraint
+bind	move forward	w,uparrow	+forward
+bind	move back	s,downarrow	+back
+bind	strafe left	a,leftarrow	+moveleft
+bind	strafe right	d,rightarrow	+moveright
+bind	jump	space	+moveup
+bind	crouch	c	+movedown
+bind	fire	ctrl	+attack
+bind	next weapon	mwheelup	weapnext
+bind	previous weapon	mwheeldown	weapprev
+bind	team chat	y	messagemode2
+cvar	mouse look on	freelook	=1	0
+cvar	mouse not inverted	m_pitch	>0	0.022

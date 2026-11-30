@@ -199,6 +199,14 @@ LCL_DMG_MD5=$(md5_of "$OUT")
   echo "[make-dmg] FATAL: scp corrupted $OUT ($RMT_DMG_MD5 != $LCL_DMG_MD5)" >&2; exit 1; }
 ssh $SSH_OPTS "$DMG_HOST" "rm -rf '$REMOTE'" 2>/dev/null || true
 
+# Controls gate: the DMG must ship working keyboard and mouse defaults
+# (old-mac-build-host docs/controls-gate.md). Skipped with a note only while the
+# pinned shared scripts predate check-controls.sh; a pin bump makes it fatal.
+if scripts/shared.sh --resolve check-controls.sh >/dev/null 2>&1; then
+  "$(dirname "$0")/check-controls.sh" "$OUT" || { echo "[make-dmg] FATAL: controls gate failed for $OUT" >&2; exit 1; }
+else
+  echo "[make-dmg] note: pinned shared scripts predate check-controls.sh; controls gate skipped" >&2
+fi
 echo "[make-dmg] OK — $OUT (contents verified byte-identical to source)"
 ls -lh "$OUT"
 

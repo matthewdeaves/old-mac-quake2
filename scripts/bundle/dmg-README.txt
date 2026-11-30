@@ -1,6 +1,10 @@
 Quake II — Old-Mac fat build (@VERSION@)
 =======================================
 
+On macOS 10.12+ (incl. Apple Silicon), if the game can't find its data or won't
+open, double-click "Fix and Install.command" once (it clears the download
+quarantine flag on the installed folder, then launches the game).
+
 A yquake2 5.11 fork tuned to look as good as possible while staying playable
 on retro Macs from 1999 to today. ONE universal binary carrying SIX code
 slices; the right slice and the right per-machine visual/perf config are both
@@ -87,6 +91,15 @@ replacement then fails page validation and is killed at load with
 "CODESIGNING / Invalid Page". Rename the existing /Applications/Quake2 folder
 as a backup, create a fresh /Applications/Quake2, then copy the new
 ones in. Your pak files and saves are untouched either way.
+
+DEFAULT CONTROLS
+----------------
+Move W A S D, or the arrow keys (up/down move, left/right strafe). Mouse look is
+on and not inverted; MOUSE1 or CTRL fires; SPACE jumps; C crouches; SHIFT
+walks/runs. Weapons 1-0, / or the mouse wheel for next/previous; TAB inventory,
+ENTER use item, [ and ] cycle items, BACKSPACE drop; T chat, Y team chat;
+F1 help computer; ESC menu; F5 / F9 quick save / load; F12 screenshot.
+(The full table is docs/CONTROLS.md in the project repo.)
 
 PER-MACHINE CONFIG
 ------------------

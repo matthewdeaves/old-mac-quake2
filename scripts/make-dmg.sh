@@ -95,10 +95,8 @@ esac
 # A manual (browser-downloaded) install never runs deploy-dmg.sh, so the bundle
 # stays quarantined and Gatekeeper blocks it (issues #34/#35). Ship the same
 # canonical script and a launcher that runs it from wherever the files landed.
-cp "$("$REPO_ROOT/scripts/shared.sh" --resolve clear-launch-quarantine.sh)" "$IMG/"
-chmod +x "$IMG/clear-launch-quarantine.sh"
-cp "$REPO_ROOT/scripts/bundle/dmg-launcher.command" "$IMG/Fix and Install.command"
-chmod +x "$IMG/Fix and Install.command"
+cp "$REPO_ROOT/scripts/bundle/Fix-Launch-Problems.command" "$IMG/Fix Launch Problems.command"
+chmod +x "$IMG/Fix Launch Problems.command"
 
 # User-facing README inside the image.
 sed "s/@VERSION@/$VERSION/" "$REPO_ROOT/scripts/bundle/dmg-README.txt" > "$IMG/README.txt"

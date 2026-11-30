@@ -61,6 +61,8 @@
 #include <mach-o/dyld.h>
 #include <limits.h>
 #include <libgen.h>
+#ifndef DEDICATED_ONLY	/* q2ded links no CoreFoundation and is never a Finder-launched app */
+#define OSX_UNTRANSLOCATE 1
 #include <dlfcn.h>
 #include <CoreFoundation/CoreFoundation.h>
 
@@ -159,6 +161,7 @@ OSX_TranslocationFallback(void)
 		NULL);
 	return NULL;
 }
+#endif /* !DEDICATED_ONLY */
 
 /*
  * Put the process in the directory that holds the .app bundle.
@@ -228,6 +231,7 @@ OSX_ChdirToBundleParent(void)
 			 * (the unit macOS translocates) and use its real parent. The
 			 * loop above overwrote each '/' with '\0', so the component
 			 * right after dir's terminator is the "Quake2.app" name. */
+#ifdef OSX_UNTRANSLOCATE
 			char real[PATH_MAX];
 
 			if (strstr(dir, "/AppTranslocation/") != NULL)
@@ -249,6 +253,7 @@ OSX_ChdirToBundleParent(void)
 					dir = real;
 				}
 			}
+#endif
 
 			if (chdir(dir) != 0)
 			{

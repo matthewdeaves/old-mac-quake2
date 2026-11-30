@@ -222,7 +222,7 @@ if [ "$HAVE_ARM64" = 1 ]; then
 fi
 
 echo "[build-fat] sanity:"
-file "$REPO_ROOT/build/q2-fat"/* "$REPO_ROOT/build/q2-fat/baseq2"/* 2>/dev/null | sed "s|$REPO_ROOT/||"
+command -v file >/dev/null 2>&1 && file "$REPO_ROOT/build/q2-fat"/* "$REPO_ROOT/build/q2-fat/baseq2"/* 2>/dev/null | sed "s|$REPO_ROOT/||"  # informational only
 
 # Gate every product on carrying the same member set, compared as a SET rather
 # than as an ordered string: lipo lists members in the order they were fused,

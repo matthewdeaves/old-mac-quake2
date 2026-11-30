@@ -4,6 +4,9 @@ Search by ticket or date; entries are newest first.
 Archive: `docs/archive/`.
 Dates added to undated accounts identify their recorded evidence or first Git record, not a newly inferred incident date.
 
+## 2026-11-30 informational file(1) summaries guarded
+build.sh and build-fat.sh printed `file` output under `set -euo pipefail`; a host without file(1) aborted the build after it had succeeded. Both calls run only when `command -v file` finds it (the slice check is lipo/macho-archs, not file).
+
 ## 2026-11-30 `smoke-quake2-mini-intel` red: the host has no display, so exit 3 (NOT TESTED) read as a failure
 Builds #7-#9 (September) were green because that job then ran the smoke on another Mac; #11 is the first real smoke of the Lion mini. The mini has no monitor: `Desktop is 800x600`, the production config asks for fullscreen 1024x768, SDL says `No video mode large enough`, the game exits within a second, and the shared smoke prints `VERDICT FAIL ... (process seen: no)`. `smoke_verdict` correctly turns that into exit 3 (NOT TESTED; the fanout counts it as SMOKE-SKIP). The single-host Jenkins job only maps exit 1 to UNSTABLE, so 3 shows red. Same log on the host since 2026-09-23.
 Not a Quake2 regression and nothing in this repo to change but a test cell (`tests/test-scripts.sh`, smoke_verdict: 3 / 0 / 1 / 4). The fix is in old-mac-build-host `jenkins/rebuild.sh` (smoke job command): map exit 3 and 9 to exit 1 (UNSTABLE), or give the job `<unstableReturn>` for them. A display dummy plug on the mini would make it testable.

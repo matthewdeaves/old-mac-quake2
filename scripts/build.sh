@@ -405,4 +405,4 @@ if [ -n "$WANT_SUBTYPE" ]; then
 fi
 
 echo "[build] artifacts:"
-file "$REPO_ROOT/build/q2-$TARGET"/* "$REPO_ROOT/build/q2-$TARGET/baseq2"/* 2>/dev/null | sed 's|'"$REPO_ROOT/"'||'
+command -v file >/dev/null 2>&1 && file "$REPO_ROOT/build/q2-$TARGET"/* "$REPO_ROOT/build/q2-$TARGET/baseq2"/* 2>/dev/null | sed 's|'"$REPO_ROOT/"'||'  # informational only

@@ -101,6 +101,19 @@ else
   PPC_GCC14_INCLUDE=""
 fi
 
+# Intel slices: Xcode 4.6.3's clang 4.2 and ld64-136 against the real MacOSX10.10.sdk on the
+# build mini, so each slice carries an honest version load command (sdk 10.10) for Developer ID
+# notarisation; the floors (VMIN) are unchanged. $HOME is the build host's: OSX_ARCH reaches the
+# remote shell inside double quotes, which expands it. INTEL_SDK_PREP runs there before make and
+# writes a shadow NSObjCRuntime.h (found first via -I, outside the SDK): clang 4.2 cannot parse
+# the 10.10 Foundation headers (NS_RETURNS_INNER_POINTER on @property, an ARC-only macro; this
+# code is not ARC). BUGFIXES.md "Notarisation: Intel slices against the 10.10 SDK".
+# shellcheck disable=SC2016
+INTEL_SYSROOT='-isysroot $HOME/local/sdks/MacOSX10.10.sdk -I$HOME/oldmac/quake2-sdk1010-ovl'
+INTEL_CC=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang
+# shellcheck disable=SC2016
+INTEL_SDK_PREP='mkdir -p "$HOME/oldmac/quake2-sdk1010-ovl/Foundation" && sed "s/^\(#define NS_RETURNS_INNER_POINTER\).*/\1/" "$HOME/local/sdks/MacOSX10.10.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h" > "$HOME/oldmac/quake2-sdk1010-ovl/Foundation/NSObjCRuntime.h"'
+SDK_PREP=""
 case "$TARGET" in
   g3)
     CC="$PPC_CC"
@@ -213,8 +226,7 @@ case "$TARGET" in
     OSX_ARCH="-arch ppc -isysroot $SDK -mmacosx-version-min=$VMIN -mcpu=970 -faltivec -maltivec -mabi=altivec -O3 -fcommon -DQ2_ARCH_PPC970 $GCC_ALTIVEC_INC -F../MacOSX -Wl,-w"
     ;;
   lion)
-    # Native x86_64 on Lion. Use clang for modern C support. No -isysroot
-    # — let clang use its default (Lion's Xcode 4.6.x SDK).
+    # Native x86_64 on Lion, against the real MacOSX10.10.sdk (see INTEL_* above).
     #
     # min-10.6, not 10.7. Same slice-grading argument as the G4
     # above: a 64-bit Intel Mac left on Snow Leopard grades to this x86_64
@@ -223,9 +235,10 @@ case "$TARGET" in
     # weakens what the linker may assume about the host — the Lion SDK
     # still supplies the headers — and this engine is plain C with no
     # libc++ dependency, so there is nothing here that needs 10.7.
-    CC=/usr/bin/clang
+    CC="$INTEL_CC"
     VMIN=10.6
-    OSX_ARCH="-arch x86_64 -mmacosx-version-min=$VMIN -O3 -Qunused-arguments -F../MacOSX"
+    SDK_PREP="$INTEL_SDK_PREP"
+    OSX_ARCH="-arch x86_64 $INTEL_SYSROOT -mmacosx-version-min=$VMIN -O3 -Qunused-arguments -F../MacOSX"
     ;;
   i386)
     # 32-bit-only Intel: the 2006 Core Solo / Core Duo machines (Mac mini 1,1,
@@ -243,9 +256,10 @@ case "$TARGET" in
     #
     # NOT TESTED ON HARDWARE: no 32-bit-only Intel Mac exists in the fleet.
     # Build-correct only.
-    CC=/usr/bin/clang
+    CC="$INTEL_CC"
     VMIN=10.4
-    OSX_ARCH="-arch i386 -mmacosx-version-min=$VMIN -O3 -Qunused-arguments -F../MacOSX"
+    SDK_PREP="$INTEL_SDK_PREP"
+    OSX_ARCH="-arch i386 $INTEL_SYSROOT -mmacosx-version-min=$VMIN -O3 -Qunused-arguments -F../MacOSX"
     ;;
   arm64)
     echo "build.sh: arm64 cannot be built on a Lion mini. Its Xcode 4.6" >&2
@@ -315,7 +329,7 @@ echo "[build] compile $TARGET on $BUILD_HOST (vmin=$VMIN)"
 # Makefile as command-line overrides — they're :=-assigned at the top.
 # So we edit the Makefile in-place on the build host via sed before make.
 # WITH_RETEXTURING is left at its Makefile default (yes).
-ssh $SSH_OPTS "$BUILD_HOST" "cd $REMOTE_PATH && \
+ssh $SSH_OPTS "$BUILD_HOST" "${SDK_PREP:+$SDK_PREP && }cd $REMOTE_PATH && \
   sed -i.bak -e 's/^WITH_CDA:=yes/WITH_CDA:=no/' \
              -e 's/^WITH_OGG:=yes/WITH_OGG:=no/' \
              -e 's/^WITH_OPENAL:=yes/WITH_OPENAL:=no/' \

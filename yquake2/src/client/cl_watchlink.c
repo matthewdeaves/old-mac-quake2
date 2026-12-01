@@ -79,9 +79,14 @@
 #define kDNSServiceInterfaceIndexAny 0
 #endif
 
+/* The txtRecord type follows the SDK headers; the 10.5+ DNSServiceGetAddrInfo call
+ * follows the deployment target. The i386 slice is built against the 10.10 SDK with a
+ * 10.4 floor, so an SDK test would bind a call Tiger does not have. */
 #if defined(MAC_OS_X_VERSION_MAX_ALLOWED) && MAC_OS_X_VERSION_MAX_ALLOWED >= 1050
-#define WATCHLINK_HAVE_ADDRINFO 1
 #define WATCHLINK_TXTREC const unsigned char
+#if defined(MAC_OS_X_VERSION_MIN_REQUIRED) && MAC_OS_X_VERSION_MIN_REQUIRED >= 1050
+#define WATCHLINK_HAVE_ADDRINFO 1
+#endif
 #else
 #define WATCHLINK_TXTREC const char
 #endif

@@ -4,6 +4,9 @@ Search by ticket or date; entries are newest first.
 Archive: `docs/archive/`.
 Dates added to undated accounts identify their recorded evidence or first Git record, not a newly inferred incident date.
 
+## 2026-12-01 make-dmg.sh leaked a mounted image on the Tiger DMG host every run
+The end-to-end verify step took the device from line 1 of `hdiutil attach`. On Tiger that line is "Checksumming Driver Descriptor Map ...", so `hdiutil detach` got "Checksumming", failed silently (`|| true`), and each run left its image mounted on the DMG host (one Tiger host had six Quake2 OldMac volumes). It now takes the first `/dev/disk` line. Verified on Tiger with a captured attach output.
+
 ## 2026-12-01 SDL.framework root left untidy when the image is staged without codesign (2.16.2)
 `sign-bundle.sh` moved the stray files at the framework root (License.rtf, ReadMe.txt, UniversalBinaryNotes.rtf) under `Versions/A/Resources` only when `codesign` was present. A DMG staged on Linux kept them at the root, and the later Developer ID signing on a Mac would refuse the framework ("unsealed contents present in the root directory"). The tidy now runs on every staging, before the codesign check.
 

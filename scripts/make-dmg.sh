@@ -171,7 +171,9 @@ while [ "$attempt" -lt 3 ]; do
   if ! DMG_SUMS=$(ssh $SSH_OPTS "$DMG_HOST" bash -s "$REMOTE" <<'REMOTE_EOF'
 REM="$1"
 OUT=$(hdiutil attach -nobrowse -readonly "$REM/out.dmg" 2>/dev/null) || exit 7
-DEV=$(echo "$OUT" | awk 'NR==1 {print $1}')
+# Tiger's hdiutil prints "Checksumming ..." lines before the device table, so line 1
+# is not the device: take the first /dev/disk line, or the detach below never runs.
+DEV=$(echo "$OUT" | awk '/^\/dev\/disk/ {print $1; exit}')
 MP=$(echo "$OUT" | sed -n 's|^.*[[:space:]]\(/Volumes/.*\)$|\1|p' | tail -n 1)
 [ -n "$DEV" ] && [ -n "$MP" ] || exit 7
 for f in Quake2/Quake2.app/Contents/MacOS/quake2 Quake2/Quake2.app/Contents/MacOS/ref_gl.so Quake2/Quake2.app/Contents/MacOS/game.so Quake2/Quake2.app/Contents/MacOS/q2ded; do

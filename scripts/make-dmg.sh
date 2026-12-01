@@ -92,13 +92,6 @@ case " $ARCHS " in
     } ;;
 esac
 
-# ---- self-fix launcher for a manual (non-deploy-dmg.sh) install ----------
-# A manual (browser-downloaded) install never runs deploy-dmg.sh, so the bundle
-# stays quarantined and Gatekeeper blocks it (issues #34/#35). Ship the same
-# canonical script and a launcher that runs it from wherever the files landed.
-cp "$REPO_ROOT/scripts/bundle/Fix-Launch-Problems.command" "$IMG/Fix Launch Problems.command"
-chmod +x "$IMG/Fix Launch Problems.command"
-
 # User-facing README inside the image.
 sed "s/@VERSION@/$VERSION/" "$REPO_ROOT/scripts/bundle/dmg-README.txt" > "$IMG/README.txt"
 

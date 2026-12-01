@@ -1,10 +1,6 @@
 Quake II — Old-Mac fat build (@VERSION@)
 =======================================
 
-On macOS 10.12+ (incl. Apple Silicon), if the game can't find its data or won't
-open, run "Fix Launch Problems.command" once (right-click it and choose Open).
-It clears the download flag on the whole Quake2 folder, game files and data.
-
 A yquake2 5.11 fork tuned to look as good as possible while staying playable
 on retro Macs from 1999 to today. ONE universal binary carrying SIX code
 slices; the right slice and the right per-machine visual/perf config are both
@@ -38,7 +34,6 @@ INSTALL
    you get /Applications/Quake2 with these inside:
        Quake2.app     (the game: the renderer and game code are inside it)
        baseq2/        (put your game data here)
-       Fix Launch Problems.command
        README.txt, CONTROLS.txt
 3. Add your Quake II data — copy your retail pak files and player models:
        /Applications/Quake2/baseq2/pak0.pak           (required — main game data)
@@ -52,16 +47,10 @@ INSTALL
        /Applications/Quake2/baseq2/video/             (cinematics — optional)
    Retail Quake II is on Steam and GOG. The players/ folder is inside your
    retail baseq2/ directory alongside the pak files.
-4. First launch on macOS 10.12 or later (including Apple Silicon): right-click
-   "Fix Launch Problems.command" inside /Applications/Quake2 and choose Open,
-   once (see GATEKEEPER below). It clears the "downloaded from the internet"
-   flag on everything in the folder, then you double-click Quake2.app.
-   On Panther, Tiger, Leopard, Snow Leopard and Lion this is not needed: those
-   systems predate App Translocation. Running it there is safe; it says so.
+4. Double-click Quake2.app.
 
 The final layout:
    /Applications/Quake2/Quake2.app
-   /Applications/Quake2/Fix Launch Problems.command
    /Applications/Quake2/baseq2/pak0.pak (+ pak1, pak2, players/, video/)
 
 Nothing else is loose: the renderer (ref_gl.so), the game code (game.so) and the
@@ -83,9 +72,7 @@ in Documents is inside a protected location, so every launch re-asks for
 access to it. /Applications is outside those locations, so the prompts stop.
 
 The bundle is ad-hoc signed, which gives it a stable identity for the same
-reason. Downloaded copies still carry the quarantine flag, which can make macOS run
-the game cut off from its own files (App Translocation) or refuse the engine
-libraries beside the app. See GATEKEEPER and TROUBLESHOOTING below.
+reason. See GATEKEEPER below.
 
 Do not upgrade by copying the new files over an old install with cp. macOS
 caches the code-signature validation of the file that was there before, and the
@@ -107,22 +94,10 @@ GATEKEEPER (modern macOS)
 -------------------------
 The bundle is ad-hoc signed but not notarized (no paid Apple Developer ID), so
 macOS quarantines whatever you download. The first time you run anything not
-notarized from a new location -- the app, or the fix script -- right-click it
+notarized from a new location -- the app -- right-click it
 and choose Open instead of double-clicking; that one click can't be removed
 without notarization we don't have. Not needed on Panther / Tiger / Lion, which
 predate Gatekeeper.
-
-TROUBLESHOOTING: the game won't open, or can't find its data
-------------------------------------------------------------
-Only possible on macOS 10.12 Sierra or later. It means the files still carry the
-quarantine flag from being downloaded, and macOS either ran Quake2.app from a
-temporary sandboxed copy, so it can't see baseq2/ next to it, or refused
-to load part of the game. Fix: open the "Quake2" folder, right-click "Fix
-Launch Problems.command", choose Open once, then try Quake2.app again. Or from
-Terminal, inside that same folder:
-    xattr -dr com.apple.quarantine .
-This only needs doing once per copy of the game. On older systems it cannot
-happen, and the script checks the OS version itself and says so.
 
 PER-MACHINE CONFIG
 ------------------

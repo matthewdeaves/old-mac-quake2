@@ -38,8 +38,7 @@ No game data is in the DMG. Retail Quake II is sold on Steam and GOG.
 
 1. Open the DMG and drag the `Quake2` folder to `/Applications`.
 2. Put the game data in `Quake2/baseq2/`.
-3. On macOS 10.12 or later, if the game cannot find its data or will not open, right-click `Fix Launch Problems.command` in the folder and choose Open, once. It clears the download quarantine flag on the whole folder. Not needed on 10.3.9 to 10.7. Fallback: System Settings > Privacy & Security > Open Anyway.
-4. Double-click `Quake2.app`.
+3. Double-click `Quake2.app`.
 
 Keep the app and its game data in `/Applications`: on modern macOS an app it cannot identify is asked about access to Desktop, Documents or Downloads at every launch.
 

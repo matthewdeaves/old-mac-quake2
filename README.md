@@ -21,7 +21,7 @@ One binary with six slices. The CPU alone selects the slice, so a Mac whose OS i
 | Intel 64-bit | `x86_64` | Mac OS X 10.6 or later |
 | Apple Silicon | `arm64` | macOS 11 or later |
 
-The 32-bit Intel slice has never been run on hardware. A G4 on Panther has not been run on hardware. Apple Silicon uses `sdl12-compat` over a bundled SDL 2.32.4; the other slices use SDL 1.2. The full support statement is in [`docs/SUPPORT.md`](docs/SUPPORT.md).
+The 32-bit Intel slice has run only under `arch -i386` on a 64-bit Intel Mac (Snow Leopard); no 32-bit-only Intel Mac is in the fleet. Since 2.16.2 every Intel slice is built against the Mac OS X 10.10 SDK with the same minimum OS (10.4 for `i386`, 10.6 for `x86_64`), so each records an honest SDK version for notarisation. A G4 on Panther has not been run on hardware. Apple Silicon uses `sdl12-compat` over a bundled SDL 2.32.4; the other slices use SDL 1.2. The full support statement is in [`docs/SUPPORT.md`](docs/SUPPORT.md).
 
 ## Game data
 

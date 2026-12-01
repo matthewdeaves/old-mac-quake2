@@ -71,8 +71,8 @@ program's identity and location, and a game folder sitting on the Desktop or
 in Documents is inside a protected location, so every launch re-asks for
 access to it. /Applications is outside those locations, so the prompts stop.
 
-The bundle is ad-hoc signed, which gives it a stable identity for the same
-reason. See GATEKEEPER below.
+The bundle is signed with a Developer ID, which gives it a stable identity for
+the same reason. See GATEKEEPER below.
 
 Do not upgrade by copying the new files over an old install with cp. macOS
 caches the code-signature validation of the file that was there before, and the
@@ -92,12 +92,9 @@ F1 help computer; ESC menu; F5 / F9 quick save / load; F12 screenshot.
 
 GATEKEEPER (modern macOS)
 -------------------------
-The bundle is ad-hoc signed but not notarized (no paid Apple Developer ID), so
-macOS quarantines whatever you download. The first time you run anything not
-notarized from a new location -- the app -- right-click it
-and choose Open instead of double-clicking; that one click can't be removed
-without notarization we don't have. Not needed on Panther / Tiger / Lion, which
-predate Gatekeeper.
+The app is signed with a Developer ID and notarised by Apple, so on modern
+macOS it opens with a normal double-click. Panther, Tiger and Lion predate
+Gatekeeper and ignore the signature.
 
 PER-MACHINE CONFIG
 ------------------

@@ -4,6 +4,9 @@ Search by ticket or date; entries are newest first.
 Archive: `docs/archive/`.
 Dates added to undated accounts identify their recorded evidence or first Git record, not a newly inferred incident date.
 
+## 2026-12-01 `Fix Launch Problems.command` removed from the DMG
+Notarised apps find their data without the helper (Matt tested notarised builds on Apple Silicon), so it no longer ships. Removed `scripts/bundle/Fix-Launch-Problems.command`, its copy in `scripts/make-dmg.sh`, and its steps, layout lines and troubleshooting section in the in-DMG README and `README.md`; `docs/RELEASE.md` no longer says the Classic-Mac DMGs keep it. `scripts/dmg-port.conf` keeps the name as an optional owned path so a deploy removes the stale helper from existing installs.
+
 ## 2026-11-30 Client ignored SIGTERM and SIGINT; only SIGHUP's default kill ended it
 On the G5 Dual (Radeon 9600, Leopard) a fullscreen quake2 v2.15.1 ignored several SIGTERM and SIGINT over about four minutes, plus osascript quit attempts, and died only on SIGHUP, whose default action ends the process with no cleanup: as abrupt as a KILL for a process holding a fullscreen GL context, which can wedge these GPU drivers. The machine hard-hung minutes later (a separate signal storm from another game was the trigger; this death was a contributing hazard). The client `signalhandler.c` registered only crash handlers; the server copy already had upstream's deferred-quit `terminate`, and SDL_QUIT (the SDL 1.2 parachute's message) was never handled by `IN_GetEvent`.
 Fix: SIGTERM, SIGINT and SIGHUP set `volatile sig_atomic_t quitnextframe` (misc.c) and nothing else; the unix main loop calls `Com_Quit()` before each `Qcommon_Frame`, so it fires in every state (finished timedemo, ERR_DROP console redraw), restores the display and writes the config; `SDL_QUIT` sets the same flag. Crash handlers unchanged. Test: `tests/test-sigterm-quit.sh`. Needs a real-hardware check and a new release.

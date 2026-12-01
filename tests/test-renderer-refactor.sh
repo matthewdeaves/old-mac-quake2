@@ -9,7 +9,7 @@ compiler="${CC:-cc}"
 if ! command -v "$compiler" >/dev/null 2>&1; then
   # No local compiler (u26 runs tools in containers): rerun inside one.
   if command -v docker >/dev/null 2>&1; then
-    exec docker run --rm --network host -v "$repo_root":/src:ro -w /src ubuntu:24.04 bash -c \
+    exec docker run --rm --init --network host -v "$repo_root":/src:ro -w /src ubuntu:24.04 bash -c \
       "apt-get update -qq && apt-get install -y -qq gcc libc6-dev libgl-dev >/dev/null && bash tests/test-renderer-refactor.sh"
   fi
   echo "NEEDS-CC: no C compiler ($compiler) and no docker; install gcc or set CC" >&2; exit 77

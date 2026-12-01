@@ -5,7 +5,7 @@
 # and stops with TERM first.
 #
 #   q2_launch HOST MAX_SECS ENGINE_ARG...   sets Q2_PID; returns 3 if refused
-#   q2_stop   HOST                          TERM Q2_PID (then KILL, ADR 0009, not on G5s); 1 if it survived
+#   q2_stop   HOST                          one TERM to Q2_PID, never KILL (ADR 0009); 1 if it survived
 #   q2_pretidy HOST                         TERM a stale quake2 of ours (no KILL)
 #
 # Engine path: fat deploys ship Quake2.app/Contents/MacOS/quake2, per-target
@@ -31,24 +31,15 @@ q2_launch () {
 }
 
 q2_stop () {
-  local host="$1" pid="$Q2_PID" cmd
+  local host="$1" pid="$Q2_PID"
   [ -n "$pid" ] || return 0
   "$_Q2L_DIR/shared.sh" launch-game.sh --stop "$host" "$pid" >/dev/null 2>&1 && { Q2_PID=""; return 0; }
-  # TERM did not end it. ADR 0009: a finished timedemo (or an ERR_DROP) leaves
-  # the engine redrawing the console forever, and it ignored SIGTERM there
-  # (seen 2026-09-28, and 2026-11-30 on the G5 Dual: only SIGHUP's default
-  # kill ended it). Builds after the fix/client-sigterm-quit change handle
-  # TERM, INT and HUP by quitting cleanly from the main loop in every state;
-  # older builds still need the escalation below. Our policy is TERM, grace,
-  # then KILL, except on a 970 (hw.cpusubtype 100), whose Radeon
-  # driver can hang the whole OS on a hard kill.
-  if [ "$host" != workstation ] &&
-     [ "$(ssh $SSH_OPTS "$host" 'sysctl -n hw.cpusubtype 2>/dev/null')" = 100 ]; then
-    echo "q2_stop: pid $pid ignored TERM on $host; NOT sending KILL (G5 driver hazard), quit it by hand" >&2; return 1
-  fi
-  cmd="kill -KILL $pid 2>/dev/null; sleep 2; ! kill -0 $pid 2>/dev/null"
-  if [ "$host" = workstation ]; then /bin/sh -c "$cmd"; else ssh $SSH_OPTS "$host" "$cmd"; fi || return 1
-  Q2_PID=""
+  # launch-game.sh --stop sent its one TERM. Never KILL a game (fleet rule: a killed GL
+  # fullscreen game skips display teardown and has hard-hung a G5); builds since the
+  # client-sigterm-quit change quit cleanly on TERM, INT and HUP in every state (ADR 0009).
+  # A survivor is left for a person.
+  echo "q2_stop: pid $pid on $host survived the one TERM; NOT sending KILL, quit it by hand" >&2
+  return 1
 }
 
 q2_pretidy () {

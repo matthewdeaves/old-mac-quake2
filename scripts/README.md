@@ -10,7 +10,7 @@ the way they do: `docs/adr/`.
 | `build-fat.sh` | g3→g4→g5→lion sequentially on ONE pinned host, then `lipo`. The only supported way to produce `build/q2-fat` (`Q2_FUSE_ONLY=1` reuses the five built trees to fuse a late arm64 slice) |
 | `deploy.sh <machine>` | dev install: ships the fat `Quake2.app` plus the loose `ref_gl.so` / `q2ded` / `baseq2/game.so`; md5-verifies what landed. Releases go through the DMG scripts below |
 | `stage-common.sh`, `ssh-opts.sh` | sourced by those and the other scripts: the one staging layout (`deploy.sh` and `make-dmg.sh` share it) and the one ssh option list |
-| `make-dmg.sh` | stages the image, runs `hdiutil create -format UDZO` on a **Tiger** box, then mounts the result and md5s every binary inside it against source. ADR 0005, ADR 0006 |
+| `make-dmg.sh` | stages the image, runs `hdiutil create -format UDZO -fs HFS+ -layout SPUD` on a **Tiger** box, then mounts the result and md5s every binary inside it against source. ADR 0005, ADR 0006 |
 | `deploy-dmg.sh <machine> [version]` | installs or updates from the image, replacing only the runtime and md5-verifying it; no rollback kept. Thin stub that runs the shared script from old-mac-build-host (#96) via `shared.sh`; Quake II's settings are `dmg-port.conf` and `dmg-hooks.sh` |
 | `smoke-dmg.sh <machine>` | stub onto the shared script, like `deploy-dmg.sh`. Launches the installed copy with the PRODUCTION config and a timedemo so it auto-exits. ADR 0009 |
 | `bench.sh <machine> <demo> <WxH> [runs]` | timedemo harness. Rejects a malformed resolution; refuses a non-native fullscreen on an rv351 host; TERM-sleep-KILL always |

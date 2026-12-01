@@ -165,9 +165,10 @@ while [ "$attempt" -lt 3 ]; do
   ssh $SSH_OPTS "$DMG_HOST" "rm -rf '$REMOTE' && mkdir -p '$REMOTE'"
   rsync -a $RSYNC_EXTRA -e "ssh $SSH_OPTS" "$IMG/" "$DMG_HOST:$REMOTE/img/"
   # UDZO = zlib-compressed read-only image; widest compatibility incl. Panther.
+  # HFS+ on an Apple Partition Map (-layout SPUD), never APFS/GPT: old-mac-build-host standard.
   ssh $SSH_OPTS "$DMG_HOST" "rm -f '$REMOTE/out.dmg' && \
     hdiutil create -volname '$VOLNAME' -srcfolder '$REMOTE/img' \
-      -ov -format UDZO '$REMOTE/out.dmg' && \
+      -ov -format UDZO -fs HFS+ -layout SPUD '$REMOTE/out.dmg' && \
     hdiutil verify '$REMOTE/out.dmg' >/dev/null"
 
   # Attach without -mountpoint (Tiger's hdiutil lacks it); the mount point and the
@@ -211,12 +212,38 @@ LCL_DMG_MD5=$(md5_of "$OUT")
 ssh $SSH_OPTS "$DMG_HOST" "rm -rf '$REMOTE'" 2>/dev/null || true
 
 # Controls gate: the DMG must ship working keyboard and mouse defaults
-# (old-mac-build-host docs/controls-gate.md). Skipped with a note only while the
-# pinned shared scripts predate check-controls.sh; a pin bump makes it fatal.
-if scripts/shared.sh --resolve check-controls.sh >/dev/null 2>&1; then
-  "$(dirname "$0")/check-controls.sh" "$OUT" || { echo "[make-dmg] FATAL: controls gate failed for $OUT" >&2; exit 1; }
+# (old-mac-build-host docs/controls-gate.md; spec: controls.tsv). A failure
+# leaves no published DMG: the image is removed.
+if ! "$REPO_ROOT/scripts/check-controls.sh" "$OUT" "$REPO_ROOT/controls.tsv"; then
+  echo "[make-dmg] FATAL: controls gate failed for $OUT; removing it" >&2
+  rm -f "$OUT"; exit 1
+fi
+
+# Notarisation precheck (old-mac-build-host docs/notarization.md). A FAIL does not stop an
+# ad-hoc Classic-Mac DMG, but it is loud, saved beside the DMG, and the release draft must
+# attach it and say "not notarisable as is: notary-precheck FAIL, see attached"; such a
+# draft is never handed to PlayBook. Needs 7z: runs in `oldmac-tools:local` when 7z is absent.
+PRECHECK_TXT="${OUT%.dmg}.notary-precheck.txt"
+if command -v 7zz >/dev/null 2>&1 || command -v 7z >/dev/null 2>&1 || command -v 7za >/dev/null 2>&1; then
+  PRE=("$REPO_ROOT/scripts/notary-precheck.sh" "$OUT")
+elif command -v docker >/dev/null 2>&1; then
+  BH="$(cd "${OLDMAC_BUILDHOST_REPO:-$REPO_ROOT/../old-mac-build-host}" && pwd)"
+  PRE=(docker run --rm --init -v "$REPO_ROOT:$REPO_ROOT" -v "$BH:$BH:ro" -e "OLDMAC_BUILDHOST_REPO=$BH" -w "$REPO_ROOT" oldmac-tools:local "$REPO_ROOT/scripts/notary-precheck.sh" "$OUT")
 else
-  echo "[make-dmg] note: pinned shared scripts predate check-controls.sh; controls gate skipped" >&2
+  PRE=()
+  echo "[make-dmg] WARNING: no 7z and no docker: notary-precheck NOT run; run scripts/notary-precheck.sh in oldmac-tools:local before any draft" >&2
+fi
+if [ "${#PRE[@]}" -gt 0 ]; then
+  if "${PRE[@]}" > "$PRECHECK_TXT" 2>&1; then
+    echo "[make-dmg] notary-precheck PASS (saved $PRECHECK_TXT)"
+  else
+    cat "$PRECHECK_TXT" >&2
+    echo "[make-dmg] ************************************************************" >&2
+    echo "[make-dmg] notary-precheck FAIL: not notarisable as is (ad-hoc Classic-Mac DMG only)." >&2
+    echo "[make-dmg] Attach $PRECHECK_TXT to the draft (gh release upload) and say so in the body;" >&2
+    echo "[make-dmg] never hand this draft to PlayBook. docs/RELEASE.md." >&2
+    echo "[make-dmg] ************************************************************" >&2
+  fi
 fi
 echo "[make-dmg] OK — $OUT (contents verified byte-identical to source)"
 ls -lh "$OUT"

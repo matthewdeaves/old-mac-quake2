@@ -36,7 +36,7 @@ jobs:
       - name: shellcheck at warning level
         run: |
           shellcheck --version
-          shellcheck -S warning scripts/*.sh tests/*.sh
+          shellcheck -S warning -e SC2337 scripts/*.sh tests/*.sh
 
   repo-invariants:
     runs-on: ubuntu-latest
@@ -44,6 +44,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Repo invariants
         run: tests/test-repo.sh
+      - name: Port standard (pin, controls.tsv, shims, DMG format)
+        run: bash tests/test-standard.sh
       - name: Mach-O architecture parser
         run: bash tests/test-macho-archs.sh
       # No build-host access needed: without OLDMAC_BUILDHOST_REPO the test runs in

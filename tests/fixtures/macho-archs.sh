@@ -1,7 +1,7 @@
 #!/bin/sh
 # macho-archs.sh - print a Mach-O file's slices as `lipo -archs` would
 # ("ppc750 ppc7400 i386 x86_64 arm64"), read from the header bytes because
-# current lipo cannot name PowerPC subtypes (ADR 0002). Plain sh + od: runs on
+# current lipo cannot name PowerPC subtypes (ADR 0002). Plain sh + od (hexdump on Panther): runs on
 # the workstation, Linux and a Tiger host alike. An unrecognised cputype/subtype
 # prints as "cpu<type>/<subtype>", never a guess.
 #
@@ -10,9 +10,17 @@
 f="${1:?usage: $0 FILE}"
 [ -r "$f" ] || { echo "macho-archs: cannot read $f" >&2; exit 1; }
 
+# N bytes at offset: od where it takes -t/-j/-N (Linux, Tiger and later, current macOS); Panther's od is
+# hexdump(1)'s compat shim and rejects all three, so fall back to hexdump -v (-v: no '*' line folding).
+# Linux images may lack hexdump, which is why od stays first. $1 offset, $2 count, $3 u1|x1.
+rd () {
+	if [ "$3" = x1 ]; then od -An -tx1 -j "$1" -N "$2" "$f" 2>/dev/null || hexdump -v -s "$1" -n "$2" -e '1/1 "%02x "' "$f"
+	else od -An -tu1 -j "$1" -N "$2" "$f" 2>/dev/null || hexdump -v -s "$1" -n "$2" -e '1/1 "%u "' "$f"; fi
+}
+
 # u32 at byte offset $1, big-endian ($2=be) or little-endian ($2=le), as decimal.
 u32 () {
-	bytes=$(od -An -tu1 -j "$1" -N4 "$f")
+	bytes=$(rd "$1" 4 u1)
 	b1="" b2="" b3="" b4="" extra=""
 	read -r b1 b2 b3 b4 extra <<-END
 	$bytes
@@ -41,7 +49,7 @@ name () {  # cputype cpusubtype (decimal, subtype with capability bits masked)
 	esac
 }
 
-magic=$(od -An -tx1 -N4 "$f" | tr -d ' \n')
+magic=$(rd 0 4 x1 | tr -d ' \n')
 case "$magic" in
 cafebabe)                                  # fat: header is always big-endian
 	n=$(u32 4 be)

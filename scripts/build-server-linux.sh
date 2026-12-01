@@ -211,7 +211,7 @@ chmod +x "$WORK/build-in-container.sh"
 
 echo "[server] compiling in container"
 rm -rf "$WORK/out"
-docker run --rm --platform "$DOCKER_PLATFORM" \
+docker run --rm --init --platform "$DOCKER_PLATFORM" \
 	-v "$WORK:/work" -w /work \
 	"$IMAGE" /work/build-in-container.sh
 

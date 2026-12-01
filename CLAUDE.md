@@ -13,6 +13,9 @@ yquake2 5.11 supplies the Mac client; `yquake2-server/` supplies the newer Linux
 - Issues: do not file or track GitHub issues or tickets. Fix obvious work in a commit or PR; record a fixed bug in BUGFIXES.md and a failed experiment in MISTAKES.md; anything that needs Matt (a decision, a device check, a real-hardware test) goes in the session's final report.
 - Each agent works in its own git worktree (`git worktree add`); never run tests or commit in a checkout another agent is using, because they would run over, or commit, that agent's unfinished changes.
 
+## Gate
+Own git worktree per agent. Run `git config core.hooksPath .githooks` once per clone, and push with `scripts/push.sh` (runs `tests/gate.sh`: CI's hermetic tests plus `tests/test-standard.sh`; shellcheck runs in docker with `--init`). Release gates (HFS+/SPUD DMG, `controls.tsv`, notary-precheck output attached to the draft) and the Developer ID flow: `docs/RELEASE.md`, old-mac-build-host `docs/notarization.md`. Never KILL a game: one TERM.
+
 ## Where to look
 - Docs → `docs/README.md`
 - Build → `docs/BUILD.md`

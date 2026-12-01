@@ -25,7 +25,7 @@ if awk '/while \(1\)/{w=1} w&&/quitnextframe/{q=1} w&&/Qcommon_Frame\(/{print (q
 compiler="${CC:-cc}"
 if ! command -v "$compiler" >/dev/null 2>&1; then
   if command -v docker >/dev/null 2>&1; then
-    exec docker run --rm --network host -v "$repo_root":/src:ro -w /src ubuntu:24.04 bash -c \
+    exec docker run --rm --init --network host -v "$repo_root":/src:ro -w /src ubuntu:24.04 bash -c \
       "apt-get update -qq && apt-get install -y -qq gcc libc6-dev >/dev/null && bash tests/test-sigterm-quit.sh"
   fi
   echo "NEEDS-CC: no C compiler and no docker" >&2; exit 77

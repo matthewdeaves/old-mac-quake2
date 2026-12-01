@@ -14,6 +14,20 @@ IMG="${1:?usage: $0 <image-dir>}"
 # the bundle, so anything inside must already be signed. Plain dylibs first,
 # then each framework as a DIRECTORY (never by its inner binary path), then the
 # .app last. Any codesign failure is fatal.
+# Only symlinks and Versions/ may live at a framework root, or codesign refuses it
+# with "unsealed contents present in the root directory". Tidied with or without a
+# codesign here: an image staged on Linux is later Developer ID signed on a Mac, and
+# that signing must see the same layout.
+for fw in "$IMG"/Quake2.app/Contents/MacOS/*.framework; do
+	[ -d "$fw" ] || continue
+	for stray in "$fw"/*; do
+		[ -e "$stray" ] || [ -L "$stray" ] || continue # empty framework
+		[ -L "$stray" ] && continue
+		[ "$(basename "$stray")" = "Versions" ] && continue
+		mkdir -p "$fw/Versions/A/Resources"
+		mv "$stray" "$fw/Versions/A/Resources/"
+	done
+done
 if command -v codesign >/dev/null 2>&1; then
 	echo "[sign-bundle] ad-hoc code-signing the staged bundle"
 	SAPP="$IMG/Quake2.app"
@@ -26,15 +40,6 @@ if command -v codesign >/dev/null 2>&1; then
 	if [ -f "$SAPP/Contents/MacOS/q2ded" ]; then sign_one "$SAPP/Contents/MacOS/q2ded"; fi
 	for fw in "$SAPP"/Contents/MacOS/*.framework; do
 		[ -d "$fw" ] || continue
-		# Only symlinks and Versions/ may live at a framework root, or codesign
-		# refuses it with "unsealed contents present in the root directory".
-		for stray in "$fw"/*; do
-			[ -e "$stray" ] || [ -L "$stray" ] || continue # empty framework
-			[ -L "$stray" ] && continue
-			[ "$(basename "$stray")" = "Versions" ] && continue
-			mkdir -p "$fw/Versions/A/Resources"
-			mv "$stray" "$fw/Versions/A/Resources/"
-		done
 		sign_one "$fw"
 	done
 	sign_one "$SAPP"

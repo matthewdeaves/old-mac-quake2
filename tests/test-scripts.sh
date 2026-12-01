@@ -94,6 +94,13 @@ run 0 "signatures verified" "signs everything when codesign succeeds" "$REPO_ROO
 FAKE_CODESIGN_FAIL_ON="libSDL2.dylib" run 1 "codesign failed on" "a dylib that will not sign is fatal" "$REPO_ROOT/scripts/sign-bundle.sh" "$IMG"
 FAKE_CODESIGN_FAIL_ON="ref_gl.so" run 1 "codesign failed on" "a bundled renderer that will not sign is fatal" "$REPO_ROOT/scripts/sign-bundle.sh" "$IMG"
 FAKE_CODESIGN_FAIL_ON="Quake2.app" run 1 "codesign failed on" "an app that will not sign is fatal" "$REPO_ROOT/scripts/sign-bundle.sh" "$IMG"
+# No codesign on PATH (an image staged on Linux): the framework root is still tidied.
+: > "$IMG/Quake2.app/Contents/MacOS/SDL.framework/stray2.txt"
+if ! command -v codesign >/dev/null 2>&1; then
+	"$REPO_ROOT/scripts/sign-bundle.sh" "$IMG" >/dev/null 2>&1
+	[ -f "$IMG/Quake2.app/Contents/MacOS/SDL.framework/Versions/A/Resources/stray2.txt" ] && [ ! -e "$IMG/Quake2.app/Contents/MacOS/SDL.framework/stray2.txt" ] \
+	  && pass "framework root is tidied without codesign" || fail "stray left at the framework root without codesign"
+fi
 
 echo "targets come from the fleet table"
 run 2 "unknown target: nosuch" "bench.sh refuses an alias not in the table" "$REPO_ROOT/scripts/bench.sh" nosuch demo1 640x480

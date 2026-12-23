@@ -10,3 +10,10 @@
 - **A floor is the raw bench number** (vsync off), not what a player sees. Settled, build-host#22. ADR 0009
 - **We ship code and generated art, never game content.** ADR 0012
 - **A frame regression can read as a fps win** (AltiVec `R_LerpVerts` warped models, +4.3%): look at `check-frames.sh`, not only the number. `grep -n LerpVerts MISTAKES.md docs/mistakes/*.md`
+
+## Not run on hardware
+
+The 32-bit Intel slice has run only under `arch -i386` on a 64-bit Intel Mac (Snow Leopard); no 32-bit-only Intel Mac is in the fleet. Since 2.16.2 every Intel slice is built against the Mac OS X 10.10 SDK with the same minimum OS (10.4 for `i386`, 10.6 for `x86_64`), so each records an honest SDK version for notarisation. A G4 on Panther has not been run on hardware. Apple Silicon uses `sdl12-compat` over a bundled SDL 2.32.4; the other slices use SDL 1.2.
+## Signing
+
+From 2.16.1 the app is signed with a Developer ID and notarised by Apple, and the renderer (`ref_gl.so`), game library (`game.so`) and dedicated server (`q2ded`) are inside `Quake2.app`. Earlier releases are ad-hoc signed only.

@@ -22,6 +22,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT/yquake2" || exit 1
 
 MODE="${1:-all}"
+# shellcheck disable=SC2034  # used below; newer shellcheck misses it
 case "$MODE" in
   all)      SUBDIRS="src/refresh src/client src/common" ;;
   refresh)  SUBDIRS="src/refresh" ;;

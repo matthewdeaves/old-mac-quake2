@@ -1,77 +1,88 @@
-# Quake II: old-Mac port
+# Quake II for old Macs
 
-[Quake II](https://github.com/yquake2/yquake2) (yquake2 5.11) as one `Quake2.app` for PowerPC, Intel and Apple Silicon Macs, from Mac OS X 10.3.9 Panther to current macOS. At start the app applies three config layers: shared controls, a per-CPU baseline, and a per-machine overlay chosen by `sysctl hw.model`. Every visual setting is a runtime cvar.
+![Quake II on a Power Mac G5](docs/images/readme/quake2-g5.jpg)
 
-## Latest release
+Quake II for PowerPC, Intel and Apple Silicon Macs, from Mac OS X 10.3.9 Panther to today's macOS. It is one app built on [Yamagi Quake II](https://github.com/yquake2/yquake2), and it picks settings to suit the Mac it is running on.
 
-[Latest release](https://github.com/matthewdeaves/old-mac-quake2/releases/latest), disk image `Quake2-<version>-Classic-Mac.dmg`. One DMG covers every supported Mac.
+## Download
 
-From 2.16.1 the app is signed with a Developer ID and notarised by Apple, and the renderer (`ref_gl.so`), game library (`game.so`) and dedicated server (`q2ded`) are inside `Quake2.app`. Earlier releases are ad-hoc signed only.
+**[Get the latest release](https://github.com/matthewdeaves/old-mac-quake2/releases/latest)** and pick `Quake2-<version>-Classic-Mac.dmg`.
 
-## Supported Macs
+The one disk image works on every Mac listed below. It is signed and notarised by Apple, so it opens normally on new Macs too.
 
-One binary with six slices. The CPU alone selects the slice, so a Mac whose OS is older than its slice needs will not launch it.
+## Which Macs
 
-| CPU | Slice | OS needed |
-|---|---|---|
-| G3 | `ppc750` | Mac OS X 10.3.9 or later |
-| G4 | `ppc7400` | Mac OS X 10.3.9 or later |
-| G5 | `ppc970` | Mac OS X 10.5 or later |
-| Intel 32-bit (Core Solo / Duo) | `i386` | Mac OS X 10.4 or later |
-| Intel 64-bit | `x86_64` | Mac OS X 10.6 or later |
-| Apple Silicon | `arm64` | macOS 11 or later |
+| Mac | System |
+|---|---|
+| PowerPC G3 and G4 | Mac OS X 10.3.9 or later |
+| PowerPC G5 | Mac OS X 10.5 or later |
+| 32-bit Intel (Core Solo, Core Duo) | Mac OS X 10.4 or later |
+| 64-bit Intel | Mac OS X 10.6 or later |
+| Apple Silicon (M1 and later) | macOS 11 or later |
 
-The 32-bit Intel slice has run only under `arch -i386` on a 64-bit Intel Mac (Snow Leopard); no 32-bit-only Intel Mac is in the fleet. Since 2.16.2 every Intel slice is built against the Mac OS X 10.10 SDK with the same minimum OS (10.4 for `i386`, 10.6 for `x86_64`), so each records an honest SDK version for notarisation. A G4 on Panther has not been run on hardware. Apple Silicon uses `sdl12-compat` over a bundled SDL 2.32.4; the other slices use SDL 1.2. The full support statement is in [`docs/SUPPORT.md`](docs/SUPPORT.md).
-
-## Game data
-
-Your own Quake II data goes in `Quake2/baseq2/` (lower case names):
-
-- `pak0.pak` (required; the shareware one also works)
-- `pak1.pak`, `pak2.pak` (3.20 patch)
-- the `players/` folder from your retail `baseq2/` (without it player models are invisible in multiplayer)
-- `video/` (optional)
-
-No game data is in the DMG. Retail Quake II is sold on Steam and GOG.
+What has been tested on real Macs is in [docs/SUPPORT.md](docs/SUPPORT.md).
 
 ## Install
 
-1. Open the DMG and drag the `Quake2` folder to `/Applications`.
-2. Put the game data in `Quake2/baseq2/`.
-3. Double-click `Quake2.app`.
+1. Open the disk image and drag the `Quake2` folder to Applications.
+2. Copy your Quake II data into the `baseq2` folder inside it. File names must be lower case.
+   - `pak0.pak` is needed. The shareware one works too.
+   - `pak1.pak` and `pak2.pak` come from the 3.20 patch.
+   - The `players` folder from the full game is needed to see other players in multiplayer.
+   - `video` is optional.
+3. Open `Quake2.app`.
 
-Keep the app and its game data in `/Applications`: on modern macOS an app it cannot identify is asked about access to Desktop, Documents or Downloads at every launch.
+The game data is not included. Quake II is sold on Steam and GOG.
 
-## Controls and fullscreen
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/readme/quake2-1.jpg" alt="G4 with a Radeon 9000"><br>G4 with a Radeon 9000</td>
+<td width="50%"><img src="docs/images/readme/quake2-3.jpg" alt="Intel Mac with GMA 950 graphics"><br>Intel Mac with GMA 950 graphics</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/readme/quake2-2.jpg" alt="G4 with a Radeon 9000"><br>G4 with a Radeon 9000</td>
+<td width="50%"><img src="docs/images/readme/quake2-4.jpg" alt="G4 with a Radeon 9200"><br>G4 with a Radeon 9200</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/readme/quake2-5.jpg" alt="G4 with a Radeon 9000"><br>G4 with a Radeon 9000</td>
+<td width="50%"><img src="docs/images/readme/quake2-6.jpg" alt="Intel Mac with GMA 950 graphics"><br>Intel Mac with GMA 950 graphics</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/readme/quake2-8.jpg" alt="G4 with a Radeon 9200"><br>G4 with a Radeon 9200</td>
+</tr>
+</table>
+
+## Controls
 
 | Action | Keys |
 |---|---|
-| Move | W A S D or arrow keys (left / right arrows strafe) |
-| Look | mouse, not inverted |
-| Fire | MOUSE1, CTRL |
-| Jump / crouch | SPACE / C |
-| Walk | SHIFT (run is on by default) |
-| Weapons | 1-0, mouse wheel or `/` for next / previous |
-| Inventory / use item | TAB / ENTER |
-| Cycle items | `[` `]` |
-| Chat / team chat | T / Y |
-| Help computer | F1 |
-| Menu | ESC |
-| Quick save / load | F5 / F9 |
-| Screenshot | F12 |
+| Move and strafe | W A S D or the arrow keys |
+| Look | Mouse |
+| Fire | Left mouse button, Ctrl |
+| Jump, crouch | Space, C |
+| Weapons | 1 to 0, mouse wheel |
+| Inventory, use item | Tab, Enter |
+| Quick save, quick load | F5, F9 |
+| Menu | Esc |
 
-The game starts fullscreen at the desktop's current resolution, without a display mode switch. For a window, set `vid_fullscreen 0` (Options > Video). An Alt-Enter toggle has not been verified. The full list is in `CONTROLS.txt` in the DMG.
+The full list is in [docs/CONTROLS.md](docs/CONTROLS.md) and in the disk image.
 
-## Dedicated server
+The game starts full screen at your desktop's resolution. For a window, change it in Options > Video.
 
-A headless Linux server builds from `yquake2-server/`; see [`server/README.md`](server/README.md).
+## Running a server
 
-## Build
+There is a Linux server too: see [server/README.md](server/README.md).
 
-See [`docs/BUILD.md`](docs/BUILD.md) and [`docs/RELEASE.md`](docs/RELEASE.md).
+## Building it yourself
 
-## License
+See [docs/BUILD.md](docs/BUILD.md) and [docs/RELEASE.md](docs/RELEASE.md).
 
-GPL-2.0, see [`yquake2/LICENSE`](yquake2/LICENSE). Credit: id Software's Quake II engine and the [yquake2](https://github.com/yquake2/yquake2) project. Game data is not included.
+## Licence and credits
 
-Sister ports: [Quake](https://github.com/matthewdeaves/old-mac-quakespasm), [Quake III Arena](https://github.com/matthewdeaves/old-mac-quake3).
+GPL-2.0: see [yquake2/LICENSE](yquake2/LICENSE). Thanks to id Software and the [Yamagi Quake II](https://github.com/yquake2/yquake2) project.
+
+## More games for old Macs
+
+[Quake](https://github.com/matthewdeaves/old-mac-quakespasm), [Quake III Arena](https://github.com/matthewdeaves/old-mac-quake3), [Half-Life](https://github.com/matthewdeaves/old-mac-half-life-1), [Marathon](https://github.com/matthewdeaves/alephone)

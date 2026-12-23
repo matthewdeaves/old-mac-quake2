@@ -65,6 +65,7 @@ REF_DIR="$REPO_ROOT/tests/frames"
 
 # ImageMagick 7 ships `magick`; 6 ships `compare`. Both can do this. No new
 # dependency: screenshot.sh already needs one of these to make PNGs at all.
+# shellcheck disable=SC2034  # used below; newer shellcheck misses it
 if   command -v magick  >/dev/null 2>&1; then IM="magick"
 elif command -v compare >/dev/null 2>&1; then IM=""
 else

@@ -257,6 +257,7 @@ rm -rf "$keep_tmp"
 fleet_re='(?<![A-Za-z])(mini-g4|g4-mini(?!-tiger)|imac-g5|quicksilver|(?<!g4-)sawtooth|yosemite(-tiger)?|mini-sl|mini-intel2?|(?<!intel-)imac-2019|g5-(desktop|panther|tiger)|(?<!g5-)quad-(tiger|leopard)|qemu-tiger3d|lion-build[12]|snow-build1|sequoia-build|macs-Computer|Hayleys-[A-Za-z-]*Air)(?![A-Za-z])|\b(10\.188|192\.168)\.[0-9]+\.[0-9]+\b|[A-Za-z0-9-]+\.lan\b'
 if ! grep -qP "$fleet_re" <<<$'ssh mini-g4\n192.168.1.5\nbox.lan' \
    || grep -qP "$fleet_re" <<<'g4-mini-tiger g4-sawtooth-tower g3-bw-panther g5-tower-tiger intel-imac-2019 g5-quad-tiger Yosemite'; then
+	# shellcheck disable=SC2034  # used below; newer shellcheck misses it
 	FLEET_SELF_BAD=1
 fi
 FLEET_EXCL='^tests/test-repo\.sh$'
